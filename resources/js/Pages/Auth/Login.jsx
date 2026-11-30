@@ -12,12 +12,33 @@ export default function Login({ status, canResetPassword }) {
             remember: false,
         });
 
-    const submit = (e) => {
+    const [loginMode, setLoginMode] = useState(initialMode);
+    const [showPassword, setShowPassword] = useState(false);
+
+    const { data, setData, post, processing, errors, reset, clearErrors } =
+        useForm({
+            email: initialEmail,
+            password: '',
+            remember: false,
+        });
+
+    const submitOtp = (e) => {
+        e.preventDefault();
+
+        post(route('login.otp.send'));
+    };
+
+    const submitPassword = (e) => {
         e.preventDefault();
 
         post(route('login'), {
             onFinish: () => reset('password'),
         });
+    };
+
+    const switchMode = (mode) => {
+        clearErrors();
+        setLoginMode(mode);
     };
 
     return (
