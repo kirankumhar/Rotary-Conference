@@ -3,15 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Mail\RegistrationOtpMail;
-use App\Models\OtpVerification;
 use App\Models\User;
+use App\Services\OtpService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -20,6 +18,9 @@ use Inertia\Response;
 
 class HomeController extends Controller
 {
+    public function __construct(private readonly OtpService $otpService)
+    {
+    }
     /**
      * Display the conference home & basic registration page.
      */
@@ -50,19 +51,10 @@ class HomeController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
         ]);
 
-        $email = $validated['email'];
-        $otp = (string) random_int(100000, 999999);
-
-        OtpVerification::where('email', $email)->delete();
-
-        OtpVerification::create([
-            'email' => $email,
-            'otp_hash' => Hash::make($otp),
-            'expires_at' => now()->addMinutes(10),
-            'attempts' => 0,
-        ]);
-
-        Mail::to($email)->send(new RegistrationOtpMail($otp));
+        $this->otpService->send(
+            $validated['email'],
+            fn (string $otp) => new RegistrationOtpMail($otp),
+        );
 
         return response()->json([
             'message' => 'A 6-digit OTP has been sent to your email address.',
@@ -79,33 +71,7 @@ class HomeController extends Controller
             'otp' => ['required', 'digits:6'],
         ]);
 
-        $record = OtpVerification::where('email', $validated['email'])
-            ->latest()
-            ->first();
-
-        if (! $record || $record->isExpired()) {
-            throw ValidationException::withMessages([
-                'otp' => 'Your OTP has expired or was not found. Please request a new one.',
-            ]);
-        }
-
-        if ($record->attempts >= 5) {
-            throw ValidationException::withMessages([
-                'otp' => 'Too many incorrect attempts. Please request a new OTP.',
-            ]);
-        }
-
-        if (! Hash::check($validated['otp'], $record->otp_hash)) {
-            $record->increment('attempts');
-
-            throw ValidationException::withMessages([
-                'otp' => 'The OTP you entered is incorrect.',
-            ]);
-        }
-
-        $record->update([
-            'verified_at' => now(),
-        ]);
+        $this->otpService->verify($validated['email'], $validated['otp'], markVerified: true);
 
         return response()->json([
             'message' => 'Email verified successfully.',
@@ -136,15 +102,7 @@ class HomeController extends Controller
             ]);
         }
 
-        $otpRecord = OtpVerification::where('email', $validated['email'])
-            ->latest()
-            ->first();
-
-        if (! $otpRecord || ! $otpRecord->isVerified() || $otpRecord->verified_at->lt(now()->subMinutes(30))) {
-            throw ValidationException::withMessages([
-                'email' => 'Please verify your email address with OTP before submitting.',
-            ]);
-        }
+        $this->otpService->ensureRecentlyVerified($validated['email']);
 
         $user = User::create([
             'country' => $validated['country'],
@@ -155,7 +113,7 @@ class HomeController extends Controller
 
         $user->forceFill(['email_verified_at' => now()])->save();
 
-        OtpVerification::where('email', $validated['email'])->delete();
+        $this->otpService->clear($validated['email']);
         $request->session()->forget('registration_captcha_answer');
 
         event(new Registered($user));

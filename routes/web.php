@@ -12,7 +12,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/captcha/refresh', [HomeController::class, 'refreshCaptcha'])->name('home.captcha.refresh');
     Route::post('/otp/send', [HomeController::class, 'sendOtp'])->middleware('throttle:6,1')->name('home.otp.send');
     Route::post('/otp/verify', [HomeController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('home.otp.verify');
-    Route::post('/register-basic', [HomeController::class, 'store'])->name('home.register');
+    Route::post('/register-basic', [HomeController::class, 'store'])->middleware('throttle:6,1')->name('home.register');
 });
 
 Route::get('/dashboard', function () {
