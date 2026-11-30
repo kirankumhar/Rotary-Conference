@@ -1,18 +1,18 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/captcha/refresh', [HomeController::class, 'refreshCaptcha'])->name('home.captcha.refresh');
+    Route::post('/otp/send', [HomeController::class, 'sendOtp'])->middleware('throttle:6,1')->name('home.otp.send');
+    Route::post('/otp/verify', [HomeController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('home.otp.verify');
+    Route::post('/register-basic', [HomeController::class, 'store'])->name('home.register');
 });
 
 Route::get('/dashboard', function () {
