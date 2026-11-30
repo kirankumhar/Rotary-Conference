@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -33,7 +34,32 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware('auth:admin')->group(function () {
         Route::get('/dashboard', function () {
-            return Inertia::render('Admin/Dashboard');
+            $totalDelegates = User::count();
+            $verifiedDelegates = User::whereNotNull('email_verified_at')->count();
+            $thisWeekDelegates = User::where('created_at', '>=', now()->subDays(7))->count();
+            $countriesCount = User::whereNotNull('country')->distinct('country')->count('country');
+
+            $recentDelegates = User::latest()
+                ->take(6)
+                ->get(['id', 'name', 'email', 'country', 'email_verified_at', 'created_at'])
+                ->map(fn (User $user) => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'country' => $user->country ?? 'India',
+                    'verified' => $user->email_verified_at !== null,
+                    'joined_at' => $user->created_at?->diffForHumans() ?? 'Just now',
+                ]);
+
+            return Inertia::render('Admin/Dashboard', [
+                'stats' => [
+                    'totalDelegates' => $totalDelegates,
+                    'verifiedDelegates' => $verifiedDelegates,
+                    'thisWeekDelegates' => $thisWeekDelegates,
+                    'countriesCount' => $countriesCount,
+                ],
+                'recentDelegates' => $recentDelegates,
+            ]);
         })->name('dashboard');
 
         Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');

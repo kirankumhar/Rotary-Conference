@@ -100,9 +100,8 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
         }
     };
 
-    const handleVerifyOtp = async () => {
-        if (!data.otp) {
-            setOtpError('Enter the 6-digit OTP.');
+    const handleVerifyOtp = async (otpCode = data.otp) => {
+        if (!otpCode || otpCode.length !== 6 || otpVerifying) {
             return;
         }
 
@@ -113,7 +112,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
         try {
             const response = await axios.post(route('home.otp.verify'), {
                 email: data.email,
-                otp: data.otp,
+                otp: otpCode,
             });
             if (response.data.verified) {
                 setOtpVerified(true);
@@ -157,7 +156,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
     };
 
     return (
-        <div className="relative flex min-h-screen items-start justify-center overflow-x-hidden bg-[#2a1650] px-4 py-8 text-white">
+        <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#2a1650] px-4 py-8 text-white">
             <Head title="Conference Registration" />
 
             <JaipurScene />
@@ -344,236 +343,239 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                         )}
                     </div>
 
-                    {/* 4. OTP Verification Code */}
-                    <div>
-                        <label
-                            htmlFor="otp"
-                            className="mb-1.5 block text-xs font-medium text-white"
-                        >
-                            OTP Verification Code
-                        </label>
-                        <div className="flex gap-2.5">
-                            <input
-                                id="otp"
-                                type="text"
-                                inputMode="numeric"
-                                maxLength={6}
-                                name="otp"
-                                value={data.otp}
-                                disabled={!otpSent || otpVerified}
-                                readOnly={otpVerified}
-                                placeholder={
-                                    otpSent
-                                        ? 'Enter 6-digit OTP'
-                                        : 'Click Verify above to get OTP'
-                                }
-                                autoComplete="one-time-code"
-                                onChange={(e) => {
-                                    setData(
-                                        'otp',
-                                        e.target.value.replace(/\D/g, ''),
-                                    );
-                                    setOtpError('');
-                                }}
-                                className={`h-12 w-full rounded-[14px] border bg-white/[0.13] px-4 text-sm tracking-widest text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 disabled:cursor-not-allowed disabled:opacity-60 ${
-                                    otpError
-                                        ? 'border-[#ffe39a]'
-                                        : 'border-white/35'
-                                }`}
-                            />
-                            <button
-                                type="button"
-                                onClick={handleVerifyOtp}
-                                disabled={
-                                    !otpSent || otpVerified || otpVerifying
-                                }
-                                className="h-12 shrink-0 rounded-[14px] border border-white/35 bg-white/[0.13] px-5 text-xs font-semibold text-white transition hover:bg-white/[0.24] disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                {otpVerified
-                                    ? 'Verified'
-                                    : otpVerifying
-                                      ? 'Checking...'
-                                      : 'Verify OTP'}
-                            </button>
-                        </div>
-                        {otpError && (
-                            <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                {otpError}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* 5 & 6. Password & Confirm Password */}
-                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    {/* 4. OTP Verification Code (shown after Verify clicked, hidden once verified) */}
+                    {otpSent && !otpVerified && (
                         <div>
                             <label
-                                htmlFor="password"
+                                htmlFor="otp"
                                 className="mb-1.5 block text-xs font-medium text-white"
                             >
-                                Password
+                                OTP Verification Code
                             </label>
                             <div className="relative">
                                 <input
-                                    id="password"
-                                    type={showPassword ? 'text' : 'password'}
-                                    name="password"
-                                    value={data.password}
-                                    placeholder="Min 8 characters"
-                                    autoComplete="new-password"
+                                    id="otp"
+                                    type="text"
+                                    inputMode="numeric"
+                                    maxLength={6}
+                                    name="otp"
+                                    value={data.otp}
+                                    disabled={otpVerifying}
+                                    placeholder="Enter 6-digit OTP"
+                                    autoComplete="one-time-code"
+                                    autoFocus
                                     onChange={(e) => {
-                                        setData('password', e.target.value);
-                                        clearErrors('password');
+                                        const cleaned = e.target.value
+                                            .replace(/\D/g, '')
+                                            .slice(0, 6);
+                                        setData('otp', cleaned);
+                                        setOtpError('');
+                                        if (cleaned.length === 6) {
+                                            handleVerifyOtp(cleaned);
+                                        }
                                     }}
-                                    className={`h-12 w-full rounded-[14px] border bg-white/[0.13] pl-4 pr-16 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                        errors.password
+                                    className={`h-12 w-full rounded-[14px] border bg-white/[0.13] px-4 pr-24 text-sm tracking-widest text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 disabled:cursor-not-allowed disabled:opacity-60 ${
+                                        otpError
                                             ? 'border-[#ffe39a]'
                                             : 'border-white/35'
                                     }`}
                                 />
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setShowPassword(!showPassword)
-                                    }
-                                    aria-pressed={showPassword}
-                                    className="absolute right-1.5 top-[7px] h-[34px] rounded-[10px] px-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
-                                >
-                                    {showPassword ? 'Hide' : 'Show'}
-                                </button>
+                                {otpVerifying && (
+                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-white/85">
+                                        Checking...
+                                    </span>
+                                )}
                             </div>
-                            {errors.password && (
+                            {otpError && (
                                 <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                    {errors.password}
+                                    {otpError}
                                 </p>
                             )}
                         </div>
+                    )}
 
-                        <div>
-                            <label
-                                htmlFor="password_confirmation"
-                                className="mb-1.5 block text-xs font-medium text-white"
-                            >
-                                Confirm Password
-                            </label>
-                            <div className="relative">
-                                <input
-                                    id="password_confirmation"
-                                    type={
-                                        showConfirmPassword
-                                            ? 'text'
-                                            : 'password'
-                                    }
-                                    name="password_confirmation"
-                                    value={data.password_confirmation}
-                                    placeholder="Re-enter password"
-                                    autoComplete="new-password"
-                                    onChange={(e) => {
-                                        setData(
-                                            'password_confirmation',
-                                            e.target.value,
-                                        );
-                                        clearErrors('password_confirmation');
-                                    }}
-                                    className={`h-12 w-full rounded-[14px] border bg-white/[0.13] pl-4 pr-16 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                        errors.password_confirmation
-                                            ? 'border-[#ffe39a]'
-                                            : 'border-white/35'
-                                    }`}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setShowConfirmPassword(
-                                            !showConfirmPassword,
-                                        )
-                                    }
-                                    aria-pressed={showConfirmPassword}
-                                    className="absolute right-1.5 top-[7px] h-[34px] rounded-[10px] px-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
-                                >
-                                    {showConfirmPassword ? 'Hide' : 'Show'}
-                                </button>
-                            </div>
-                            {errors.password_confirmation && (
-                                <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                    {errors.password_confirmation}
-                                </p>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* 7. Security Captcha */}
-                    <div>
-                        <label
-                            htmlFor="captcha"
-                            className="mb-1.5 block text-xs font-medium text-white"
-                        >
-                            Security Captcha
-                        </label>
-                        <div className="flex gap-2.5">
-                            <div className="flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border border-white/20 bg-[#2a1650] px-4 text-sm font-bold text-[#ffd86b]">
-                                <span>{captchaQuestion}</span>
-                                <button
-                                    type="button"
-                                    onClick={handleRefreshCaptcha}
-                                    aria-label="New captcha"
-                                    className="rounded-full p-0.5 text-white transition hover:bg-white/15"
-                                >
-                                    <svg
-                                        className="h-[18px] w-[18px]"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2.4"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
+                    {/* 5, 6, 7 & 8. Passwords, Captcha & Submit (shown only after OTP is verified) */}
+                    {otpVerified && (
+                        <>
+                            {/* 5 & 6. Password & Confirm Password */}
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                <div>
+                                    <label
+                                        htmlFor="password"
+                                        className="mb-1.5 block text-xs font-medium text-white"
                                     >
-                                        <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
-                                    </svg>
+                                        Password
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            id="password"
+                                            type={
+                                                showPassword
+                                                    ? 'text'
+                                                    : 'password'
+                                            }
+                                            name="password"
+                                            value={data.password}
+                                            placeholder="Min 8 characters"
+                                            autoComplete="new-password"
+                                            onChange={(e) => {
+                                                setData(
+                                                    'password',
+                                                    e.target.value,
+                                                );
+                                                clearErrors('password');
+                                            }}
+                                            className={`h-12 w-full rounded-[14px] border bg-white/[0.13] pl-4 pr-16 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                errors.password
+                                                    ? 'border-[#ffe39a]'
+                                                    : 'border-white/35'
+                                            }`}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowPassword(!showPassword)
+                                            }
+                                            aria-pressed={showPassword}
+                                            className="absolute right-1.5 top-[7px] h-[34px] rounded-[10px] px-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
+                                        >
+                                            {showPassword ? 'Hide' : 'Show'}
+                                        </button>
+                                    </div>
+                                    {errors.password && (
+                                        <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
+                                            {errors.password}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="password_confirmation"
+                                        className="mb-1.5 block text-xs font-medium text-white"
+                                    >
+                                        Confirm Password
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            id="password_confirmation"
+                                            type={
+                                                showConfirmPassword
+                                                    ? 'text'
+                                                    : 'password'
+                                            }
+                                            name="password_confirmation"
+                                            value={data.password_confirmation}
+                                            placeholder="Re-enter password"
+                                            autoComplete="new-password"
+                                            onChange={(e) => {
+                                                setData(
+                                                    'password_confirmation',
+                                                    e.target.value,
+                                                );
+                                                clearErrors(
+                                                    'password_confirmation',
+                                                );
+                                            }}
+                                            className={`h-12 w-full rounded-[14px] border bg-white/[0.13] pl-4 pr-16 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                errors.password_confirmation
+                                                    ? 'border-[#ffe39a]'
+                                                    : 'border-white/35'
+                                            }`}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowConfirmPassword(
+                                                    !showConfirmPassword,
+                                                )
+                                            }
+                                            aria-pressed={showConfirmPassword}
+                                            className="absolute right-1.5 top-[7px] h-[34px] rounded-[10px] px-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
+                                        >
+                                            {showConfirmPassword
+                                                ? 'Hide'
+                                                : 'Show'}
+                                        </button>
+                                    </div>
+                                    {errors.password_confirmation && (
+                                        <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
+                                            {errors.password_confirmation}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* 7. Security Captcha */}
+                            <div>
+                                <label
+                                    htmlFor="captcha"
+                                    className="mb-1.5 block text-xs font-medium text-white"
+                                >
+                                    Security Captcha
+                                </label>
+                                <div className="flex gap-2.5">
+                                    <div className="flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border border-white/20 bg-[#2a1650] px-4 text-sm font-bold text-[#ffd86b]">
+                                        <span>{captchaQuestion}</span>
+                                        <button
+                                            type="button"
+                                            onClick={handleRefreshCaptcha}
+                                            aria-label="New captcha"
+                                            className="rounded-full p-0.5 text-white transition hover:bg-white/15"
+                                        >
+                                            <svg
+                                                className="h-[18px] w-[18px]"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.4"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <input
+                                        id="captcha"
+                                        type="text"
+                                        inputMode="numeric"
+                                        name="captcha"
+                                        value={data.captcha}
+                                        placeholder="Enter answer"
+                                        autoComplete="off"
+                                        onChange={(e) => {
+                                            setData('captcha', e.target.value);
+                                            clearErrors('captcha');
+                                        }}
+                                        className={`h-12 w-full rounded-[14px] border bg-white/[0.13] px-4 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                            errors.captcha
+                                                ? 'border-[#ffe39a]'
+                                                : 'border-white/35'
+                                        }`}
+                                    />
+                                </div>
+                                {errors.captcha && (
+                                    <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
+                                        {errors.captcha}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* 8. Submit */}
+                            <div className="pt-1">
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="h-[52px] w-full rounded-[14px] bg-white text-[15px] font-semibold text-[#3a1a66] shadow-[0_10px_22px_rgba(25,8,60,.3)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-white/30 disabled:text-white/80 disabled:shadow-none"
+                                >
+                                    {processing
+                                        ? 'Creating account...'
+                                        : 'Submit & Register →'}
                                 </button>
                             </div>
-                            <input
-                                id="captcha"
-                                type="text"
-                                inputMode="numeric"
-                                name="captcha"
-                                value={data.captcha}
-                                placeholder="Enter answer"
-                                autoComplete="off"
-                                onChange={(e) => {
-                                    setData('captcha', e.target.value);
-                                    clearErrors('captcha');
-                                }}
-                                className={`h-12 w-full rounded-[14px] border bg-white/[0.13] px-4 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                    errors.captcha
-                                        ? 'border-[#ffe39a]'
-                                        : 'border-white/35'
-                                }`}
-                            />
-                        </div>
-                        {errors.captcha && (
-                            <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                {errors.captcha}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* 8. Submit */}
-                    <div className="pt-1">
-                        <button
-                            type="submit"
-                            disabled={processing || !otpVerified}
-                            className="h-[52px] w-full rounded-[14px] bg-white text-[15px] font-semibold text-[#3a1a66] shadow-[0_10px_22px_rgba(25,8,60,.3)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-white/30 disabled:text-white/80 disabled:shadow-none"
-                        >
-                            {processing
-                                ? 'Creating account...'
-                                : 'Submit & Register →'}
-                        </button>
-                        <p className="mt-3 text-center text-xs text-white/80">
-                            {otpVerified
-                                ? 'Email verified. You can submit now.'
-                                : 'Verify your email with OTP above to enable Submit.'}
-                        </p>
-                    </div>
+                        </>
+                    )}
                 </form>
             </main>
         </div>
