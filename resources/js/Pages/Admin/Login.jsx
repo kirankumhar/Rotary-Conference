@@ -58,25 +58,19 @@ export default function Login({ status }) {
     };
 
     return (
-        <div
-            className="relative flex min-h-screen items-center justify-center overflow-hidden p-4 sm:p-8"
-            style={{
-                background:
-                    'radial-gradient(circle at 20% 20%, #f9efe5 0%, #efe3d5 48%, #e2d1be 100%)',
-            }}
-        >
+        <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#23cdb0] via-[#5d47c8] to-[#b867d4] p-4 sm:p-8">
             <Head title="Admin Log in" />
 
-            {/* Subtle ambient glow accents */}
-            <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-amber-300/25 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-orange-300/25 blur-3xl" />
+            {/* Subtle ambient glow accents matching Dashboard */}
+            <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#23cdb0]/30 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#b867d4]/35 blur-3xl" />
 
-            {/* Outer dark rounded frame */}
-            <div className="relative w-full max-w-[960px] rounded-[28px] bg-[#0b0a09] p-3 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.35)]">
-                <div className="relative grid grid-cols-1 gap-3 md:grid-cols-2">
-                    {/* Left Panel: Editorial Image Slider */}
+            {/* Main Floating Window matching Admin/Dashboard */}
+            <div className="relative w-full max-w-[960px] rounded-[28px] bg-white p-3 shadow-[0_30px_80px_rgba(29,17,72,0.32)]">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {/* Left Panel: Purple Editorial Slider */}
                     <div
-                        className="group relative hidden min-h-[580px] overflow-hidden rounded-[20px] bg-[#1a1410] md:block"
+                        className="group relative hidden min-h-[580px] overflow-hidden rounded-[22px] bg-[#2a1a5e] md:block"
                         onMouseEnter={() => setIsPaused(true)}
                         onMouseLeave={() => setIsPaused(false)}
                     >
@@ -94,20 +88,33 @@ export default function Login({ status }) {
                                     <img
                                         src={slide.image}
                                         alt={`Rotary Conference slide ${index + 1}`}
-                                        className="h-full w-full object-cover"
+                                        className="h-full w-full object-cover opacity-75"
                                     />
                                 </div>
                             ))}
                         </div>
 
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                        {/* Deep Indigo-Purple Overlay for Dashboard Harmony */}
+                        <div
+                            className="pointer-events-none absolute inset-0"
+                            style={{
+                                background:
+                                    'linear-gradient(180deg, rgba(73,50,138,0.45) 0%, rgba(42,26,94,0.35) 45%, rgba(29,17,72,0.88) 100%)',
+                            }}
+                        />
+
+                        {/* Top Badge */}
+                        <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#1d1148]/55 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md">
+                            <span className="h-2 w-2 rounded-full bg-[#23cdb0]" />
+                            Rotary Conference • Admin
+                        </div>
 
                         {/* Hover Prev / Next Controls */}
                         <button
                             type="button"
                             onClick={goToPrev}
                             aria-label="Previous slide"
-                            className="absolute left-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white opacity-0 backdrop-blur-md transition hover:bg-black/65 group-hover:opacity-100"
+                            className="absolute left-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1d1148]/55 text-white opacity-0 backdrop-blur-md transition hover:bg-[#49328a] group-hover:opacity-100"
                         >
                             <svg
                                 className="h-4 w-4"
@@ -125,7 +132,7 @@ export default function Login({ status }) {
                             type="button"
                             onClick={goToNext}
                             aria-label="Next slide"
-                            className="absolute right-4 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white opacity-0 backdrop-blur-md transition hover:bg-black/65 group-hover:opacity-100"
+                            className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1d1148]/55 text-white opacity-0 backdrop-blur-md transition hover:bg-[#49328a] group-hover:opacity-100"
                         >
                             <svg
                                 className="h-4 w-4"
@@ -140,112 +147,109 @@ export default function Login({ status }) {
                             </svg>
                         </button>
 
-                        {/* Bottom-left glassmorphic badge */}
-                        <div className="absolute bottom-5 left-5 flex items-center gap-3 rounded-2xl border border-white/15 bg-black/45 px-4 py-3 text-white backdrop-blur-md">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-amber-300">
-                                <svg
-                                    className="h-4 w-4"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="1.8"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
-                                    <circle cx="12" cy="12" r="3" />
-                                </svg>
+                        {/* Bottom Glassmorphic Badge + Slide Dots */}
+                        <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3">
+                            <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#1d1148]/60 px-4 py-3 text-white backdrop-blur-md">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#23cdb0] to-[#6c4ed9] text-white shadow-sm">
+                                    <svg
+                                        className="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </div>
+                                <div className="text-xs leading-snug text-white/90">
+                                    <p className="font-semibold text-white">
+                                        {SLIDES[activeSlide].title}
+                                    </p>
+                                    <p className="text-white/75">
+                                        {SLIDES[activeSlide].subtitle}
+                                    </p>
+                                </div>
                             </div>
-                            <div className="text-xs leading-snug text-white/90">
-                                <p className="font-medium text-white">
-                                    {SLIDES[activeSlide].title}
-                                </p>
-                                <p className="text-white/75">
-                                    {SLIDES[activeSlide].subtitle}
-                                </p>
+
+                            <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1d1148]/60 px-2.5 py-2 backdrop-blur-md">
+                                {SLIDES.map((slide, index) => (
+                                    <button
+                                        key={slide.image}
+                                        type="button"
+                                        onClick={() => setActiveSlide(index)}
+                                        aria-label={`Go to slide ${index + 1}`}
+                                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                                            activeSlide === index
+                                                ? 'w-4 bg-[#23cdb0]'
+                                                : 'w-1.5 bg-white/40 hover:bg-white/75'
+                                        }`}
+                                    />
+                                ))}
                             </div>
                         </div>
                     </div>
 
-                    {/* Center 4-pointed concave star bridge */}
-                    <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center justify-center md:flex">
-                        <svg
-                            width="132"
-                            height="132"
-                            viewBox="0 0 132 132"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="drop-shadow-sm"
-                        >
-                            <path
-                                d="M66 0C66 36.4508 95.5492 66 132 66C95.5492 66 66 95.5492 66 132C66 95.5492 36.4508 66 0 66C36.4508 66 66 36.4508 66 0Z"
-                                fill="#0b0a09"
-                            />
-                        </svg>
-                        <div className="pointer-events-auto absolute flex items-center gap-1.5">
-                            {SLIDES.map((slide, index) => (
-                                <button
-                                    key={slide.image}
-                                    type="button"
-                                    onClick={() => setActiveSlide(index)}
-                                    aria-label={`Go to slide ${index + 1}`}
-                                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                                        activeSlide === index
-                                            ? 'w-4 bg-white'
-                                            : 'w-1.5 bg-white/35 hover:bg-white/60'
-                                    }`}
-                                />
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Right Panel: Warm Gradient Login Form */}
-                    <div
-                        className="relative flex min-h-[540px] flex-col justify-between overflow-hidden rounded-[20px] px-7 py-8 sm:px-12 sm:py-10 md:min-h-[580px]"
-                        style={{
-                            background:
-                                'radial-gradient(circle at 18% 15%, #f7efe8 0%, #f4dec7 40%, #f1be8a 78%, #eda667 100%)',
-                        }}
-                    >
+                    {/* Right Panel: Crisp White Form matching Dashboard Cards */}
+                    <div className="flex min-h-[540px] flex-col justify-between rounded-[22px] bg-white px-6 py-8 sm:px-12 sm:py-10 md:min-h-[580px]">
                         {/* Top-right subtle link */}
-                        <div className="flex justify-end">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 md:hidden">
+                                <span className="h-2.5 w-2.5 rounded-full bg-[#23cdb0]" />
+                                <span className="text-xs font-semibold text-[#49328a]">
+                                    Rotary Conference
+                                </span>
+                            </div>
                             <Link
                                 href="/"
-                                className="text-xs text-[#5e5246] transition hover:text-[#0b0a09]"
+                                className="ms-auto text-xs font-medium text-slate-500 transition hover:text-[#49328a]"
                             >
                                 Back to{' '}
-                                <span className="font-semibold text-[#0b0a09]">
+                                <span className="font-semibold text-[#49328a]">
                                     Conference Site
                                 </span>
                             </Link>
                         </div>
 
                         {/* Form Container */}
-                        <div className="mx-auto my-auto w-full max-w-[340px] py-6">
-                            <h1 className="text-[30px] font-semibold tracking-tight text-[#111111]">
+                        <div className="mx-auto my-auto w-full max-w-[350px] py-6">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#49328a]/10 px-3 py-1 text-[11px] font-semibold text-[#49328a]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#6c4ed9]" />
+                                Administrator Access
+                            </span>
+
+                            <h1 className="mt-3 text-[30px] font-bold tracking-tight text-[#1d1148]">
                                 Admin Portal
                             </h1>
-                            <p className="mt-1.5 text-sm leading-relaxed text-[#5e5246]">
-                                Sign in to manage Rotary Conference
-                                registrations and attendees.
+                            <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+                                Sign in to manage Rotary Conference delegates
+                                and registrations.
                             </p>
 
                             {status && (
-                                <div className="mt-4 rounded-xl border border-emerald-700/20 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+                                <div className="mt-4 rounded-xl border border-[#23cdb0]/30 bg-[#23cdb0]/10 px-3.5 py-2.5 text-xs font-medium text-[#1b7a9c]">
                                     {status}
                                 </div>
                             )}
 
-                            <form onSubmit={submit} className="mt-7 space-y-3.5">
+                            <form onSubmit={submit} className="mt-7 space-y-4">
                                 {/* Email Field */}
                                 <div>
-                                    <div className="flex items-center gap-2.5 rounded-xl border border-[#111111]/15 bg-white/25 px-3.5 py-2.5 transition focus-within:border-[#111111]/45 focus-within:bg-white/40">
+                                    <label
+                                        htmlFor="email"
+                                        className="mb-1.5 block text-xs font-semibold text-slate-700"
+                                    >
+                                        Email Address
+                                    </label>
+                                    <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 transition focus-within:border-[#6c4ed9] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#6c4ed9]/10">
                                         <svg
-                                            className="h-4 w-4 shrink-0 text-[#6b5e51]"
+                                            className="h-4 w-4 shrink-0 text-slate-400"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
-                                            strokeWidth="1.7"
+                                            strokeWidth="1.8"
                                             strokeLinecap="round"
                                             strokeLinejoin="round"
                                         >
@@ -263,13 +267,13 @@ export default function Login({ status }) {
                                             type="email"
                                             name="email"
                                             value={data.email}
-                                            placeholder="Email Address"
+                                            placeholder="admin@rotaryconference.com"
                                             autoComplete="username"
                                             autoFocus
                                             onChange={(e) =>
                                                 setData('email', e.target.value)
                                             }
-                                            className="w-full border-0 bg-transparent p-0 text-sm text-[#111111] placeholder-[#7a6c5d] focus:ring-0"
+                                            className="w-full border-0 bg-transparent p-0 text-sm text-slate-900 placeholder-slate-400 focus:ring-0"
                                         />
                                     </div>
                                     <InputError
@@ -280,13 +284,19 @@ export default function Login({ status }) {
 
                                 {/* Password Field */}
                                 <div>
-                                    <div className="flex items-center gap-2.5 rounded-xl border border-[#111111]/15 bg-white/25 px-3.5 py-2.5 transition focus-within:border-[#111111]/45 focus-within:bg-white/40">
+                                    <label
+                                        htmlFor="password"
+                                        className="mb-1.5 block text-xs font-semibold text-slate-700"
+                                    >
+                                        Password
+                                    </label>
+                                    <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 transition focus-within:border-[#6c4ed9] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#6c4ed9]/10">
                                         <svg
-                                            className="h-4 w-4 shrink-0 text-[#6b5e51]"
+                                            className="h-4 w-4 shrink-0 text-slate-400"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
-                                            strokeWidth="1.7"
+                                            strokeWidth="1.8"
                                             strokeLinecap="round"
                                             strokeLinejoin="round"
                                         >
@@ -309,7 +319,7 @@ export default function Login({ status }) {
                                             }
                                             name="password"
                                             value={data.password}
-                                            placeholder="Password"
+                                            placeholder="Enter your password"
                                             autoComplete="current-password"
                                             onChange={(e) =>
                                                 setData(
@@ -317,7 +327,7 @@ export default function Login({ status }) {
                                                     e.target.value,
                                                 )
                                             }
-                                            className="w-full border-0 bg-transparent p-0 text-sm text-[#111111] placeholder-[#7a6c5d] focus:ring-0"
+                                            className="w-full border-0 bg-transparent p-0 text-sm text-slate-900 placeholder-slate-400 focus:ring-0"
                                         />
                                         <button
                                             type="button"
@@ -329,7 +339,7 @@ export default function Login({ status }) {
                                                     ? 'Hide password'
                                                     : 'Show password'
                                             }
-                                            className="shrink-0 text-[#6b5e51] transition hover:text-[#111111]"
+                                            className="shrink-0 text-slate-400 transition hover:text-[#49328a]"
                                         >
                                             {showPassword ? (
                                                 <svg
@@ -337,7 +347,7 @@ export default function Login({ status }) {
                                                     viewBox="0 0 24 24"
                                                     fill="none"
                                                     stroke="currentColor"
-                                                    strokeWidth="1.7"
+                                                    strokeWidth="1.8"
                                                     strokeLinecap="round"
                                                     strokeLinejoin="round"
                                                 >
@@ -354,7 +364,7 @@ export default function Login({ status }) {
                                                     viewBox="0 0 24 24"
                                                     fill="none"
                                                     stroke="currentColor"
-                                                    strokeWidth="1.7"
+                                                    strokeWidth="1.8"
                                                     strokeLinecap="round"
                                                     strokeLinejoin="round"
                                                 >
@@ -390,9 +400,9 @@ export default function Login({ status }) {
                                                     e.target.checked,
                                                 )
                                             }
-                                            className="h-3.5 w-3.5 rounded border-[#111111]/25 bg-white/30 text-[#0b0a09] focus:ring-[#0b0a09]/30"
+                                            className="h-4 w-4 rounded border-slate-300 text-[#49328a] focus:ring-[#6c4ed9]"
                                         />
-                                        <span className="text-xs text-[#5e5246]">
+                                        <span className="text-xs font-medium text-slate-600">
                                             Keep me signed in
                                         </span>
                                     </label>
@@ -402,7 +412,7 @@ export default function Login({ status }) {
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b0a09] px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#1e1c1a] focus:outline-none focus:ring-2 focus:ring-[#0b0a09]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#49328a] to-[#6c4ed9] px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_25px_rgba(73,50,138,0.3)] transition hover:from-[#3d2976] hover:to-[#5b3ec7] focus:outline-none focus:ring-4 focus:ring-[#6c4ed9]/25 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <span>
                                         {processing ? 'Signing in...' : 'Sign In'}
@@ -412,7 +422,7 @@ export default function Login({ status }) {
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
-                                        strokeWidth="1.8"
+                                        strokeWidth="2"
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
                                     >
@@ -424,7 +434,7 @@ export default function Login({ status }) {
                         </div>
 
                         {/* Bottom Footer */}
-                        <p className="text-center text-xs text-[#6b5e51]">
+                        <p className="text-center text-xs text-slate-400">
                             Authorized Rotary Conference administrators only.
                         </p>
                     </div>

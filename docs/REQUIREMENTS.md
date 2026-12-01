@@ -3,7 +3,7 @@
 ## 1. Overview
 The **Rotary Conference** web application is a conference registration and administration portal built with Laravel 12, Inertia.js, and React. It supports two distinct audiences:
 - **Admins**: Conference organizers who manage and review attendee registrations.
-- **Users (Attendees)**: Conference participants who register, verify via OTP, and submit conference registration details.
+- **Users (Attendees)**: Conference participants who register, verify via OTP, log in, and submit their conference registration details.
 
 ---
 
@@ -19,15 +19,21 @@ The **Rotary Conference** web application is a conference registration and admin
 | ADM-05 | Admin registration detail view showing full attendee & conference info | Planned |
 
 ### 2.2 User / Attendee Module
-*(Note: Final user onboarding flow is under confirmation — supporting either direct multi-step registration or basic signup + OTP verification followed by post-login detail completion.)*
+Two-phase onboarding:
+1. **Phase 1 (Public `/` & `/login`):** Basic signup with Country, Full Name, Email + Inline OTP, Password, and Captcha; plus Email OTP or Password login.
+2. **Phase 2 (Post-Login Multi-Step Registration):** 6-step conference registration wizard accessible after user login.
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| USR-01 | User registration with basic details (or multi-step registration) | Planned |
-| USR-02 | OTP verification after registration before activating/confirming registration | Planned |
-| USR-03 | User login & session management (via Laravel Breeze `web` guard) | Scaffolded |
-| USR-04 | Multi-step conference details form (club, district, category, companions, etc.) | Planned |
-| USR-05 | Registration confirmation / attendee pass view | Planned |
+| USR-01 | Basic registration on `/` (Country, Full Name, Email, Inline OTP, Password, Captcha) | Implemented |
+| USR-02 | Email OTP verification for registration and login | Implemented |
+| USR-03 | User login (`/login` with Email → OTP, plus Password option) | Implemented |
+| USR-04 | **Step 1 — Personal Info:** Address, Call name, Email, Phone (Optional), Emergency Contact (Name & Phone), Current/Former Classification, Dietary restriction, Special needs, Volunteer Sergeant-at-Arms & Privacy opt-out checkboxes | Planned |
+| USR-05 | **Step 2 — Guests:** Add/remove guests (18+ online registration; Parent Consent note for age 18 and under) | Planned |
+| USR-06 | **Step 3 — Sessions:** Optional ticketed sessions list with dates, prices, capacity/sold-out status, and multi-select | Planned |
+| USR-07 | **Step 4 — Summary:** Itemized fee breakdown (Registration + Guests + Sessions), Subtotal, Total Due, and mandatory Policy/Cancellation agreement checkbox | Planned |
+| USR-08 | **Step 5 — Make Payment:** Currency selector, `Pay now` (card/gateway) or `Pay Later` (with warning modal for ticketed sessions & late-fee rules) | Planned |
+| USR-09 | **Step 6 — Confirmation:** Final registration confirmation ID, summary/receipt, and downloadable attendee pass | Planned |
 
 ---
 

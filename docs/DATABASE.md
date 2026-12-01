@@ -2,15 +2,26 @@
 
 ## 1. Current Tables
 
-### `users` (Default Breeze)
+### `users` (Default Breeze + `country`)
 Stores conference attendee accounts.
 - `id` (PK, bigint unsigned)
 - `name` (string)
+- `country` (string, nullable)
 - `email` (string, unique)
 - `email_verified_at` (timestamp, nullable)
 - `password` (string, hashed)
 - `remember_token` (string, nullable)
 - `created_at`, `updated_at` (timestamps)
+
+### `otp_verifications`
+Stores short-lived hashed OTP codes for registration and login verification.
+- `id` (PK)
+- `email` (string, indexed)
+- `otp_hash` (string)
+- `expires_at` (timestamp)
+- `verified_at` (timestamp, nullable)
+- `attempts` (unsignedTinyInteger, default `0`)
+- `created_at`, `updated_at`
 
 ### `admin_users`
 Stores conference administrator accounts separately from attendees.
@@ -32,24 +43,80 @@ Stores conference administrator accounts separately from attendees.
 
 ---
 
-## 2. Planned Tables (Upcoming Modules)
+## 2. Planned Tables (Post-Login 6-Step Registration)
 
 ### `registrations` (Planned)
-Decouples conference-specific registration data from `users` authentication so the onboarding flow (single multi-step vs. post-login completion) remains flexible.
+Stores the attendee's 6-step conference registration progress, personal info, consents, and fee/payment state.
 - `id` (PK)
-- `user_id` (FK -> `users.id`, cascade on delete)
-- Conference details (e.g., Rotary club name, district, registration category, companion count, dietary/accommodation notes)
-- `status` (e.g., `draft`, `pending_otp`, `verified`, `confirmed`)
+- `user_id` (FK -> `users.id`, unique, cascade on delete)
+- `registration_code` (string, unique, nullable — generated on confirmation)
+- `current_step` (unsignedTinyInteger, default `1` — tracks steps 1..6)
+- **Step 1 — Personal Info:**
+  - `address_line` (string), `city` (string), `state` (string), `postal_code` (string), `country` (string)
+  - `call_name` (string — badge/preferred name)
+  - `phone` (string, nullable)
+  - `emergency_contact_name` (string), `emergency_contact_phone` (string)
+  - `classification` (string — Current or Former Classification)
+  - `dietary_restriction` (string, nullable)
+  - `special_needs` (text, nullable)
+  - `volunteer_sergeant_at_arms` (boolean, default `false`)
+  - `opt_out_personal_info_sharing` (boolean, default `false`)
+- **Step 4 — Summary & Policy Consent:**
+  - `accepted_policies_at` (timestamp, nullable — Data Sharing, Photography Release, Code of Conduct, Cancellation Policy)
+- **Step 5 & 6 — Pricing, Payment & Status:**
+  - `currency` (string, default `'USD'`)
+  - `base_fee` (decimal 10,2)
+  - `total_amount` (decimal 10,2)
+  - `payment_option` (enum/string: `pay_now`, `pay_later`, nullable)
+  - `payment_status` (enum/string: `unpaid`, `pending`, `paid`, `failed`)
+  - `status` (enum/string: `draft`, `submitted`, `confirmed`, `cancelled`)
+- `confirmed_at` (timestamp, nullable)
 - `created_at`, `updated_at`
 
-### `otp_verifications` (Planned)
-Stores short-lived OTP codes for registration verification.
+### `registration_guests` (Planned)
+Stores guests added in **Step 2 (Guests)**.
 - `id` (PK)
-- `user_id` (FK -> `users.id`) or target identifier (`email` / `phone`)
-- `otp_hash` (string — never store plaintext OTPs in production)
-- `expires_at` (timestamp)
-- `verified_at` (timestamp, nullable)
-- `attempts` (unsignedTinyInteger, default `0`)
+- `registration_id` (FK -> `registrations.id`, cascade on delete)
+- `full_name` (string)
+- `call_name` (string, nullable)
+- `email` (string, nullable)
+- `relationship` (string, nullable)
+- `is_adult` (boolean, default `true` — 18+ requirement)
+- `dietary_restriction` (string, nullable)
+- `special_needs` (text, nullable)
+- `fee` (decimal 10,2, default `0`)
+- `created_at`, `updated_at`
+
+### `conference_sessions` (Planned)
+Master table of optional/ticketed conference sessions shown in **Step 3 (Sessions)**.
+- `id` (PK)
+- `title` (string)
+- `description` (text, nullable)
+- `starts_at` (date/datetime), `ends_at` (date/datetime)
+- `price` (decimal 10,2)
+- `currency` (string, default `'USD'`)
+- `capacity` (unsignedInteger, nullable)
+- `is_active` (boolean, default `true`)
+- `created_at`, `updated_at`
+
+### `registration_sessions` (Planned)
+Pivot table linking selected sessions in **Step 3** to a registration.
+- `id` (PK)
+- `registration_id` (FK -> `registrations.id`, cascade on delete)
+- `conference_session_id` (FK -> `conference_sessions.id`, cascade on delete)
+- `price_at_booking` (decimal 10,2)
+- `created_at`, `updated_at`
+
+### `payments` (Planned)
+Tracks payment attempts and receipts for **Step 5 (Make Payment)**.
+- `id` (PK)
+- `registration_id` (FK -> `registrations.id`, cascade on delete)
+- `currency` (string)
+- `amount` (decimal 10,2)
+- `method` (string — e.g., `card`, `pay_later`)
+- `gateway_reference` (string, nullable)
+- `status` (string: `pending`, `paid`, `failed`, `refunded`)
+- `paid_at` (timestamp, nullable)
 - `created_at`, `updated_at`
 
 ---
