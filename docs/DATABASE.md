@@ -2,16 +2,17 @@
 
 ## 1. Current Tables
 
-### `users` (Default Breeze + `country`)
+### `users` (Default Breeze + `country`, `status`, `softDeletes`)
 Stores conference attendee accounts.
 - `id` (PK, bigint unsigned)
 - `name` (string)
 - `country` (string, nullable)
+- `status` (string, default `'active'`, indexed — e.g. `active`, `inactive`, `suspended`)
 - `email` (string, unique)
 - `email_verified_at` (timestamp, nullable)
 - `password` (string, hashed)
 - `remember_token` (string, nullable)
-- `created_at`, `updated_at` (timestamps)
+- `created_at`, `updated_at`, `deleted_at` (timestamps + soft deletes)
 
 ### `otp_verifications`
 Stores short-lived hashed OTP codes for registration and login verification.
