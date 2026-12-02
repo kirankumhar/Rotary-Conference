@@ -28,8 +28,21 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:200'],
             'remove_photo' => ['nullable', 'boolean'],
+        ];
+    }
+
+    /**
+     * Get custom validation messages for profile updates.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'photo.mimes' => 'Only JPG, JPEG, and PNG images are allowed.',
+            'photo.max' => 'The profile photo must not be larger than 200KB.',
         ];
     }
 }

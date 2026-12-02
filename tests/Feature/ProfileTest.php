@@ -140,4 +140,32 @@ class ProfileTest extends TestCase
         $this->assertNull($user->profile_photo_path);
         Storage::disk('public')->assertMissing($oldPath);
     }
+
+    public function test_profile_photo_rejects_oversized_or_invalid_format_files(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+
+        $oversizedPhoto = UploadedFile::fake()->image('large.jpg')->size(250);
+        $this->actingAs($user)
+            ->from('/profile')
+            ->post('/profile', [
+                '_method' => 'patch',
+                'name' => $user->name,
+                'email' => $user->email,
+                'photo' => $oversizedPhoto,
+            ])
+            ->assertSessionHasErrors('photo');
+
+        $invalidFile = UploadedFile::fake()->create('document.pdf', 50, 'application/pdf');
+        $this->actingAs($user)
+            ->from('/profile')
+            ->post('/profile', [
+                '_method' => 'patch',
+                'name' => $user->name,
+                'email' => $user->email,
+                'photo' => $invalidFile,
+            ])
+            ->assertSessionHasErrors('photo');
+    }
 }

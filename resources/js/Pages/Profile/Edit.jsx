@@ -37,9 +37,17 @@ export default function Edit({ mustVerifyEmail, status }) {
     const [previewUrl, setPreviewUrl] = useState(
         user?.profile_photo_url || null,
     );
+    const [photoError, setPhotoError] = useState('');
 
-    const { data, setData, post, processing, errors, recentlySuccessful } =
-        useForm({
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        errors,
+        clearErrors,
+        recentlySuccessful,
+    } = useForm({
             _method: 'patch',
             name: user?.name || '',
             email: user?.email || '',
@@ -67,6 +75,24 @@ export default function Edit({ mustVerifyEmail, status }) {
         const file = e.target.files?.[0];
         if (!file) return;
 
+        setPhotoError('');
+        clearErrors('photo');
+
+        const allowedTypes = ['image/jpeg', 'image/png'];
+        const allowedExt = /\.(jpe?g|png)$/i;
+
+        if (!allowedTypes.includes(file.type) && !allowedExt.test(file.name)) {
+            setPhotoError('Only JPG, JPEG, and PNG images are allowed.');
+            e.target.value = '';
+            return;
+        }
+
+        if (file.size > 200 * 1024) {
+            setPhotoError('The profile photo must not be larger than 200KB.');
+            e.target.value = '';
+            return;
+        }
+
         setData((prev) => ({
             ...prev,
             photo: file,
@@ -79,6 +105,8 @@ export default function Edit({ mustVerifyEmail, status }) {
             fileInputRef.current.value = '';
         }
 
+        setPhotoError('');
+        clearErrors('photo');
         setData((prev) => ({
             ...prev,
             photo: null,
@@ -278,14 +306,14 @@ export default function Edit({ mustVerifyEmail, status }) {
                                         Profile Photo
                                     </h2>
                                     <p className="mt-0.5 text-xs text-slate-500">
-                                        JPG, PNG, or WEBP up to 2MB. Used on
+                                        JPG, JPEG, or PNG up to 200KB. Used on
                                         your delegate badge and portal.
                                     </p>
 
                                     <input
                                         ref={fileInputRef}
                                         type="file"
-                                        accept="image/jpeg,image/png,image/webp"
+                                        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                                         onChange={handlePhotoChange}
                                         className="hidden"
                                     />
@@ -315,7 +343,7 @@ export default function Edit({ mustVerifyEmail, status }) {
                                     </div>
 
                                     <InputError
-                                        message={errors.photo}
+                                        message={photoError || errors.photo}
                                         className="mt-2"
                                     />
                                 </div>
