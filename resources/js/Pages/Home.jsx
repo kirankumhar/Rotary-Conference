@@ -1,7 +1,7 @@
 import JaipurScene from '@/Components/JaipurScene';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 const COUNTRIES = [
     'India',
@@ -18,6 +18,20 @@ const COUNTRIES = [
     'Sri Lanka',
     'Other',
 ];
+
+function getPasswordStrength(pw = '') {
+    if (!pw) return { score: 0, label: '', color: 'bg-white/15' };
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+    if (score <= 1) return { score: 1, label: 'Weak', color: 'bg-rose-400' };
+    if (score === 2) return { score: 2, label: 'Fair', color: 'bg-amber-300' };
+    if (score === 3) return { score: 3, label: 'Good', color: 'bg-sky-300' };
+    return { score: 4, label: 'Strong', color: 'bg-emerald-400' };
+}
 
 export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
     const { auth } = usePage().props;
@@ -54,6 +68,39 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
 
         return () => clearInterval(timer);
     }, [resendSeconds]);
+
+    const strength = useMemo(
+        () => getPasswordStrength(data.password),
+        [data.password],
+    );
+
+    const basicInfoDone = Boolean(data.country && data.name.trim().length >= 2);
+    const securityDone = Boolean(
+        data.password.length >= 8 &&
+            data.password === data.password_confirmation &&
+            data.captcha.trim().length > 0,
+    );
+    const completionPercent = useMemo(() => {
+        let done = 0;
+        if (data.country) done += 15;
+        if (data.name.trim().length >= 2) done += 20;
+        if (otpVerified) done += 35;
+        if (
+            data.password.length >= 8 &&
+            data.password === data.password_confirmation
+        ) {
+            done += 20;
+        }
+        if (data.captcha.trim().length > 0) done += 10;
+        return done;
+    }, [
+        data.country,
+        data.name,
+        otpVerified,
+        data.password,
+        data.password_confirmation,
+        data.captcha,
+    ]);
 
     const handleEmailChange = (value) => {
         setData('email', value);
@@ -100,8 +147,9 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
         }
     };
 
-    const handleVerifyOtp = async (otpCode = data.otp) => {
-        if (!otpCode || otpCode.length !== 6 || otpVerifying) {
+    const handleVerifyOtp = async () => {
+        if (!data.otp) {
+            setOtpError('Enter the 6-digit OTP.');
             return;
         }
 
@@ -112,7 +160,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
         try {
             const response = await axios.post(route('home.otp.verify'), {
                 email: data.email,
-                otp: otpCode,
+                otp: data.otp,
             });
             if (response.data.verified) {
                 setOtpVerified(true);
@@ -156,428 +204,744 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
     };
 
     return (
-        <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#2a1650] px-4 py-8 text-white">
+        <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
             <Head title="Conference Registration" />
 
             <JaipurScene />
 
-            {/* Frosted Glass Registration Card */}
-            <main
-                className="relative z-10 w-full max-w-[560px] rounded-[20px] border border-white/35 px-5 pb-6 pt-7 sm:px-9 sm:pb-7 sm:pt-9"
-                style={{
-                    background:
-                        'linear-gradient(145deg, rgba(255,255,255,.17), rgba(255,255,255,.06)), rgba(30,12,70,.28)',
-                    backdropFilter: 'blur(18px) saturate(140%)',
-                    WebkitBackdropFilter: 'blur(18px) saturate(140%)',
-                    boxShadow:
-                        '0 24px 60px rgba(25,8,60,.5), inset 0 1px 0 rgba(255,255,255,.4)',
-                }}
-            >
-                <div className="flex flex-wrap items-start justify-between gap-3">
+            {/* Top Floating Header */}
+            <header className="relative z-10 mx-auto flex w-full max-w-[1060px] items-center justify-between pb-5">
+                <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/25 bg-white/15 shadow-lg backdrop-blur-md">
+                        <svg
+                            className="h-5 w-5 text-[#ffd86b]"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </div>
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
-                            Conference Registration
-                        </h1>
-                        <p className="mt-1.5 text-sm leading-relaxed text-white/85">
-                            Register with your basic details and verify your
-                            email to get started.
+                        <p className="text-sm font-bold tracking-tight text-white">
+                            Rotary Conference
+                        </p>
+                        <p className="text-[11px] text-white/75">
+                            Delegate Registration Portal
                         </p>
                     </div>
+                </div>
 
+                <div className="flex items-center gap-2.5">
                     {auth.user ? (
                         <Link
                             href={route('dashboard')}
-                            className="rounded-xl border border-white/35 bg-white/15 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
+                            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white px-4 py-2 text-xs font-semibold text-[#2a1650] shadow-lg transition hover:-translate-y-0.5"
                         >
-                            Dashboard
+                            Go to Dashboard
+                            <span>→</span>
                         </Link>
                     ) : (
                         canLogin && (
                             <Link
                                 href={route('login')}
-                                className="rounded-xl border border-white/35 bg-white/15 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
+                                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white/25"
                             >
-                                Log in
+                                <span className="text-white/80">
+                                    Already registered?
+                                </span>
+                                <span className="font-semibold text-[#ffd86b]">
+                                    Log in →
+                                </span>
                             </Link>
                         )
                     )}
                 </div>
+            </header>
 
-                <form onSubmit={submit} className="mt-6 space-y-[18px]">
-                    {/* 1. Country */}
-                    <div>
-                        <label
-                            htmlFor="country"
-                            className="mb-1.5 block text-xs font-medium text-white"
-                        >
-                            Country
-                        </label>
-                        <select
-                            id="country"
-                            name="country"
-                            value={data.country}
-                            onChange={(e) => setData('country', e.target.value)}
-                            className={`h-12 w-full appearance-none rounded-[14px] border bg-white/[0.13] px-4 pr-10 text-sm text-white transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                errors.country
-                                    ? 'border-[#ffe39a]'
-                                    : 'border-white/35'
-                            }`}
-                            style={{
-                                backgroundImage:
-                                    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
-                                backgroundRepeat: 'no-repeat',
-                                backgroundPosition: 'right 16px center',
-                            }}
-                        >
-                            {COUNTRIES.map((country) => (
-                                <option
-                                    key={country}
-                                    value={country}
-                                    className="bg-[#3a1a66] text-white"
-                                >
-                                    {country}
-                                </option>
-                            ))}
-                        </select>
-                        {errors.country && (
-                            <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                {errors.country}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* 2. Full Name */}
-                    <div>
-                        <label
-                            htmlFor="name"
-                            className="mb-1.5 block text-xs font-medium text-white"
-                        >
-                            Full Name
-                        </label>
-                        <input
-                            id="name"
-                            type="text"
-                            name="name"
-                            value={data.name}
-                            placeholder="Enter your full name"
-                            autoComplete="name"
-                            onChange={(e) => {
-                                setData('name', e.target.value);
-                                clearErrors('name');
-                            }}
-                            className={`h-12 w-full rounded-[14px] border bg-white/[0.13] px-4 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                errors.name
-                                    ? 'border-[#ffe39a]'
-                                    : 'border-white/35'
-                            }`}
-                        />
-                        {errors.name && (
-                            <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                {errors.name}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* 3. Email ID + Verify */}
-                    <div>
-                        <label
-                            htmlFor="email"
-                            className="mb-1.5 block text-xs font-medium text-white"
-                        >
-                            Email ID
-                        </label>
-                        <div className="flex gap-2.5">
-                            <input
-                                id="email"
-                                type="email"
-                                name="email"
-                                value={data.email}
-                                placeholder="you@example.com"
-                                autoComplete="email"
-                                readOnly={otpVerified}
-                                onChange={(e) =>
-                                    handleEmailChange(e.target.value)
-                                }
-                                className={`h-12 w-full rounded-[14px] border bg-white/[0.13] px-4 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 read-only:cursor-not-allowed read-only:opacity-70 ${
-                                    emailOtpError || errors.email
-                                        ? 'border-[#ffe39a]'
-                                        : 'border-white/35'
-                                }`}
-                            />
-                            <button
-                                type="button"
-                                onClick={handleSendOtp}
-                                disabled={
-                                    otpSending ||
-                                    otpVerified ||
-                                    resendSeconds > 0
-                                }
-                                className="h-12 shrink-0 rounded-[14px] border border-white/20 bg-[#2a1650] px-5 text-xs font-semibold text-white transition hover:bg-[#3a2070] disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                {otpVerified
-                                    ? 'Verified'
-                                    : otpSending
-                                      ? 'Sending...'
-                                      : resendSeconds > 0
-                                        ? `Resend in ${resendSeconds}s`
-                                        : otpSent
-                                          ? 'Resend'
-                                          : 'Verify'}
-                            </button>
-                        </div>
-                        {(emailOtpError || errors.email) && (
-                            <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                {emailOtpError || errors.email}
-                            </p>
-                        )}
-                        {otpMessage && (
-                            <p
-                                className={`ml-1 mt-1.5 text-xs font-medium ${
-                                    otpVerified
-                                        ? 'text-[#9af0d0]'
-                                        : 'text-white/90'
-                                }`}
-                            >
-                                {otpMessage}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* 4. OTP Verification Code (shown after Verify clicked, hidden once verified) */}
-                    {otpSent && !otpVerified && (
-                        <div>
-                            <label
-                                htmlFor="otp"
-                                className="mb-1.5 block text-xs font-medium text-white"
-                            >
-                                OTP Verification Code
-                            </label>
-                            <div className="relative">
-                                <input
-                                    id="otp"
-                                    type="text"
-                                    inputMode="numeric"
-                                    maxLength={6}
-                                    name="otp"
-                                    value={data.otp}
-                                    disabled={otpVerifying}
-                                    placeholder="Enter 6-digit OTP"
-                                    autoComplete="one-time-code"
-                                    autoFocus
-                                    onChange={(e) => {
-                                        const cleaned = e.target.value
-                                            .replace(/\D/g, '')
-                                            .slice(0, 6);
-                                        setData('otp', cleaned);
-                                        setOtpError('');
-                                        if (cleaned.length === 6) {
-                                            handleVerifyOtp(cleaned);
-                                        }
-                                    }}
-                                    className={`h-12 w-full rounded-[14px] border bg-white/[0.13] px-4 pr-24 text-sm tracking-widest text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 disabled:cursor-not-allowed disabled:opacity-60 ${
-                                        otpError
-                                            ? 'border-[#ffe39a]'
-                                            : 'border-white/35'
-                                    }`}
-                                />
-                                {otpVerifying && (
-                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-white/85">
-                                        Checking...
-                                    </span>
-                                )}
-                            </div>
-                            {otpError && (
-                                <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                    {otpError}
-                                </p>
-                            )}
-                        </div>
-                    )}
-
-                    {/* 5, 6, 7 & 8. Passwords, Captcha & Submit (shown only after OTP is verified) */}
-                    {otpVerified && (
-                        <>
-                            {/* 5 & 6. Password & Confirm Password */}
-                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                                <div>
-                                    <label
-                                        htmlFor="password"
-                                        className="mb-1.5 block text-xs font-medium text-white"
-                                    >
-                                        Password
-                                    </label>
-                                    <div className="relative">
-                                        <input
-                                            id="password"
-                                            type={
-                                                showPassword
-                                                    ? 'text'
-                                                    : 'password'
-                                            }
-                                            name="password"
-                                            value={data.password}
-                                            placeholder="Min 8 characters"
-                                            autoComplete="new-password"
-                                            onChange={(e) => {
-                                                setData(
-                                                    'password',
-                                                    e.target.value,
-                                                );
-                                                clearErrors('password');
-                                            }}
-                                            className={`h-12 w-full rounded-[14px] border bg-white/[0.13] pl-4 pr-16 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                                errors.password
-                                                    ? 'border-[#ffe39a]'
-                                                    : 'border-white/35'
-                                            }`}
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setShowPassword(!showPassword)
-                                            }
-                                            aria-pressed={showPassword}
-                                            className="absolute right-1.5 top-[7px] h-[34px] rounded-[10px] px-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
-                                        >
-                                            {showPassword ? 'Hide' : 'Show'}
-                                        </button>
-                                    </div>
-                                    {errors.password && (
-                                        <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                            {errors.password}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label
-                                        htmlFor="password_confirmation"
-                                        className="mb-1.5 block text-xs font-medium text-white"
-                                    >
-                                        Confirm Password
-                                    </label>
-                                    <div className="relative">
-                                        <input
-                                            id="password_confirmation"
-                                            type={
-                                                showConfirmPassword
-                                                    ? 'text'
-                                                    : 'password'
-                                            }
-                                            name="password_confirmation"
-                                            value={data.password_confirmation}
-                                            placeholder="Re-enter password"
-                                            autoComplete="new-password"
-                                            onChange={(e) => {
-                                                setData(
-                                                    'password_confirmation',
-                                                    e.target.value,
-                                                );
-                                                clearErrors(
-                                                    'password_confirmation',
-                                                );
-                                            }}
-                                            className={`h-12 w-full rounded-[14px] border bg-white/[0.13] pl-4 pr-16 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                                errors.password_confirmation
-                                                    ? 'border-[#ffe39a]'
-                                                    : 'border-white/35'
-                                            }`}
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setShowConfirmPassword(
-                                                    !showConfirmPassword,
-                                                )
-                                            }
-                                            aria-pressed={showConfirmPassword}
-                                            className="absolute right-1.5 top-[7px] h-[34px] rounded-[10px] px-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
-                                        >
-                                            {showConfirmPassword
-                                                ? 'Hide'
-                                                : 'Show'}
-                                        </button>
-                                    </div>
-                                    {errors.password_confirmation && (
-                                        <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                            {errors.password_confirmation}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* 7. Security Captcha */}
+            {/* Main Split Glass Container */}
+            <main className="relative z-10 mx-auto my-auto w-full max-w-[1060px]">
+                <div
+                    className="overflow-hidden rounded-[28px] border border-white/30 p-3 shadow-[0_32px_90px_rgba(18,7,48,0.65)]"
+                    style={{
+                        background:
+                            'linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05)), rgba(28,12,64,0.42)',
+                        backdropFilter: 'blur(22px) saturate(150%)',
+                        WebkitBackdropFilter: 'blur(22px) saturate(150%)',
+                    }}
+                >
+                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+                        {/* Left Editorial & Live Progress Panel */}
+                        <div className="flex flex-col justify-between rounded-[22px] border border-white/15 bg-[#1b0d3e]/55 p-6 sm:p-8 lg:col-span-5">
                             <div>
-                                <label
-                                    htmlFor="captcha"
-                                    className="mb-1.5 block text-xs font-medium text-white"
+                                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#ffd86b]">
+                                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#9af0d0]" />
+                                    DELEGATE ONBOARDING
+                                </div>
+
+                                <h1 className="mt-5 text-2xl font-bold leading-tight tracking-tight text-white sm:text-[32px]">
+                                    Begin Your Conference Journey
+                                </h1>
+                                <p className="mt-3 text-sm leading-relaxed text-white/75">
+                                    Create your attendee account in under a
+                                    minute with instant email OTP verification.
+                                </p>
+                            </div>
+
+                            {/* Live 3-Step Tracker */}
+                            <div className="mt-7 space-y-3">
+                                <div
+                                    className={`flex items-start gap-3.5 rounded-2xl border p-3.5 transition ${
+                                        basicInfoDone
+                                            ? 'border-emerald-300/40 bg-emerald-400/10'
+                                            : 'border-white/15 bg-white/5'
+                                    }`}
                                 >
-                                    Security Captcha
-                                </label>
-                                <div className="flex gap-2.5">
-                                    <div className="flex h-12 shrink-0 items-center gap-2.5 rounded-[14px] border border-white/20 bg-[#2a1650] px-4 text-sm font-bold text-[#ffd86b]">
-                                        <span>{captchaQuestion}</span>
-                                        <button
-                                            type="button"
-                                            onClick={handleRefreshCaptcha}
-                                            aria-label="New captcha"
-                                            className="rounded-full p-0.5 text-white transition hover:bg-white/15"
+                                    <div
+                                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
+                                            basicInfoDone
+                                                ? 'bg-emerald-400 text-[#1b0d3e]'
+                                                : 'bg-white/15 text-white'
+                                        }`}
+                                    >
+                                        {basicInfoDone ? '✓' : '1'}
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-white">
+                                            Basic Profile
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] text-white/70">
+                                            Select your country and enter your
+                                            full name.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div
+                                    className={`flex items-start gap-3.5 rounded-2xl border p-3.5 transition ${
+                                        otpVerified
+                                            ? 'border-emerald-300/40 bg-emerald-400/10'
+                                            : 'border-white/15 bg-white/5'
+                                    }`}
+                                >
+                                    <div
+                                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
+                                            otpVerified
+                                                ? 'bg-emerald-400 text-[#1b0d3e]'
+                                                : 'bg-white/15 text-white'
+                                        }`}
+                                    >
+                                        {otpVerified ? '✓' : '2'}
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-white">
+                                            Email OTP Verification
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] text-white/70">
+                                            {otpVerified
+                                                ? 'Your email is verified and ready.'
+                                                : 'Verify your email with a 6-digit code.'}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div
+                                    className={`flex items-start gap-3.5 rounded-2xl border p-3.5 transition ${
+                                        securityDone
+                                            ? 'border-emerald-300/40 bg-emerald-400/10'
+                                            : 'border-white/15 bg-white/5'
+                                    }`}
+                                >
+                                    <div
+                                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
+                                            securityDone
+                                                ? 'bg-emerald-400 text-[#1b0d3e]'
+                                                : 'bg-white/15 text-white'
+                                        }`}
+                                    >
+                                        {securityDone ? '✓' : '3'}
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-semibold text-white">
+                                            Password &amp; Security Check
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] text-white/70">
+                                            Set a strong password and solve the
+                                            captcha.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="mt-7 hidden border-t border-white/15 pt-4 text-[11px] text-white/65 lg:block">
+                                After registration, log in to complete your
+                                conference details and download your pass.
+                            </div>
+                        </div>
+
+                        {/* Right Registration Form Panel */}
+                        <div className="rounded-[22px] border border-white/15 bg-white/[0.08] p-5 sm:p-8 lg:col-span-7">
+                            {/* Form Progress Bar */}
+                            <div className="mb-6">
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="font-semibold text-white">
+                                        Conference Registration
+                                    </span>
+                                    <span className="font-medium text-[#ffd86b]">
+                                        {completionPercent}% complete
+                                    </span>
+                                </div>
+                                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                                    <div
+                                        className="h-full rounded-full bg-gradient-to-r from-[#ffd86b] via-[#f3a79b] to-[#9af0d0] transition-all duration-500"
+                                        style={{
+                                            width: `${completionPercent}%`,
+                                        }}
+                                    />
+                                </div>
+                            </div>
+
+                            <form onSubmit={submit} className="space-y-4">
+                                {/* 1 & 2. Country & Full Name */}
+                                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                    <div>
+                                        <label
+                                            htmlFor="country"
+                                            className="mb-1.5 block text-xs font-medium text-white/90"
                                         >
+                                            Country
+                                        </label>
+                                        <div className="relative">
                                             <svg
-                                                className="h-[18px] w-[18px]"
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
                                                 viewBox="0 0 24 24"
                                                 fill="none"
                                                 stroke="currentColor"
-                                                strokeWidth="2.4"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
+                                                strokeWidth="1.8"
                                             >
-                                                <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
+                                                <circle cx="12" cy="12" r="9" />
+                                                <path d="M3.6 9h16.8M3.6 15h16.8" />
+                                                <path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18z" />
                                             </svg>
+                                            <select
+                                                id="country"
+                                                name="country"
+                                                value={data.country}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'country',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className={`h-11 w-full appearance-none rounded-xl border bg-white/[0.12] pl-10 pr-9 text-sm text-white transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                    errors.country
+                                                        ? 'border-[#ffe39a]'
+                                                        : 'border-white/25'
+                                                }`}
+                                                style={{
+                                                    backgroundImage:
+                                                        "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
+                                                    backgroundRepeat:
+                                                        'no-repeat',
+                                                    backgroundPosition:
+                                                        'right 14px center',
+                                                }}
+                                            >
+                                                {COUNTRIES.map((country) => (
+                                                    <option
+                                                        key={country}
+                                                        value={country}
+                                                        className="bg-[#2a1650] text-white"
+                                                    >
+                                                        {country}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        {errors.country && (
+                                            <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                                {errors.country}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <label
+                                            htmlFor="name"
+                                            className="mb-1.5 block text-xs font-medium text-white/90"
+                                        >
+                                            Full Name
+                                        </label>
+                                        <div className="relative">
+                                            <svg
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                            >
+                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                                <circle cx="12" cy="7" r="4" />
+                                            </svg>
+                                            <input
+                                                id="name"
+                                                type="text"
+                                                name="name"
+                                                value={data.name}
+                                                placeholder="Enter your full name"
+                                                autoComplete="name"
+                                                onChange={(e) => {
+                                                    setData(
+                                                        'name',
+                                                        e.target.value,
+                                                    );
+                                                    clearErrors('name');
+                                                }}
+                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-3.5 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                    errors.name
+                                                        ? 'border-[#ffe39a]'
+                                                        : 'border-white/25'
+                                                }`}
+                                            />
+                                        </div>
+                                        {errors.name && (
+                                            <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                                {errors.name}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* 3. Email ID + Verify */}
+                                <div>
+                                    <div className="mb-1.5 flex items-center justify-between">
+                                        <label
+                                            htmlFor="email"
+                                            className="block text-xs font-medium text-white/90"
+                                        >
+                                            Email ID
+                                        </label>
+                                        {otpVerified && (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#9af0d0]">
+                                                ✓ Verified
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <div className="relative flex-1">
+                                            <svg
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                            >
+                                                <rect
+                                                    width="20"
+                                                    height="16"
+                                                    x="2"
+                                                    y="4"
+                                                    rx="2"
+                                                />
+                                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                                            </svg>
+                                            <input
+                                                id="email"
+                                                type="email"
+                                                name="email"
+                                                value={data.email}
+                                                placeholder="you@example.com"
+                                                autoComplete="email"
+                                                readOnly={otpVerified}
+                                                onChange={(e) =>
+                                                    handleEmailChange(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-3.5 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 read-only:cursor-not-allowed read-only:opacity-75 ${
+                                                    emailOtpError ||
+                                                    errors.email
+                                                        ? 'border-[#ffe39a]'
+                                                        : 'border-white/25'
+                                                }`}
+                                            />
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={handleSendOtp}
+                                            disabled={
+                                                otpSending ||
+                                                otpVerified ||
+                                                resendSeconds > 0
+                                            }
+                                            className="h-11 shrink-0 rounded-xl border border-white/20 bg-[#1b0d3e] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#311b69] disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            {otpVerified
+                                                ? 'Verified'
+                                                : otpSending
+                                                  ? 'Sending...'
+                                                  : resendSeconds > 0
+                                                    ? `${resendSeconds}s`
+                                                    : otpSent
+                                                      ? 'Resend'
+                                                      : 'Verify'}
                                         </button>
                                     </div>
-                                    <input
-                                        id="captcha"
-                                        type="text"
-                                        inputMode="numeric"
-                                        name="captcha"
-                                        value={data.captcha}
-                                        placeholder="Enter answer"
-                                        autoComplete="off"
-                                        onChange={(e) => {
-                                            setData('captcha', e.target.value);
-                                            clearErrors('captcha');
-                                        }}
-                                        className={`h-12 w-full rounded-[14px] border bg-white/[0.13] px-4 text-sm text-white placeholder-white/70 transition focus:border-white focus:bg-white/[0.22] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                            errors.captcha
-                                                ? 'border-[#ffe39a]'
-                                                : 'border-white/35'
-                                        }`}
-                                    />
+                                    {(emailOtpError || errors.email) && (
+                                        <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                            {emailOtpError || errors.email}
+                                        </p>
+                                    )}
+                                    {otpMessage && (
+                                        <p
+                                            className={`mt-1 text-xs font-medium ${
+                                                otpVerified
+                                                    ? 'text-[#9af0d0]'
+                                                    : 'text-white/85'
+                                            }`}
+                                        >
+                                            {otpMessage}
+                                        </p>
+                                    )}
                                 </div>
-                                {errors.captcha && (
-                                    <p className="ml-1 mt-1.5 text-xs font-medium text-[#ffe39a]">
-                                        {errors.captcha}
-                                    </p>
-                                )}
-                            </div>
 
-                            {/* 8. Submit */}
-                            <div className="pt-1">
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="h-[52px] w-full rounded-[14px] bg-white text-[15px] font-semibold text-[#3a1a66] shadow-[0_10px_22px_rgba(25,8,60,.3)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-white/30 disabled:text-white/80 disabled:shadow-none"
-                                >
-                                    {processing
-                                        ? 'Creating account...'
-                                        : 'Submit & Register →'}
-                                </button>
-                            </div>
-                        </>
-                    )}
-                </form>
+                                {/* 4. OTP Verification Code */}
+                                <div>
+                                    <label
+                                        htmlFor="otp"
+                                        className="mb-1.5 block text-xs font-medium text-white/90"
+                                    >
+                                        OTP Verification Code
+                                    </label>
+                                    <div className="flex gap-2">
+                                        <div className="relative flex-1">
+                                            <svg
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                            >
+                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                                <path d="m9 12 2 2 4-4" />
+                                            </svg>
+                                            <input
+                                                id="otp"
+                                                type="text"
+                                                inputMode="numeric"
+                                                maxLength={6}
+                                                name="otp"
+                                                value={data.otp}
+                                                disabled={
+                                                    !otpSent || otpVerified
+                                                }
+                                                readOnly={otpVerified}
+                                                placeholder={
+                                                    otpSent
+                                                        ? 'Enter 6-digit OTP'
+                                                        : 'Click Verify above to get OTP'
+                                                }
+                                                autoComplete="one-time-code"
+                                                onChange={(e) => {
+                                                    setData(
+                                                        'otp',
+                                                        e.target.value.replace(
+                                                            /\D/g,
+                                                            '',
+                                                        ),
+                                                    );
+                                                    setOtpError('');
+                                                }}
+                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-3.5 text-sm tracking-[0.2em] text-white placeholder-white/60 placeholder:tracking-normal transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 disabled:cursor-not-allowed disabled:opacity-55 ${
+                                                    otpError
+                                                        ? 'border-[#ffe39a]'
+                                                        : 'border-white/25'
+                                                }`}
+                                            />
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={handleVerifyOtp}
+                                            disabled={
+                                                !otpSent ||
+                                                otpVerified ||
+                                                otpVerifying
+                                            }
+                                            className="h-11 shrink-0 rounded-xl border border-white/30 bg-white/15 px-4 text-xs font-semibold text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            {otpVerified
+                                                ? 'Verified ✓'
+                                                : otpVerifying
+                                                  ? 'Checking...'
+                                                  : 'Verify OTP'}
+                                        </button>
+                                    </div>
+                                    {otpError && (
+                                        <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                            {otpError}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* 5 & 6. Password & Confirm Password */}
+                                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                    <div>
+                                        <label
+                                            htmlFor="password"
+                                            className="mb-1.5 block text-xs font-medium text-white/90"
+                                        >
+                                            Password
+                                        </label>
+                                        <div className="relative">
+                                            <svg
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                            >
+                                                <rect
+                                                    width="18"
+                                                    height="11"
+                                                    x="3"
+                                                    y="11"
+                                                    rx="2"
+                                                />
+                                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                            </svg>
+                                            <input
+                                                id="password"
+                                                type={
+                                                    showPassword
+                                                        ? 'text'
+                                                        : 'password'
+                                                }
+                                                name="password"
+                                                value={data.password}
+                                                placeholder="Min 8 characters"
+                                                autoComplete="new-password"
+                                                onChange={(e) => {
+                                                    setData(
+                                                        'password',
+                                                        e.target.value,
+                                                    );
+                                                    clearErrors('password');
+                                                }}
+                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-14 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                    errors.password
+                                                        ? 'border-[#ffe39a]'
+                                                        : 'border-white/25'
+                                                }`}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setShowPassword(
+                                                        !showPassword,
+                                                    )
+                                                }
+                                                aria-pressed={showPassword}
+                                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-semibold text-white/90 transition hover:bg-white/15"
+                                            >
+                                                {showPassword ? 'Hide' : 'Show'}
+                                            </button>
+                                        </div>
+                                        {data.password && (
+                                            <div className="mt-1.5 flex items-center gap-2">
+                                                <div className="grid flex-1 grid-cols-4 gap-1">
+                                                    {[1, 2, 3, 4].map((bar) => (
+                                                        <span
+                                                            key={bar}
+                                                            className={`h-1 rounded-full transition-all ${
+                                                                strength.score >=
+                                                                bar
+                                                                    ? strength.color
+                                                                    : 'bg-white/15'
+                                                            }`}
+                                                        />
+                                                    ))}
+                                                </div>
+                                                <span className="text-[10px] font-medium text-white/75">
+                                                    {strength.label}
+                                                </span>
+                                            </div>
+                                        )}
+                                        {errors.password && (
+                                            <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                                {errors.password}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <label
+                                            htmlFor="password_confirmation"
+                                            className="mb-1.5 block text-xs font-medium text-white/90"
+                                        >
+                                            Confirm Password
+                                        </label>
+                                        <div className="relative">
+                                            <svg
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                            >
+                                                <rect
+                                                    width="18"
+                                                    height="11"
+                                                    x="3"
+                                                    y="11"
+                                                    rx="2"
+                                                />
+                                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                            </svg>
+                                            <input
+                                                id="password_confirmation"
+                                                type={
+                                                    showConfirmPassword
+                                                        ? 'text'
+                                                        : 'password'
+                                                }
+                                                name="password_confirmation"
+                                                value={
+                                                    data.password_confirmation
+                                                }
+                                                placeholder="Re-enter password"
+                                                autoComplete="new-password"
+                                                onChange={(e) => {
+                                                    setData(
+                                                        'password_confirmation',
+                                                        e.target.value,
+                                                    );
+                                                    clearErrors(
+                                                        'password_confirmation',
+                                                    );
+                                                }}
+                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-14 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                    errors.password_confirmation
+                                                        ? 'border-[#ffe39a]'
+                                                        : 'border-white/25'
+                                                }`}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setShowConfirmPassword(
+                                                        !showConfirmPassword,
+                                                    )
+                                                }
+                                                aria-pressed={
+                                                    showConfirmPassword
+                                                }
+                                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-semibold text-white/90 transition hover:bg-white/15"
+                                            >
+                                                {showConfirmPassword
+                                                    ? 'Hide'
+                                                    : 'Show'}
+                                            </button>
+                                        </div>
+                                        {errors.password_confirmation && (
+                                            <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                                {errors.password_confirmation}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* 7. Security Captcha */}
+                                <div>
+                                    <label
+                                        htmlFor="captcha"
+                                        className="mb-1.5 block text-xs font-medium text-white/90"
+                                    >
+                                        Security Captcha
+                                    </label>
+                                    <div className="flex gap-2">
+                                        <div className="flex h-11 shrink-0 items-center gap-2.5 rounded-xl border border-white/20 bg-[#1b0d3e] px-3.5 text-sm font-bold text-[#ffd86b]">
+                                            <span>{captchaQuestion}</span>
+                                            <button
+                                                type="button"
+                                                onClick={handleRefreshCaptcha}
+                                                aria-label="New captcha"
+                                                className="rounded-lg p-1 text-white/80 transition hover:bg-white/15 hover:text-white"
+                                            >
+                                                <svg
+                                                    className="h-4 w-4"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2.2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                >
+                                                    <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <input
+                                            id="captcha"
+                                            type="text"
+                                            inputMode="numeric"
+                                            name="captcha"
+                                            value={data.captcha}
+                                            placeholder="Enter answer"
+                                            autoComplete="off"
+                                            onChange={(e) => {
+                                                setData(
+                                                    'captcha',
+                                                    e.target.value,
+                                                );
+                                                clearErrors('captcha');
+                                            }}
+                                            className={`h-11 w-full rounded-xl border bg-white/[0.12] px-3.5 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                errors.captcha
+                                                    ? 'border-[#ffe39a]'
+                                                    : 'border-white/25'
+                                            }`}
+                                        />
+                                    </div>
+                                    {errors.captcha && (
+                                        <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                            {errors.captcha}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* 8. Submit */}
+                                <div className="pt-1.5">
+                                    <button
+                                        type="submit"
+                                        disabled={processing || !otpVerified}
+                                        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-white via-[#fff6dc] to-[#ffd86b] text-sm font-bold text-[#2a1650] shadow-[0_14px_30px_rgba(18,7,48,0.4)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-white/25 disabled:from-white/25 disabled:via-white/25 disabled:to-white/25 disabled:text-white/75 disabled:shadow-none"
+                                    >
+                                        <span>
+                                            {processing
+                                                ? 'Creating account...'
+                                                : 'Submit & Register'}
+                                        </span>
+                                        <span>→</span>
+                                    </button>
+                                    <p className="mt-2.5 text-center text-[11px] text-white/75">
+                                        {otpVerified
+                                            ? 'Email verified. You are ready to submit.'
+                                            : 'Verify your email with OTP above to unlock Submit.'}
+                                    </p>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </main>
+
+            <footer className="relative z-10 mx-auto w-full max-w-[1060px] pt-5 text-center text-[11px] text-white/65">
+                Rotary Conference Delegate Portal
+            </footer>
         </div>
     );
 }
