@@ -28,6 +28,16 @@ Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::get('/id-card', function (\Illuminate\Http\Request $request) {
+    $registration = $request->user()->registration()
+        ->withCount(['guests', 'sessions'])
+        ->first();
+
+    return Inertia::render('IdCard', [
+        'registration' => $registration,
+    ]);
+})->middleware(['auth', 'verified'])->name('id-card');
+
 Route::middleware(['auth', 'verified'])->prefix('registration')->name('registration.')->group(function () {
     Route::get('/', [RegistrationController::class, 'index'])->name('index');
     Route::post('/personal-info', [RegistrationController::class, 'savePersonalInfo'])->name('personal-info');
