@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
 const NAV_ITEMS = [
@@ -155,7 +155,20 @@ export default function Dashboard({
                                     key={item.id}
                                     type="button"
                                     title={item.label}
-                                    onClick={() => setActiveNav(item.id)}
+                                    onClick={() => {
+                                        if (
+                                            item.id === 'registrations' ||
+                                            item.id === 'delegates'
+                                        ) {
+                                            router.visit(
+                                                route(
+                                                    'admin.registrations.index',
+                                                ),
+                                            );
+                                            return;
+                                        }
+                                        setActiveNav(item.id);
+                                    }}
                                     className={`flex h-10 w-10 items-center justify-center rounded-full transition ${
                                         isActive
                                             ? 'bg-white/25 text-white shadow-inner'
@@ -370,6 +383,14 @@ export default function Dashboard({
                                             ↓ {pendingCount}{' '}
                                             <span className="font-normal text-[#9c95b5]">Pending</span>
                                         </span>
+                                        <Link
+                                            href={route(
+                                                'admin.registrations.index',
+                                            )}
+                                            className="rounded-lg bg-[#49328a]/10 px-2.5 py-1 text-[11px] font-semibold text-[#49328a] transition hover:bg-[#49328a] hover:text-white"
+                                        >
+                                            View All →
+                                        </Link>
                                     </div>
                                 </div>
 
