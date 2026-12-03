@@ -13,17 +13,13 @@ function QrPattern() {
     return (
         <svg
             viewBox="0 0 36 36"
-            className="h-14 w-14 text-[#111111]"
+            className="h-24 w-24 text-[#0b2358]"
             fill="currentColor"
             aria-hidden="true"
         >
-            {/* Top-left finder */}
             <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6z" />
-            {/* Top-right finder */}
             <path d="M24 2h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6z" />
-            {/* Bottom-left finder */}
             <path d="M2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2z" />
-            {/* Data modules */}
             <rect x="14" y="2" width="2" height="2" />
             <rect x="18" y="2" width="2" height="4" />
             <rect x="14" y="6" width="4" height="2" />
@@ -59,17 +55,26 @@ export default function DelegateBadgeCard({ user, registration }) {
         registration?.registration_code ||
         `RC-2027-${String(user?.id || 1).padStart(4, '0')}`;
     const country = registration?.country || user?.country || 'India';
+    const classification =
+        registration?.classification || 'Conference Delegate';
+    const dietary = registration?.dietary_restriction || 'Vegetarian';
+    const emergencyPhone =
+        registration?.emergency_contact_phone ||
+        user?.phone ||
+        'Not provided';
+    const emergencyName =
+        registration?.emergency_contact_name || 'Registration Desk';
 
     return (
         <div className="flex flex-col items-center">
             {/* Toggle Controls */}
-            <div className="mb-3 flex w-full items-center justify-between">
+            <div className="mb-4 flex w-full items-center justify-between">
                 <div>
                     <h3 className="text-base font-bold text-[#1c1548]">
                         Delegate ID Pass
                     </h3>
                     <p className="text-xs text-slate-500">
-                        Conference lanyard badge preview
+                        Portrait lanyard badge preview
                     </p>
                 </div>
                 <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
@@ -78,7 +83,7 @@ export default function DelegateBadgeCard({ user, registration }) {
                         onClick={() => setSide('front')}
                         className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                             side === 'front'
-                                ? 'bg-[#2a1650] text-white shadow-sm'
+                                ? 'bg-[#0b3d91] text-white shadow-sm'
                                 : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
@@ -89,7 +94,7 @@ export default function DelegateBadgeCard({ user, registration }) {
                         onClick={() => setSide('back')}
                         className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                             side === 'back'
-                                ? 'bg-[#2a1650] text-white shadow-sm'
+                                ? 'bg-[#0b3d91] text-white shadow-sm'
                                 : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
@@ -98,31 +103,49 @@ export default function DelegateBadgeCard({ user, registration }) {
                 </div>
             </div>
 
-            {/* Lanyard Strap + Clip */}
+            {/* Lanyard Clip + Portrait Badge */}
             <div className="relative flex flex-col items-center">
-                <div className="h-8 w-8 rounded-t-sm bg-gradient-to-b from-slate-800 to-slate-900 shadow-sm" />
-                <div className="-mt-1 flex h-5 w-7 items-center justify-center rounded-b-md border-2 border-slate-400 bg-slate-200 shadow-inner">
-                    <div className="h-2 w-2 rounded-full bg-slate-500" />
+                {/* Lanyard Metal Clip */}
+                <div className="h-5 w-6 rounded-t-md bg-gradient-to-b from-slate-300 to-slate-400 shadow-sm ring-1 ring-slate-400/60" />
+                <div className="-mt-1 flex h-4 w-8 items-center justify-center rounded-b-lg border-2 border-slate-400 bg-slate-200 shadow-inner">
+                    <div className="h-1.5 w-3 rounded-full bg-slate-500" />
                 </div>
 
-                {/* Golden Yellow Badge Card */}
-                <div className="-mt-1.5 w-[276px] rounded-[20px] bg-[#f2b01e] p-4 shadow-[0_20px_45px_rgba(28,21,72,0.22)] ring-1 ring-amber-500/30 transition-all duration-300">
-                    {/* Punch Slot */}
-                    <div className="mx-auto mb-3 h-2.5 w-12 rounded-full bg-white/85 shadow-inner" />
+                {/* Portrait Card Container */}
+                <div className="-mt-1.5 relative flex h-[470px] w-[300px] flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_24px_50px_rgba(11,35,88,0.28)] ring-1 ring-slate-200">
+                    {/* Top Punch Hole */}
+                    <div className="relative z-30 mx-auto mt-3 h-3 w-14 rounded-full border border-slate-200 bg-slate-100 shadow-inner" />
 
                     {side === 'front' ? (
-                        <div className="space-y-3">
-                            {/* Top White Card: Year + Name + Photo */}
-                            <div className="grid grid-cols-12 overflow-hidden rounded-2xl bg-white shadow-sm">
-                                <div className="col-span-6 flex flex-col justify-between p-3">
-                                    <span className="inline-flex w-fit items-center justify-center rounded-full border border-[#111111] px-2 py-0.5 text-[10px] font-bold text-[#111111]">
-                                        2027
-                                    </span>
-                                    <p className="mt-2 break-words text-base font-black uppercase leading-tight tracking-tight text-[#111111]">
-                                        {displayName}
+                        <>
+                            {/* Front Top White Section: Brand + Photo */}
+                            <div className="relative z-20 flex flex-1 items-start justify-between px-4 pt-3">
+                                {/* Left Brand Mark */}
+                                <div className="flex flex-col items-center pt-3 text-center">
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[#0b5ed7] bg-[#eff6ff] text-[#0b3d91] shadow-sm">
+                                        <svg
+                                            className="h-7 w-7"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                        >
+                                            <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                    </div>
+                                    <p className="mt-2 text-[10px] font-extrabold uppercase tracking-wider text-[#0b3d91]">
+                                        Rotary
+                                        <br />
+                                        Conference
+                                    </p>
+                                    <p className="mt-0.5 text-[8px] font-medium italic text-[#1d70d6]">
+                                        &ldquo;Service Above Self&rdquo;
                                     </p>
                                 </div>
-                                <div className="col-span-6 h-32 bg-slate-100">
+
+                                {/* Right Delegate Photo */}
+                                <div className="mt-1 h-40 w-32 overflow-hidden rounded-t-2xl rounded-bl-2xl bg-slate-100 shadow-md ring-2 ring-white">
                                     {user?.profile_photo_url ? (
                                         <img
                                             src={user.profile_photo_url}
@@ -130,106 +153,156 @@ export default function DelegateBadgeCard({ user, registration }) {
                                             className="h-full w-full object-cover"
                                         />
                                     ) : (
-                                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2a1650] to-[#5b2d86] text-2xl font-bold text-white">
+                                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0b3d91] to-[#1d70d6] text-3xl font-bold text-white">
                                             {getInitials(displayName)}
                                         </div>
                                     )}
                                 </div>
                             </div>
 
-                            {/* Bottom Split Row: Info + QR */}
-                            <div className="grid grid-cols-12 gap-2.5">
-                                <div className="col-span-7 rounded-2xl bg-white p-3 text-[10px] leading-snug text-[#111111] shadow-sm">
-                                    <p className="text-[9px] font-medium text-slate-500">
-                                        ID Number:
-                                    </p>
-                                    <p className="font-mono text-[10px] font-bold text-[#111111]">
-                                        {idNumber}
-                                    </p>
+                            {/* Curved Blue Wave + Bottom Info */}
+                            <div className="relative z-20 -mt-10 flex flex-col justify-between bg-gradient-to-b from-[#0b3d91] to-[#061f54] px-5 pb-4 pt-12 text-white">
+                                {/* Top Curved Wave SVG */}
+                                <svg
+                                    viewBox="0 0 300 54"
+                                    className="pointer-events-none absolute -top-[42px] left-0 h-[54px] w-full"
+                                    preserveAspectRatio="none"
+                                >
+                                    <path
+                                        d="M0,14 C85,48 180,4 300,32 L300,54 L0,54 Z"
+                                        fill="#1d70d6"
+                                    />
+                                    <path
+                                        d="M0,24 C95,54 185,12 300,38 L300,54 L0,54 Z"
+                                        fill="#0b3d91"
+                                    />
+                                </svg>
 
-                                    <p className="mt-2 text-[9px] font-medium text-slate-500">
-                                        Email:
-                                    </p>
-                                    <p className="truncate font-semibold text-[#111111]">
-                                        {user?.email}
-                                    </p>
-
-                                    <p className="mt-2 text-[9px] font-medium text-slate-500">
-                                        Country:
-                                    </p>
-                                    <p className="font-semibold text-[#111111]">
-                                        {country}
+                                <div className="text-center">
+                                    <h4 className="truncate text-lg font-extrabold uppercase tracking-wide text-white">
+                                        {displayName}
+                                    </h4>
+                                    <p className="mt-0.5 truncate text-xs font-medium text-[#7dd3fc]">
+                                        {classification}
                                     </p>
                                 </div>
 
-                                <div className="col-span-5 flex flex-col items-center justify-between">
-                                    <div className="flex h-20 w-full items-center justify-center rounded-2xl bg-white p-2 shadow-sm">
-                                        <QrPattern />
+                                <div className="mt-4 space-y-2 border-t border-white/15 pt-3 text-[11px]">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="text-[#7dd3fc]">
+                                            🪪
+                                        </span>
+                                        <span className="text-white/75">
+                                            ID NO:
+                                        </span>
+                                        <span className="font-mono font-bold text-white">
+                                            {idNumber}
+                                        </span>
                                     </div>
-                                    <div className="mt-2 flex items-center gap-1 text-base font-black text-white">
-                                        <span>↖</span>
-                                        <span>↖</span>
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="text-[#7dd3fc]">
+                                            🌐
+                                        </span>
+                                        <span className="text-white/75">
+                                            Country:
+                                        </span>
+                                        <span className="font-semibold text-white">
+                                            {country}
+                                        </span>
                                     </div>
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="text-[#7dd3fc]">
+                                            🍽️
+                                        </span>
+                                        <span className="text-white/75">
+                                            Dietary:
+                                        </span>
+                                        <span className="font-semibold text-white">
+                                            {dietary}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="mt-4 rounded-lg bg-[#1256b8]/70 py-1.5 text-center text-[9px] font-bold tracking-[0.16em] text-white">
+                                    FELLOWSHIP • SERVICE • LEADERSHIP
                                 </div>
                             </div>
-                        </div>
+                        </>
                     ) : (
-                        <div className="flex min-h-[258px] flex-col justify-between text-[#111111]">
-                            <div>
-                                <h4 className="text-lg font-black uppercase leading-none tracking-tight">
-                                    Term and
-                                    <br />
-                                    Condition
-                                </h4>
-                                <p className="mt-1.5 text-[10px] font-bold text-[#111111]/85">
-                                    Usage Guidelines
+                        <>
+                            {/* Back Side: Top-Left Blue Curve */}
+                            <svg
+                                viewBox="0 0 300 120"
+                                className="pointer-events-none absolute left-0 top-0 h-28 w-full"
+                                preserveAspectRatio="none"
+                            >
+                                <path
+                                    d="M0,0 L120,0 C75,42 35,75 0,115 Z"
+                                    fill="#0b3d91"
+                                />
+                                <path
+                                    d="M95,0 L132,0 C82,48 42,84 0,120 L0,104 C38,70 72,38 95,0 Z"
+                                    fill="#1d70d6"
+                                />
+                            </svg>
+
+                            <div className="relative z-10 flex flex-1 flex-col items-center justify-between px-6 pb-2 pt-3 text-center">
+                                <div>
+                                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#0b3d91]">
+                                        Rotary Conference
+                                    </p>
+                                    <p className="text-[9px] italic text-[#1d70d6]">
+                                        &ldquo;Service Above Self&rdquo;
+                                    </p>
+
+                                    <p className="mt-4 text-[10px] font-semibold text-slate-500">
+                                        Delegate Signature
+                                    </p>
+                                    <p className="mt-1 border-b border-slate-400 px-4 pb-1 font-serif text-base italic text-[#0b2358]">
+                                        {displayName}
+                                    </p>
+
+                                    <p className="mt-4 text-[10px] font-semibold text-slate-500">
+                                        Emergency Contact
+                                    </p>
+                                    <div className="mt-1.5 space-y-1 text-[11px] font-semibold text-[#0b2358]">
+                                        <p>📞 {emergencyPhone}</p>
+                                        <p>👤 {emergencyName}</p>
+                                    </div>
+                                </div>
+
+                                {/* Blue Bordered QR Code */}
+                                <div className="my-3 rounded-2xl border-2 border-[#1d70d6] bg-white p-2 shadow-sm">
+                                    <QrPattern />
+                                </div>
+                            </div>
+
+                            {/* Back Side Bottom Blue Wave Footer */}
+                            <div className="relative z-10 bg-gradient-to-b from-[#0b3d91] to-[#061f54] px-5 pb-4 pt-6 text-center text-[9px] leading-relaxed text-white/90">
+                                <svg
+                                    viewBox="0 0 300 40"
+                                    className="pointer-events-none absolute -top-[34px] left-0 h-[40px] w-full"
+                                    preserveAspectRatio="none"
+                                >
+                                    <path
+                                        d="M0,26 C110,4 210,36 300,6 L300,40 L0,40 Z"
+                                        fill="#1d70d6"
+                                    />
+                                    <path
+                                        d="M0,32 C115,12 215,40 300,14 L300,40 L0,40 Z"
+                                        fill="#0b3d91"
+                                    />
+                                </svg>
+                                <p>
+                                    This ID is the property of{' '}
+                                    <strong>ROTARY CONFERENCE</strong>.
                                 </p>
-
-                                <ul className="mt-3 list-disc space-y-2 pl-4 text-[10px] leading-snug text-[#111111]/90">
-                                    <li>
-                                        This badge must be worn visibly at all
-                                        Rotary Conference sessions and venues.
-                                    </li>
-                                    <li>
-                                        Pass is strictly non-transferable and
-                                        valid only for the named delegate.
-                                    </li>
-                                    <li>
-                                        Report lost or damaged badges
-                                        immediately at the registration desk.
-                                    </li>
-                                </ul>
+                                <p>
+                                    If found, please return to the conference
+                                    registration desk.
+                                </p>
                             </div>
-
-                            <div className="mt-4 space-y-2.5">
-                                <div className="flex items-center justify-between">
-                                    <span className="inline-flex items-center justify-center rounded-full border border-[#111111] bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#111111]">
-                                        2027
-                                    </span>
-                                    <div className="flex items-center gap-1 text-base font-black text-white">
-                                        <span>↖</span>
-                                        <span>↖</span>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white px-3 py-2 text-[9px] shadow-sm">
-                                    <div>
-                                        <p className="text-slate-400">
-                                            Website:
-                                        </p>
-                                        <p className="truncate font-bold text-[#111111]">
-                                            rotaryconference.org
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-slate-400">Email:</p>
-                                        <p className="truncate font-bold text-[#111111]">
-                                            support@rotary.org
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        </>
                     )}
                 </div>
             </div>
