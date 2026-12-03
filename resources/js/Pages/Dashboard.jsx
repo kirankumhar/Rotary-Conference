@@ -100,6 +100,49 @@ export default function Dashboard({ registration = null }) {
                             </Link>
 
                             <Link
+                                href={route('registration.index')}
+                                title="Conference Registration"
+                                className="flex h-10 w-10 items-center justify-center rounded-2xl text-white/75 transition hover:bg-white/15 hover:text-white"
+                            >
+                                <svg
+                                    className="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.9"
+                                >
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <line x1="8" y1="13" x2="16" y2="13" />
+                                    <line x1="8" y1="17" x2="13" y2="17" />
+                                </svg>
+                            </Link>
+
+                            <Link
+                                href={route('id-card')}
+                                title="Delegate ID Card"
+                                className="flex h-10 w-10 items-center justify-center rounded-2xl text-white/75 transition hover:bg-white/15 hover:text-white"
+                            >
+                                <svg
+                                    className="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.9"
+                                >
+                                    <rect
+                                        x="3"
+                                        y="5"
+                                        width="18"
+                                        height="14"
+                                        rx="3"
+                                    />
+                                    <circle cx="9" cy="12" r="2.2" />
+                                    <path d="M14 10h4M14 14h3" />
+                                </svg>
+                            </Link>
+
+                            <Link
                                 href={route('profile.edit')}
                                 title="Profile"
                                 className="flex h-10 w-10 items-center justify-center rounded-2xl text-white/75 transition hover:bg-white/15 hover:text-white"
@@ -211,6 +254,49 @@ export default function Dashboard({ registration = null }) {
                                     </p>
                                 </div>
                             </div>
+
+                            <Link
+                                href={route('registration.index')}
+                                title="Conference Registration"
+                                className="flex h-10 w-10 items-center justify-center rounded-2xl text-white/75 transition hover:bg-white/15 hover:text-white"
+                            >
+                                <svg
+                                    className="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.9"
+                                >
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <line x1="8" y1="13" x2="16" y2="13" />
+                                    <line x1="8" y1="17" x2="13" y2="17" />
+                                </svg>
+                            </Link>
+
+                            <Link
+                                href={route('id-card')}
+                                title="Delegate ID Card"
+                                className="flex h-10 w-10 items-center justify-center rounded-2xl text-white/75 transition hover:bg-white/15 hover:text-white"
+                            >
+                                <svg
+                                    className="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.9"
+                                >
+                                    <rect
+                                        x="3"
+                                        y="5"
+                                        width="18"
+                                        height="14"
+                                        rx="3"
+                                    />
+                                    <circle cx="9" cy="12" r="2.2" />
+                                    <path d="M14 10h4M14 14h3" />
+                                </svg>
+                            </Link>
 
                             <Link
                                 href={route('profile.edit')}
@@ -453,6 +539,14 @@ export default function Dashboard({ registration = null }) {
                                 </p>
 
                                 <div className="mt-5 space-y-2.5">
+                                    <Link
+                                        href={route('id-card')}
+                                        className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 transition hover:border-[#5b2d86]/40 hover:text-[#5b2d86]"
+                                    >
+                                        <span>View Delegate ID Card</span>
+                                        <span className="text-slate-400">→</span>
+                                    </Link>
+
                                     <Link
                                         href={route('profile.edit')}
                                         className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 transition hover:border-[#5b2d86]/40 hover:text-[#5b2d86]"
