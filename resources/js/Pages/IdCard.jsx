@@ -1,4 +1,5 @@
 import DelegateBadgeCard from '@/Components/DelegateBadgeCard';
+import UserSidebar from '@/Components/UserSidebar';
 import { Head, Link, usePage } from '@inertiajs/react';
 
 export default function IdCard({ registration = null }) {
@@ -11,86 +12,7 @@ export default function IdCard({ registration = null }) {
 
             <div className="relative mx-auto flex max-w-[1200px] flex-col overflow-visible rounded-[28px] bg-white shadow-[0_30px_80px_rgba(25,8,60,0.42)] lg:flex-row">
                 {/* Floating Purple Pill Sidebar */}
-                <aside className="z-20 flex shrink-0 items-center justify-between gap-2 rounded-t-[28px] bg-[#2a1650] px-4 py-3 text-white lg:my-8 lg:-ml-6 lg:w-[68px] lg:flex-col lg:rounded-[34px] lg:px-0 lg:py-6 lg:shadow-[0_20px_45px_rgba(25,8,60,0.45)]">
-                    <div className="flex items-center gap-2 lg:flex-col lg:gap-4">
-                        <Link
-                            href={route('dashboard')}
-                            title="Rotary Conference"
-                            className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm transition hover:scale-105"
-                        >
-                            <img
-                                src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
-                                alt="Rotary Logo"
-                                className="h-full w-full object-contain"
-                            />
-                        </Link>
-
-                        <nav className="flex items-center gap-1.5 lg:flex-col lg:gap-2">
-                            <Link
-                                href={route('dashboard')}
-                                title="Dashboard"
-                                className="flex h-10 w-10 items-center justify-center rounded-2xl text-white/75 transition hover:bg-white/15 hover:text-white"
-                            >
-                                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                    <rect x="3" y="3" width="7" height="7" rx="2" />
-                                    <rect x="14" y="3" width="7" height="7" rx="2" />
-                                    <rect x="3" y="14" width="7" height="7" rx="2" />
-                                    <rect x="14" y="14" width="7" height="7" rx="2" />
-                                </svg>
-                            </Link>
-
-                            <Link
-                                href={route('registration.index')}
-                                title="Conference Registration"
-                                className="flex h-10 w-10 items-center justify-center rounded-2xl text-white/75 transition hover:bg-white/15 hover:text-white"
-                            >
-                                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                    <polyline points="14 2 14 8 20 8" />
-                                    <line x1="8" y1="13" x2="16" y2="13" />
-                                    <line x1="8" y1="17" x2="13" y2="17" />
-                                </svg>
-                            </Link>
-
-                            <Link
-                                href={route('id-card')}
-                                title="Delegate ID Card"
-                                className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#2a1650] shadow-sm transition"
-                            >
-                                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                    <rect x="3" y="5" width="18" height="14" rx="3" />
-                                    <circle cx="9" cy="12" r="2.2" />
-                                    <path d="M14 10h4M14 14h3" />
-                                </svg>
-                            </Link>
-
-                            <Link
-                                href={route('profile.edit')}
-                                title="Profile"
-                                className="flex h-10 w-10 items-center justify-center rounded-2xl text-white/75 transition hover:bg-white/15 hover:text-white"
-                            >
-                                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                    <circle cx="12" cy="7" r="4" />
-                                </svg>
-                            </Link>
-                        </nav>
-                    </div>
-
-                    <Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                        title="Log Out"
-                        className="flex h-10 w-10 items-center justify-center rounded-2xl text-white/75 transition hover:bg-rose-500/25 hover:text-rose-200"
-                    >
-                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <polyline points="16 17 21 12 16 7" />
-                            <line x1="21" y1="12" x2="9" y2="12" />
-                        </svg>
-                    </Link>
-                </aside>
+                <UserSidebar active="id-card" />
 
                 {/* Main Content Area */}
                 <div className="flex-1 p-5 sm:p-8 lg:p-10">
