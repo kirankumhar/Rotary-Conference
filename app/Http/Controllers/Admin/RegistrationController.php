@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Registration;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class RegistrationController extends Controller
+{
+    /**
+     * Display a searchable, filterable list of conference registrations.
+     */
+    public function index(Request $request): Response
+    {
+        $search = trim((string) $request->query('search', ''));
+        $status = (string) $request->query('status', 'all');
+        $paymentStatus = (string) $request->query('payment_status', 'all');
+
+        $query = Registration::with(['user'])
+            ->withCount(['guests', 'sessions'])
+            ->latest();
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('registration_code', 'like', "%{$search}%")
+                    ->orWhere('call_name', 'like', "%{$search}%")
+                    ->orWhere('city', 'like', "%{$search}%")
+                    ->orWhere('country', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($status !== '' && $status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($paymentStatus !== '' && $paymentStatus !== 'all') {
+            $query->where('payment_status', $paymentStatus);
+        }
+
+        $registrations = $query->paginate(12)->withQueryString();
+
+        $summary = [
+            'total' => Registration::count(),
+            'confirmed' => Registration::where('status', 'confirmed')->count(),
+            'submitted' => Registration::where('status', 'submitted')->count(),
+            'draft' => Registration::where('status', 'draft')->count(),
+            'paidRevenue' => (float) Registration::where('payment_status', 'paid')->sum('total_amount'),
+        ];
+
+        return Inertia::render('Admin/Registrations/Index', [
+            'registrations' => $registrations,
+            'summary' => $summary,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+                'payment_status' => $paymentStatus,
+            ],
+        ]);
+    }
+
+    /**
+     * Display full details for a single conference registration.
+     */
+    public function show(Registration $registration): Response
+    {
+        $registration->load(['user', 'guests', 'sessions', 'payments']);
+
+        return Inertia::render('Admin/Registrations/Show', [
+            'registration' => $registration,
+        ]);
+    }
+}

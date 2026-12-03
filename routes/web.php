@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
@@ -57,7 +58,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             $thisWeekDelegates = User::where('created_at', '>=', now()->subDays(7))->count();
             $countriesCount = User::whereNotNull('country')->distinct('country')->count('country');
 
-            $recentDelegates = User::latest()
+            $recentDelegates = User::with('registration')
+                ->latest()
                 ->take(6)
                 ->get(['id', 'name', 'email', 'country', 'email_verified_at', 'created_at'])
                 ->map(fn (User $user) => [
@@ -67,6 +69,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     'country' => $user->country ?? 'India',
                     'verified' => $user->email_verified_at !== null,
                     'joined_at' => $user->created_at?->diffForHumans() ?? 'Just now',
+                    'registration_id' => $user->registration?->id,
+                    'registration_code' => $user->registration?->registration_code,
+                    'registration_status' => $user->registration?->status ?? 'not_started',
+                    'payment_status' => $user->registration?->payment_status ?? 'unpaid',
+                    'total_amount' => $user->registration?->total_amount,
                 ]);
 
             return Inertia::render('Admin/Dashboard', [
@@ -79,6 +86,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 'recentDelegates' => $recentDelegates,
             ]);
         })->name('dashboard');
+
+        Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
+        Route::get('/registrations/{registration}', [AdminRegistrationController::class, 'show'])->name('registrations.show');
 
         Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
     });
