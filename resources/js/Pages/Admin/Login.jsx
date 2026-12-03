@@ -94,9 +94,12 @@ export default function Login({ status }) {
 
                 <Link
                     href={route('home')}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-4 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white/25"
+                    className="glass-gradient-btn group relative inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(29,17,72,0.28),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-[0_12px_30px_rgba(35,205,176,0.38)]"
                 >
-                    <span>← Back to Conference Site</span>
+                    <span className="inline-block text-[#23cdb0] transition-transform duration-300 group-hover:-translate-x-1">
+                        ←
+                    </span>
+                    <span>Back to Conference Site</span>
                 </Link>
             </header>
 
