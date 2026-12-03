@@ -40,7 +40,7 @@ export default function Login({ status, canResetPassword }) {
     };
 
     return (
-        <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
+        <div className="relative flex min-h-screen flex-col justify-between bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
             <Head title="Log in" />
 
             <JaipurScene />
@@ -74,11 +74,14 @@ export default function Login({ status, canResetPassword }) {
 
                 <Link
                     href={route('home')}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white/25"
+                    className="glass-gradient-btn group relative inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-medium text-white shadow-[0_8px_24px_rgba(18,7,48,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-[0_12px_30px_rgba(255,216,107,0.32)]"
                 >
-                    <span className="text-white/80">New delegate?</span>
+                    <span className="text-white/85">New delegate?</span>
                     <span className="font-semibold text-[#ffd86b]">
-                        Register →
+                        Register{' '}
+                        <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
+                            →
+                        </span>
                     </span>
                 </Link>
             </header>

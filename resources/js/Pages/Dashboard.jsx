@@ -16,11 +16,18 @@ function getInitials(name = 'D') {
         .join('');
 }
 
-export default function Dashboard() {
+export default function Dashboard({ registration = null }) {
     const { auth } = usePage().props;
     const user = auth.user;
     const firstName = (user?.name || 'Delegate').split(' ')[0];
     const isVerified = Boolean(user?.email_verified_at);
+    const currentStep = registration?.current_step || 1;
+    const isConfirmed =
+        registration?.status === 'confirmed' ||
+        registration?.status === 'submitted';
+    const progressPct = isConfirmed
+        ? 100
+        : Math.min(95, Math.max(34, Math.round((currentStep / 6) * 100)));
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#1c1548] via-[#5b2d86] to-[#d4627f] p-3 sm:p-6 lg:p-10">
@@ -242,21 +249,28 @@ export default function Dashboard() {
                             <div className="w-full rounded-2xl border border-white/15 bg-black/20 p-4 backdrop-blur-md lg:w-72">
                                 <div className="flex items-center justify-between text-xs">
                                     <span className="font-medium text-white/85">
-                                        Onboarding Progress
+                                        Conference Registration
                                     </span>
                                     <span className="font-bold text-[#ffd86b]">
-                                        1 / 3 Steps
+                                        {isConfirmed
+                                            ? registration.registration_code
+                                            : `Step ${currentStep} / 6`}
                                     </span>
                                 </div>
                                 <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/15">
                                     <div
-                                        className="h-full rounded-full bg-gradient-to-r from-[#ffd86b] to-[#9af0d0]"
-                                        style={{ width: '34%' }}
+                                        className="h-full rounded-full bg-gradient-to-r from-[#ffd86b] to-[#9af0d0] transition-all duration-500"
+                                        style={{ width: `${progressPct}%` }}
                                     />
                                 </div>
-                                <p className="mt-2 text-[11px] text-white/75">
-                                    Step 1 completed • Next: Conference Details
-                                </p>
+                                <Link
+                                    href={route('registration.index')}
+                                    className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#2a1650] shadow-sm transition hover:bg-[#ffd86b]"
+                                >
+                                    {isConfirmed
+                                        ? 'View Registration Pass →'
+                                        : 'Complete Conference Registration →'}
+                                </Link>
                             </div>
                         </div>
                     </section>

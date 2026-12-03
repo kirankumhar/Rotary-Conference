@@ -1,4 +1,5 @@
 import JaipurScene from '@/Components/JaipurScene';
+import { toast } from '@/Components/Toaster';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { useEffect, useMemo, useState } from 'react';
@@ -135,13 +136,15 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
             setOtpVerified(false);
             setResendSeconds(30);
             setOtpMessage(response.data.message);
+            toast.info(response.data.message, 'OTP Sent');
         } catch (error) {
             const validationErrors = error.response?.data?.errors;
-            setEmailOtpError(
+            const errMsg =
                 validationErrors?.email?.[0] ||
-                    error.response?.data?.message ||
-                    'Could not send OTP. Please try again.',
-            );
+                error.response?.data?.message ||
+                'Could not send OTP. Please try again.';
+            setEmailOtpError(errMsg);
+            toast.error(errMsg);
         } finally {
             setOtpSending(false);
         }
@@ -166,14 +169,16 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                 setOtpVerified(true);
                 setResendSeconds(0);
                 setOtpMessage(response.data.message);
+                toast.success(response.data.message);
             }
         } catch (error) {
             const validationErrors = error.response?.data?.errors;
-            setOtpError(
+            const errMsg =
                 validationErrors?.otp?.[0] ||
-                    error.response?.data?.message ||
-                    'Incorrect OTP. Try again.',
-            );
+                error.response?.data?.message ||
+                'Incorrect OTP. Try again.';
+            setOtpError(errMsg);
+            toast.error(errMsg);
         } finally {
             setOtpVerifying(false);
         }
@@ -204,7 +209,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
     };
 
     return (
-        <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
+        <div className="relative flex min-h-screen flex-col justify-between bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
             <Head title="Conference Registration" />
 
             <JaipurScene />
@@ -249,13 +254,16 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                         canLogin && (
                             <Link
                                 href={route('login')}
-                                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white/25"
+                                className="glass-gradient-btn group relative inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-medium text-white shadow-[0_8px_24px_rgba(18,7,48,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-[0_12px_30px_rgba(255,216,107,0.32)]"
                             >
-                                <span className="text-white/80">
+                                <span className="text-white/85">
                                     Already registered?
                                 </span>
                                 <span className="font-semibold text-[#ffd86b]">
-                                    Log in →
+                                    Log in{' '}
+                                    <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
+                                        →
+                                    </span>
                                 </span>
                             </Link>
                         )

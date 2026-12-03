@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegistrationController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -16,9 +17,26 @@ Route::middleware('guest')->group(function () {
     Route::post('/register-basic', [HomeController::class, 'store'])->middleware('throttle:6,1')->name('home.register');
 });
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
+Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
+    $registration = $request->user()->registration()
+        ->withCount(['guests', 'sessions'])
+        ->first();
+
+    return Inertia::render('Dashboard', [
+        'registration' => $registration,
+    ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware(['auth', 'verified'])->prefix('registration')->name('registration.')->group(function () {
+    Route::get('/', [RegistrationController::class, 'index'])->name('index');
+    Route::post('/personal-info', [RegistrationController::class, 'savePersonalInfo'])->name('personal-info');
+    Route::post('/guests', [RegistrationController::class, 'storeGuest'])->name('guests.store');
+    Route::delete('/guests/{guest}', [RegistrationController::class, 'destroyGuest'])->name('guests.destroy');
+    Route::post('/guests/continue', [RegistrationController::class, 'continueGuests'])->name('guests.continue');
+    Route::post('/sessions', [RegistrationController::class, 'saveSessions'])->name('sessions');
+    Route::post('/summary', [RegistrationController::class, 'saveSummary'])->name('summary');
+    Route::post('/payment', [RegistrationController::class, 'makePayment'])->name('payment');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
