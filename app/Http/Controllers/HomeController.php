@@ -98,7 +98,7 @@ class HomeController extends Controller
             $this->generateCaptcha($request);
 
             throw ValidationException::withMessages([
-                'captcha' => 'Incorrect captcha answer. Please try the new question.',
+                'captcha' => 'Incorrect captcha code. Please try the new code (case-sensitive).',
             ]);
         }
 
@@ -125,15 +125,35 @@ class HomeController extends Controller
     }
 
     /**
-     * Generate a simple math captcha question and store the answer in session.
+     * Generate a case-sensitive alphanumeric captcha code and store it in session.
      */
     private function generateCaptcha(Request $request): string
     {
-        $a = random_int(1, 9);
-        $b = random_int(1, 9);
+        $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $lower = 'abcdefghjkmnpqrstuvwxyz';
+        $digits = '23456789';
+        $all = $upper.$lower.$digits;
 
-        $request->session()->put('registration_captcha_answer', (string) ($a + $b));
+        $chars = [
+            $upper[random_int(0, strlen($upper) - 1)],
+            $lower[random_int(0, strlen($lower) - 1)],
+            $digits[random_int(0, strlen($digits) - 1)],
+        ];
 
-        return "{$a} + {$b} = ?";
+        for ($i = 0; $i < 3; $i++) {
+            $chars[] = $all[random_int(0, strlen($all) - 1)];
+        }
+
+        // Fisher-Yates shuffle using cryptographically secure random_int
+        for ($i = count($chars) - 1; $i > 0; $i--) {
+            $j = random_int(0, $i);
+            [$chars[$i], $chars[$j]] = [$chars[$j], $chars[$i]];
+        }
+
+        $code = implode('', $chars);
+
+        $request->session()->put('registration_captcha_answer', $code);
+
+        return $code;
     }
 }

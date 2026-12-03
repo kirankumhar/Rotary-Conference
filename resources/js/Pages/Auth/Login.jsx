@@ -48,19 +48,12 @@ export default function Login({ status, canResetPassword }) {
             {/* Top Floating Header */}
             <header className="relative z-10 mx-auto flex w-full max-w-[960px] items-center justify-between pb-5">
                 <Link href={route('home')} className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/25 bg-white/15 shadow-lg backdrop-blur-md">
-                        <svg
-                            className="h-5 w-5 text-[#ffd86b]"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
-                            <circle cx="12" cy="12" r="3" />
-                        </svg>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/25 bg-white/95 p-1.5 shadow-lg backdrop-blur-md">
+                        <img
+                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
+                            alt="Rotary Logo"
+                            className="h-full w-full object-contain"
+                        />
                     </div>
                     <div>
                         <p className="text-sm font-bold tracking-tight text-white">

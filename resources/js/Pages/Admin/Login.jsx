@@ -70,19 +70,12 @@ export default function Login({ status }) {
             {/* Top Floating Header */}
             <header className="relative z-10 mx-auto flex w-full max-w-[1000px] items-center justify-between pb-5">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#49328a] text-white shadow-lg ring-1 ring-white/25">
-                        <svg
-                            className="h-5 w-5 text-[#23cdb0]"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
-                            <circle cx="12" cy="12" r="3" />
-                        </svg>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-lg ring-1 ring-white/25">
+                        <img
+                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
+                            alt="Rotary Logo"
+                            className="h-full w-full object-contain"
+                        />
                     </div>
                     <div className="text-white">
                         <p className="text-sm font-bold tracking-tight">
@@ -196,19 +189,12 @@ export default function Login({ status }) {
                             {/* Bottom Glassmorphic Caption + Slide Dots */}
                             <div className="absolute bottom-5 left-5 right-5 space-y-3">
                                 <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#1d1148]/65 px-4 py-3.5 text-white backdrop-blur-md">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#23cdb0] to-[#6c4ed9] text-white shadow-sm">
-                                        <svg
-                                            className="h-4 w-4"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                        >
-                                            <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
-                                            <circle cx="12" cy="12" r="3" />
-                                        </svg>
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1 shadow-sm">
+                                        <img
+                                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
+                                            alt="Rotary Logo"
+                                            className="h-full w-full object-contain"
+                                        />
                                     </div>
                                     <div className="text-xs leading-snug text-white/90">
                                         <p className="font-semibold text-white">

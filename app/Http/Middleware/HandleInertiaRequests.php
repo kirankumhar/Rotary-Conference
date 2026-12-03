@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Country;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -42,6 +44,9 @@ class HandleInertiaRequests extends Middleware
                 'warning' => fn () => $request->session()->get('warning'),
                 'info' => fn () => $request->session()->get('info'),
             ],
+            'countries' => fn () => Schema::hasTable('countries')
+                ? Country::active()->get(['id', 'name', 'iso_code', 'dial_code', 'currency'])
+                : [],
         ];
     }
 }

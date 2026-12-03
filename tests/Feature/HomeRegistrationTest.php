@@ -18,7 +18,9 @@ class HomeRegistrationTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $this->assertNotEmpty(session('registration_captcha_answer'));
+        $captcha = session('registration_captcha_answer');
+        $this->assertNotEmpty($captcha);
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{6}$/', $captcha);
     }
 
     public function test_user_can_request_and_verify_inline_otp(): void
@@ -78,6 +80,27 @@ class HomeRegistrationTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'captcha' => '999',
+        ]);
+
+        $response->assertSessionHasErrors('captcha');
+        $this->assertGuest();
+    }
+
+    public function test_captcha_is_case_sensitive(): void
+    {
+        $this->get('/');
+        $captchaAnswer = session('registration_captcha_answer');
+        $wrongCaseCaptcha = strtolower($captchaAnswer) === $captchaAnswer
+            ? strtoupper($captchaAnswer)
+            : strtolower($captchaAnswer);
+
+        $response = $this->post(route('home.register'), [
+            'country' => 'India',
+            'name' => 'Test Delegate',
+            'email' => 'delegate@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'captcha' => $wrongCaseCaptcha,
         ]);
 
         $response->assertSessionHasErrors('captcha');

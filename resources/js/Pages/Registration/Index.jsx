@@ -1,3 +1,4 @@
+import CountrySelect from '@/Components/CountrySelect';
 import InputError from '@/Components/InputError';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -11,19 +12,14 @@ const STEPS = [
     { id: 6, title: 'Confirmation' },
 ];
 
-const COUNTRIES = [
+const FALLBACK_COUNTRIES = [
     'India',
     'United States',
     'United Kingdom',
     'Australia',
     'Canada',
-    'Germany',
-    'France',
     'Singapore',
     'United Arab Emirates',
-    'Nepal',
-    'Bangladesh',
-    'Sri Lanka',
     'Other',
 ];
 
@@ -45,7 +41,7 @@ function formatMoney(amount, currency = 'USD') {
     return `${num} ${currency}`;
 }
 
-function StepPersonalInfo({ registration, user }) {
+function StepPersonalInfo({ registration, user, countryOptions }) {
     const { data, setData, post, processing, errors } = useForm({
         address_line: registration.address_line || '',
         city: registration.city || '',
@@ -193,18 +189,12 @@ function StepPersonalInfo({ registration, user }) {
                         >
                             Country
                         </label>
-                        <select
+                        <CountrySelect
                             id="country"
                             value={data.country}
-                            onChange={(e) => setData('country', e.target.value)}
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
-                        >
-                            {COUNTRIES.map((c) => (
-                                <option key={c} value={c}>
-                                    {c}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setData('country', val)}
+                            hasError={Boolean(errors.country)}
+                        />
                         <InputError message={errors.country} className="mt-1" />
                     </div>
                 </div>
@@ -1334,8 +1324,12 @@ export default function Index({
     activeStep,
     status,
 }) {
-    const { auth } = usePage().props;
+    const { auth, countries = [] } = usePage().props;
     const user = auth.user;
+    const countryOptions =
+        countries.length > 0
+            ? countries.map((c) => c.name)
+            : FALLBACK_COUNTRIES;
 
     const goToStep = (step) => {
         if (step > registration.current_step) return;
@@ -1357,18 +1351,13 @@ export default function Index({
                         <Link
                             href={route('dashboard')}
                             title="Dashboard"
-                            className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-[#ffd86b] transition hover:bg-white/20"
+                            className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm transition hover:scale-105"
                         >
-                            <svg
-                                className="h-5 w-5"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
-                                <circle cx="12" cy="12" r="3" />
-                            </svg>
+                            <img
+                                src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
+                                alt="Rotary Logo"
+                                className="h-full w-full object-contain"
+                            />
                         </Link>
 
                         <nav className="flex items-center gap-1.5 lg:flex-col lg:gap-2">
@@ -1565,6 +1554,7 @@ export default function Index({
                                 <StepPersonalInfo
                                     registration={registration}
                                     user={user}
+                                    countryOptions={countryOptions}
                                 />
                             )}
                             {activeStep === 2 && (

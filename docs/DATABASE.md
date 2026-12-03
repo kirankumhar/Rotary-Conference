@@ -36,6 +36,19 @@ Stores conference administrator accounts separately from attendees.
 
 *Seeded via `Database\Seeders\AdminUserSeeder`.*
 
+### `countries`
+Master list of countries used across registration, profile, and delegate forms.
+- `id` (PK)
+- `name` (string, unique)
+- `iso_code` (string(3), unique)
+- `dial_code` (string(10))
+- `currency` (string(10), default `'USD'`)
+- `is_active` (boolean, default `true`, indexed)
+- `sort_order` (unsignedSmallInteger, default `100`)
+- `created_at`, `updated_at` (timestamps)
+
+*Seeded via `Database\Seeders\CountrySeeder`.*
+
 ### Framework Support Tables
 - `password_reset_tokens` — User password reset tokens
 - `sessions` — Database-backed user/admin sessions (`SESSION_DRIVER=database`)
