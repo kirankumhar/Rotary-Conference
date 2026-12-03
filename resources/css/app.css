@@ -42,3 +42,47 @@
     mask-composite: exclude;
     pointer-events: none;
 }
+
+@keyframes toastIn {
+    0% {
+        opacity: 0;
+        transform: translateX(28px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes toastOut {
+    0% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(28px) scale(0.96);
+    }
+}
+
+@keyframes toastProgress {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+.animate-toast-in {
+    animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-toast-out {
+    animation: toastOut 0.22s ease-in forwards;
+}
+
+.animate-toast-progress {
+    transform-origin: left;
+    animation: toastProgress 4.5s linear forwards;
+}

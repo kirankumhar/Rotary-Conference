@@ -42,7 +42,7 @@ export default function LoginOtp({ email, status }) {
     };
 
     return (
-        <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
+        <div className="relative flex min-h-screen flex-col justify-between bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
             <Head title="Verify Login OTP" />
 
             <JaipurScene />

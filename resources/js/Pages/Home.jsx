@@ -1,4 +1,5 @@
 import JaipurScene from '@/Components/JaipurScene';
+import { toast } from '@/Components/Toaster';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { useEffect, useMemo, useState } from 'react';
@@ -135,13 +136,15 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
             setOtpVerified(false);
             setResendSeconds(30);
             setOtpMessage(response.data.message);
+            toast.info(response.data.message, 'OTP Sent');
         } catch (error) {
             const validationErrors = error.response?.data?.errors;
-            setEmailOtpError(
+            const errMsg =
                 validationErrors?.email?.[0] ||
-                    error.response?.data?.message ||
-                    'Could not send OTP. Please try again.',
-            );
+                error.response?.data?.message ||
+                'Could not send OTP. Please try again.';
+            setEmailOtpError(errMsg);
+            toast.error(errMsg);
         } finally {
             setOtpSending(false);
         }
@@ -166,14 +169,16 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                 setOtpVerified(true);
                 setResendSeconds(0);
                 setOtpMessage(response.data.message);
+                toast.success(response.data.message);
             }
         } catch (error) {
             const validationErrors = error.response?.data?.errors;
-            setOtpError(
+            const errMsg =
                 validationErrors?.otp?.[0] ||
-                    error.response?.data?.message ||
-                    'Incorrect OTP. Try again.',
-            );
+                error.response?.data?.message ||
+                'Incorrect OTP. Try again.';
+            setOtpError(errMsg);
+            toast.error(errMsg);
         } finally {
             setOtpVerifying(false);
         }
@@ -204,7 +209,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
     };
 
     return (
-        <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
+        <div className="relative flex min-h-screen flex-col justify-between bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
             <Head title="Conference Registration" />
 
             <JaipurScene />

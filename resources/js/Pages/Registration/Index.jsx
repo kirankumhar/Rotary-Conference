@@ -27,9 +27,12 @@ const COUNTRIES = [
     'Other',
 ];
 
+const PERSONAL_DIETARY_OPTIONS = ['Vegetarian', 'Non-Vegetarian'];
+
 const DIETARY_OPTIONS = [
     'None',
     'Vegetarian',
+    'Non-Vegetarian',
     'Vegan',
     'Gluten-Free',
     'Halal',
@@ -54,7 +57,10 @@ function StepPersonalInfo({ registration, user }) {
         emergency_contact_name: registration.emergency_contact_name || '',
         emergency_contact_phone: registration.emergency_contact_phone || '',
         classification: registration.classification || '',
-        dietary_restriction: registration.dietary_restriction || 'None',
+        dietary_restriction:
+            PERSONAL_DIETARY_OPTIONS.includes(registration.dietary_restriction)
+                ? registration.dietary_restriction
+                : 'Vegetarian',
         special_needs: registration.special_needs || '',
         volunteer_sergeant_at_arms: Boolean(
             registration.volunteer_sergeant_at_arms,
@@ -66,8 +72,12 @@ function StepPersonalInfo({ registration, user }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('registration.personal-info'), { preserveScroll: true });
+        post(route('registration.personal-info'), {
+            onError: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+        });
     };
+
+    const errorList = Object.values(errors);
 
     return (
         <form onSubmit={submit} className="space-y-5">
@@ -80,6 +90,19 @@ function StepPersonalInfo({ registration, user }) {
                     Please use Roman characters.
                 </p>
             </div>
+
+            {errorList.length > 0 && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+                    <p className="font-bold">
+                        Please fix the following before continuing:
+                    </p>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                        {errorList.map((msg, idx) => (
+                            <li key={idx}>{msg}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
             {/* Address */}
             <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4">
@@ -324,7 +347,7 @@ function StepPersonalInfo({ registration, user }) {
                         }
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:bg-white focus:ring-4 focus:ring-[#5b2d86]/10"
                     >
-                        {DIETARY_OPTIONS.map((opt) => (
+                        {PERSONAL_DIETARY_OPTIONS.map((opt) => (
                             <option key={opt} value={opt}>
                                 {opt}
                             </option>

@@ -71,7 +71,7 @@ class RegistrationController extends Controller
             'emergency_contact_name' => ['required', 'string', 'max:150'],
             'emergency_contact_phone' => ['required', 'string', 'max:30'],
             'classification' => ['required', 'string', 'max:150'],
-            'dietary_restriction' => ['nullable', 'string', 'max:100'],
+            'dietary_restriction' => ['required', 'string', 'in:Vegetarian,Non-Vegetarian'],
             'special_needs' => ['nullable', 'string', 'max:1000'],
             'volunteer_sergeant_at_arms' => ['boolean'],
             'opt_out_personal_info_sharing' => ['boolean'],

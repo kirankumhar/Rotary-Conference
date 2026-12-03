@@ -58,12 +58,14 @@ export default function Login({ status }) {
     };
 
     return (
-        <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-gradient-to-br from-[#23cdb0] via-[#5d47c8] to-[#b867d4] px-4 py-6 sm:px-6 lg:px-8">
+        <div className="relative flex min-h-screen flex-col justify-between bg-gradient-to-br from-[#23cdb0] via-[#5d47c8] to-[#b867d4] px-4 py-4 sm:px-6 lg:px-8">
             <Head title="Admin Log in" />
 
             {/* Subtle ambient glow accents matching Admin Dashboard */}
-            <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#23cdb0]/35 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#b867d4]/40 blur-3xl" />
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#23cdb0]/35 blur-3xl" />
+                <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#b867d4]/40 blur-3xl" />
+            </div>
 
             {/* Top Floating Header */}
             <header className="relative z-10 mx-auto flex w-full max-w-[1000px] items-center justify-between pb-5">
@@ -109,7 +111,7 @@ export default function Login({ status }) {
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
                         {/* Left Panel: Purple Editorial Slider */}
                         <div
-                            className="group relative hidden min-h-[580px] overflow-hidden rounded-[22px] bg-[#1d1148] md:col-span-5 md:block"
+                            className="group relative hidden min-h-[520px] overflow-hidden rounded-[22px] bg-[#1d1148] md:col-span-5 md:block"
                             onMouseEnter={() => setIsPaused(true)}
                             onMouseLeave={() => setIsPaused(false)}
                         >
@@ -239,7 +241,7 @@ export default function Login({ status }) {
                         </div>
 
                         {/* Right Panel: Crisp White Executive Login Form */}
-                        <div className="flex min-h-[520px] flex-col justify-between rounded-[22px] bg-white px-6 py-8 sm:px-12 sm:py-10 md:col-span-7 md:min-h-[580px]">
+                        <div className="flex min-h-[480px] flex-col justify-between rounded-[22px] bg-white px-6 py-7 sm:px-12 sm:py-8 md:col-span-7 md:min-h-[520px]">
                             {/* Top Status Row */}
                             <div className="flex items-center justify-between">
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#49328a]/10 px-3 py-1 text-[11px] font-semibold text-[#49328a]">
