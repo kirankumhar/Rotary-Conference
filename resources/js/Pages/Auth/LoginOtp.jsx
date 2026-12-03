@@ -1,10 +1,13 @@
 import JaipurScene from '@/Components/JaipurScene';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function LoginOtp({ email, status }) {
     const [resendSeconds, setResendSeconds] = useState(30);
     const [resending, setResending] = useState(false);
+    const [focusedIndex, setFocusedIndex] = useState(0);
+    const otpRefs = useRef([]);
+    const lastSubmittedOtpRef = useRef('');
 
     const { data, setData, post, processing, errors, clearErrors } = useForm({
         email: email || '',
@@ -24,9 +27,26 @@ export default function LoginOtp({ email, status }) {
 
     const submit = (e) => {
         e.preventDefault();
-
+        lastSubmittedOtpRef.current = data.otp;
         post(route('login.otp.verify'));
     };
+
+    useEffect(() => {
+        if (data.otp.length < 6) {
+            lastSubmittedOtpRef.current = '';
+            return;
+        }
+
+        if (
+            /^\d{6}$/.test(data.otp) &&
+            !processing &&
+            !errors.otp &&
+            lastSubmittedOtpRef.current !== data.otp
+        ) {
+            lastSubmittedOtpRef.current = data.otp;
+            post(route('login.otp.verify'));
+        }
+    }, [data.otp, processing, errors.otp]);
 
     const handleResend = () => {
         setResending(true);
@@ -35,10 +55,81 @@ export default function LoginOtp({ email, status }) {
             { email: data.email },
             {
                 preserveScroll: true,
-                onSuccess: () => setResendSeconds(30),
+                onSuccess: () => {
+                    setResendSeconds(30);
+                    lastSubmittedOtpRef.current = '';
+                    setData('otp', '');
+                    clearErrors('otp');
+                    otpRefs.current[0]?.focus();
+                },
                 onFinish: () => setResending(false),
             },
         );
+    };
+
+    const otpDigits = Array.from({ length: 6 }, (_, i) => data.otp[i] || '');
+
+    const updateOtpAt = (index, rawValue) => {
+        const cleaned = rawValue.replace(/\D/g, '');
+        if (!cleaned) {
+            const next = [...otpDigits];
+            next[index] = '';
+            setData('otp', next.join(''));
+            clearErrors('otp');
+            return;
+        }
+
+        const next = [...otpDigits];
+        if (cleaned.length > 1) {
+            const start = cleaned.length >= 6 ? 0 : index;
+            for (let i = 0; i < cleaned.length && start + i < 6; i++) {
+                next[start + i] = cleaned[i];
+            }
+            setData('otp', next.join(''));
+            clearErrors('otp');
+            const nextFocus = Math.min(start + cleaned.length, 5);
+            otpRefs.current[nextFocus]?.focus();
+            return;
+        }
+
+        next[index] = cleaned;
+        setData('otp', next.join(''));
+        clearErrors('otp');
+        if (index < 5) {
+            otpRefs.current[index + 1]?.focus();
+        }
+    };
+
+    const handleOtpKeyDown = (index, e) => {
+        if (e.key === 'Backspace') {
+            if (otpDigits[index]) {
+                const next = [...otpDigits];
+                next[index] = '';
+                setData('otp', next.join(''));
+                clearErrors('otp');
+                e.preventDefault();
+            } else if (index > 0) {
+                const next = [...otpDigits];
+                next[index - 1] = '';
+                setData('otp', next.join(''));
+                clearErrors('otp');
+                otpRefs.current[index - 1]?.focus();
+                e.preventDefault();
+            }
+        } else if (e.key === 'ArrowLeft' && index > 0) {
+            e.preventDefault();
+            otpRefs.current[index - 1]?.focus();
+        } else if (e.key === 'ArrowRight' && index < 5) {
+            e.preventDefault();
+            otpRefs.current[index + 1]?.focus();
+        }
+    };
+
+    const handleOtpPaste = (index, e) => {
+        const pasted = e.clipboardData.getData('text').replace(/\D/g, '');
+        if (!pasted) return;
+        e.preventDefault();
+        updateOtpAt(index, pasted.slice(0, 6));
     };
 
     return (
@@ -50,19 +141,12 @@ export default function LoginOtp({ email, status }) {
             {/* Top Floating Header */}
             <header className="relative z-10 mx-auto flex w-full max-w-[960px] items-center justify-between pb-5">
                 <Link href={route('home')} className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/25 bg-white/15 shadow-lg backdrop-blur-md">
-                        <svg
-                            className="h-5 w-5 text-[#ffd86b]"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
-                            <circle cx="12" cy="12" r="3" />
-                        </svg>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/25 bg-white/95 p-1.5 shadow-lg backdrop-blur-md">
+                        <img
+                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
+                            alt="Rotary Logo"
+                            className="h-full w-full object-contain"
+                        />
                     </div>
                     <div>
                         <p className="text-sm font-bold tracking-tight text-white">
@@ -218,51 +302,15 @@ export default function LoginOtp({ email, status }) {
                                         )}
                                     </div>
 
-                                    {/* OTP Field */}
+                                    {/* OTP Field - 6 Individual Digit Boxes with Animated Gradient Border */}
                                     <div>
-                                        <label
-                                            htmlFor="otp"
-                                            className="mb-1.5 block text-xs font-medium text-white/90"
-                                        >
-                                            OTP Verification Code
-                                        </label>
-                                        <div className="relative">
-                                            <svg
-                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.8"
+                                        <div className="mb-2 flex items-center justify-between">
+                                            <label
+                                                htmlFor="otp-0"
+                                                className="block text-xs font-medium text-white/90"
                                             >
-                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                                <path d="m9 12 2 2 4-4" />
-                                            </svg>
-                                            <input
-                                                id="otp"
-                                                type="text"
-                                                inputMode="numeric"
-                                                maxLength={6}
-                                                name="otp"
-                                                value={data.otp}
-                                                placeholder="Enter 6-digit OTP"
-                                                autoComplete="one-time-code"
-                                                autoFocus
-                                                onChange={(e) => {
-                                                    setData(
-                                                        'otp',
-                                                        e.target.value.replace(
-                                                            /\D/g,
-                                                            '',
-                                                        ),
-                                                    );
-                                                    clearErrors('otp');
-                                                }}
-                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-24 text-sm tracking-[0.2em] text-white placeholder-white/60 placeholder:tracking-normal transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                                    errors.otp
-                                                        ? 'border-[#ffe39a]'
-                                                        : 'border-white/25'
-                                                }`}
-                                            />
+                                                OTP Verification Code
+                                            </label>
                                             <button
                                                 type="button"
                                                 onClick={handleResend}
@@ -270,15 +318,93 @@ export default function LoginOtp({ email, status }) {
                                                     resending ||
                                                     resendSeconds > 0
                                                 }
-                                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-55"
+                                                className="rounded-lg px-2 py-0.5 text-[11px] font-semibold text-[#ffd86b] transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-55"
                                             >
                                                 {resending
                                                     ? 'Sending...'
                                                     : resendSeconds > 0
-                                                      ? `${resendSeconds}s`
-                                                      : 'Resend'}
+                                                      ? `Resend in ${resendSeconds}s`
+                                                      : 'Resend OTP'}
                                             </button>
                                         </div>
+
+                                        <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
+                                            {otpDigits.map((digit, index) => {
+                                                const isFocused =
+                                                    focusedIndex === index;
+                                                const isFilled =
+                                                    digit !== '';
+
+                                                return (
+                                                    <div
+                                                        key={index}
+                                                        className={`animate-gradient-border rounded-xl p-[2px] transition-all duration-300 ${
+                                                            errors.otp
+                                                                ? 'bg-gradient-to-r from-[#ffd86b] via-[#ff8a65] to-[#ffe39a] shadow-[0_0_16px_rgba(255,216,107,0.35)]'
+                                                                : isFocused
+                                                                  ? 'scale-[1.04] bg-gradient-to-r from-[#7c3aed] via-[#ec4899] to-[#f97316] shadow-[0_0_18px_rgba(236,72,153,0.45)]'
+                                                                  : isFilled
+                                                                    ? 'bg-gradient-to-r from-[#23cdb0] via-[#7c3aed] to-[#ec4899]'
+                                                                    : 'bg-gradient-to-r from-[#7c3aed]/70 via-[#ec4899]/70 to-[#f97316]/70'
+                                                        }`}
+                                                    >
+                                                        <input
+                                                            ref={(el) => {
+                                                                otpRefs.current[
+                                                                    index
+                                                                ] = el;
+                                                            }}
+                                                            id={`otp-${index}`}
+                                                            type="text"
+                                                            inputMode="numeric"
+                                                            maxLength={6}
+                                                            value={digit}
+                                                            autoComplete={
+                                                                index === 0
+                                                                    ? 'one-time-code'
+                                                                    : 'off'
+                                                            }
+                                                            autoFocus={
+                                                                index === 0
+                                                            }
+                                                            aria-label={`OTP digit ${index + 1}`}
+                                                            onFocus={(e) => {
+                                                                setFocusedIndex(
+                                                                    index,
+                                                                );
+                                                                e.target.select();
+                                                            }}
+                                                            onBlur={() =>
+                                                                setFocusedIndex(
+                                                                    -1,
+                                                                )
+                                                            }
+                                                            onChange={(e) =>
+                                                                updateOtpAt(
+                                                                    index,
+                                                                    e.target
+                                                                        .value,
+                                                                )
+                                                            }
+                                                            onKeyDown={(e) =>
+                                                                handleOtpKeyDown(
+                                                                    index,
+                                                                    e,
+                                                                )
+                                                            }
+                                                            onPaste={(e) =>
+                                                                handleOtpPaste(
+                                                                    index,
+                                                                    e,
+                                                                )
+                                                            }
+                                                            className="h-12 w-full rounded-[10px] bg-[#1e0f44]/95 text-center font-mono text-lg font-bold text-white caret-[#ffd86b] transition focus:bg-[#251354] focus:outline-none"
+                                                        />
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
                                         {errors.otp && (
                                             <p className="mt-1.5 text-xs font-medium text-[#ffe39a]">
                                                 {errors.otp}
@@ -307,18 +433,42 @@ export default function LoginOtp({ email, status }) {
                                         </label>
                                     </div>
 
-                                    {/* Verify & Login Button */}
+                                     {/* Verify & Login Button */}
                                     <button
                                         type="submit"
                                         disabled={processing}
-                                        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-white via-[#fff6dc] to-[#ffd86b] text-sm font-bold text-[#2a1650] shadow-[0_14px_30px_rgba(18,7,48,0.4)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-progress disabled:opacity-75"
+                                        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-white via-[#fff6dc] to-[#ffd86b] text-sm font-bold text-[#2a1650] shadow-[0_14px_30px_rgba(18,7,48,0.4)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-progress disabled:opacity-85"
                                     >
-                                        <span>
-                                            {processing
-                                                ? 'Verifying...'
-                                                : 'Verify & Login'}
-                                        </span>
-                                        <span>→</span>
+                                        {processing ? (
+                                            <>
+                                                <svg
+                                                    className="h-4 w-4 animate-spin text-[#2a1650]"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    aria-hidden="true"
+                                                >
+                                                    <circle
+                                                        className="opacity-25"
+                                                        cx="12"
+                                                        cy="12"
+                                                        r="10"
+                                                        stroke="currentColor"
+                                                        strokeWidth="3"
+                                                    />
+                                                    <path
+                                                        className="opacity-90"
+                                                        fill="currentColor"
+                                                        d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
+                                                    />
+                                                </svg>
+                                                <span>Checking OTP...</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span>Verify &amp; Login</span>
+                                                <span>→</span>
+                                            </>
+                                        )}
                                     </button>
                                 </form>
 

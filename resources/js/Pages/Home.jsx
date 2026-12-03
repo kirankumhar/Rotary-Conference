@@ -1,22 +1,18 @@
+import CountrySelect from '@/Components/CountrySelect';
 import JaipurScene from '@/Components/JaipurScene';
 import { toast } from '@/Components/Toaster';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { useEffect, useMemo, useState } from 'react';
 
-const COUNTRIES = [
+const FALLBACK_COUNTRIES = [
     'India',
     'United States',
     'United Kingdom',
     'Australia',
     'Canada',
-    'Germany',
-    'France',
     'Singapore',
     'United Arab Emirates',
-    'Nepal',
-    'Bangladesh',
-    'Sri Lanka',
     'Other',
 ];
 
@@ -38,6 +34,10 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
     const { auth } = usePage().props;
 
     const [captchaQuestion, setCaptchaQuestion] = useState(initialCaptcha);
+
+    useEffect(() => {
+        setCaptchaQuestion(initialCaptcha);
+    }, [initialCaptcha]);
     const [otpSent, setOtpSent] = useState(false);
     const [otpVerified, setOtpVerified] = useState(false);
     const [otpSending, setOtpSending] = useState(false);
@@ -217,19 +217,12 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
             {/* Top Floating Header */}
             <header className="relative z-10 mx-auto flex w-full max-w-[1060px] items-center justify-between pb-5">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/25 bg-white/15 shadow-lg backdrop-blur-md">
-                        <svg
-                            className="h-5 w-5 text-[#ffd86b]"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
-                            <circle cx="12" cy="12" r="3" />
-                        </svg>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/25 bg-white/95 p-1.5 shadow-lg backdrop-blur-md">
+                        <img
+                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
+                            alt="Rotary Logo"
+                            className="h-full w-full object-contain"
+                        />
                     </div>
                     <div>
                         <p className="text-sm font-bold tracking-tight text-white">
@@ -423,53 +416,15 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                         >
                                             Country
                                         </label>
-                                        <div className="relative">
-                                            <svg
-                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.8"
-                                            >
-                                                <circle cx="12" cy="12" r="9" />
-                                                <path d="M3.6 9h16.8M3.6 15h16.8" />
-                                                <path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18z" />
-                                            </svg>
-                                            <select
-                                                id="country"
-                                                name="country"
-                                                value={data.country}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'country',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className={`h-11 w-full appearance-none rounded-xl border bg-white/[0.12] pl-10 pr-9 text-sm text-white transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
-                                                    errors.country
-                                                        ? 'border-[#ffe39a]'
-                                                        : 'border-white/25'
-                                                }`}
-                                                style={{
-                                                    backgroundImage:
-                                                        "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
-                                                    backgroundRepeat:
-                                                        'no-repeat',
-                                                    backgroundPosition:
-                                                        'right 14px center',
-                                                }}
-                                            >
-                                                {COUNTRIES.map((country) => (
-                                                    <option
-                                                        key={country}
-                                                        value={country}
-                                                        className="bg-[#2a1650] text-white"
-                                                    >
-                                                        {country}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
+                                        <CountrySelect
+                                            id="country"
+                                            value={data.country}
+                                            onChange={(val) =>
+                                                setData('country', val)
+                                            }
+                                            hasError={Boolean(errors.country)}
+                                            variant="glass"
+                                        />
                                         {errors.country && (
                                             <p className="mt-1 text-xs font-medium text-[#ffe39a]">
                                                 {errors.country}
@@ -864,15 +819,22 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
 
                                 {/* 7. Security Captcha */}
                                 <div>
-                                    <label
-                                        htmlFor="captcha"
-                                        className="mb-1.5 block text-xs font-medium text-white/90"
-                                    >
-                                        Security Captcha
-                                    </label>
+                                    <div className="mb-1.5 flex items-center justify-between">
+                                        <label
+                                            htmlFor="captcha"
+                                            className="block text-xs font-medium text-white/90"
+                                        >
+                                            Security Captcha
+                                        </label>
+                                        <span className="text-[11px] font-medium text-white/70">
+                                            Case-sensitive
+                                        </span>
+                                    </div>
                                     <div className="flex gap-2">
                                         <div className="flex h-11 shrink-0 items-center gap-2.5 rounded-xl border border-white/20 bg-[#1b0d3e] px-3.5 text-sm font-bold text-[#ffd86b]">
-                                            <span>{captchaQuestion}</span>
+                                            <span className="select-none font-mono text-base tracking-[0.2em]">
+                                                {captchaQuestion}
+                                            </span>
                                             <button
                                                 type="button"
                                                 onClick={handleRefreshCaptcha}
@@ -895,11 +857,12 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                         <input
                                             id="captcha"
                                             type="text"
-                                            inputMode="numeric"
                                             name="captcha"
                                             value={data.captcha}
-                                            placeholder="Enter answer"
+                                            placeholder="Enter code (case-sensitive)"
                                             autoComplete="off"
+                                            autoCapitalize="none"
+                                            spellCheck={false}
                                             onChange={(e) => {
                                                 setData(
                                                     'captcha',

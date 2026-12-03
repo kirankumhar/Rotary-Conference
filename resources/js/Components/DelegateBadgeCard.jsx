@@ -122,17 +122,12 @@ export default function DelegateBadgeCard({ user, registration }) {
                             <div className="relative z-20 flex flex-1 items-start justify-between px-4 pt-3">
                                 {/* Left Brand Mark */}
                                 <div className="flex flex-col items-center pt-3 text-center">
-                                    <div className="flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[#0b5ed7] bg-[#eff6ff] text-[#0b3d91] shadow-sm">
-                                        <svg
-                                            className="h-7 w-7"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                        >
-                                            <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.636 5.636l2.121 2.121m8.486 8.486 2.121 2.121M5.636 18.364l2.121-2.121m8.486-8.486 2.121-2.121" />
-                                            <circle cx="12" cy="12" r="3" />
-                                        </svg>
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[#0b5ed7] bg-white p-1.5 shadow-sm">
+                                        <img
+                                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
+                                            alt="Rotary Logo"
+                                            className="h-full w-full object-contain"
+                                        />
                                     </div>
                                     <p className="mt-2 text-[10px] font-extrabold uppercase tracking-wider text-[#0b3d91]">
                                         Rotary
