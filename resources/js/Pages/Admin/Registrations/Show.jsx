@@ -1,3 +1,4 @@
+import AdminSidebar from '@/Components/AdminSidebar';
 import { Head, Link } from '@inertiajs/react';
 
 export default function Show({ registration }) {
@@ -14,49 +15,7 @@ export default function Show({ registration }) {
 
             <div className="relative mx-auto flex max-w-[1260px] flex-col overflow-visible rounded-[28px] bg-white shadow-[0_30px_80px_rgba(29,17,72,0.32)] lg:flex-row">
                 {/* Floating Purple Pill Sidebar */}
-                <aside className="z-20 flex shrink-0 items-center justify-between gap-2 rounded-t-[28px] bg-[#49328a] px-4 py-3 text-white lg:my-10 lg:-ml-7 lg:w-[68px] lg:flex-col lg:rounded-[34px] lg:px-0 lg:py-6 lg:shadow-[0_20px_45px_rgba(45,24,105,0.4)]">
-                    <div className="flex items-center gap-2 lg:flex-col lg:gap-3">
-                        <Link
-                            href={route('admin.dashboard')}
-                            title="Overview"
-                            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/15 hover:text-white"
-                        >
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                <rect x="3" y="3" width="7" height="7" rx="2" />
-                                <rect x="14" y="3" width="7" height="7" rx="2" />
-                                <rect x="3" y="14" width="7" height="7" rx="2" />
-                                <rect x="14" y="14" width="7" height="7" rx="2" />
-                            </svg>
-                        </Link>
-
-                        <Link
-                            href={route('admin.registrations.index')}
-                            title="Registrations"
-                            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/25 text-white shadow-inner transition"
-                        >
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="8" y1="13" x2="16" y2="13" />
-                                <line x1="8" y1="17" x2="13" y2="17" />
-                            </svg>
-                        </Link>
-                    </div>
-
-                    <Link
-                        href={route('admin.logout')}
-                        method="post"
-                        as="button"
-                        title="Log out"
-                        className="flex h-10 w-10 items-center justify-center rounded-full text-white/70 transition hover:bg-white/15 hover:text-white"
-                    >
-                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <polyline points="16 17 21 12 16 7" />
-                            <line x1="21" y1="12" x2="9" y2="12" />
-                        </svg>
-                    </Link>
-                </aside>
+                <AdminSidebar active="registrations" />
 
                 {/* Main Content */}
                 <main className="flex-1 p-5 sm:p-8 lg:p-10">
