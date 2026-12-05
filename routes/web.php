@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\PricingController as AdminPricingController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
@@ -99,6 +100,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
         Route::get('/registrations/{registration}', [AdminRegistrationController::class, 'show'])->name('registrations.show');
+
+        Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
+        Route::put('/pricing/settings', [AdminPricingController::class, 'updateSettings'])->name('pricing.settings.update');
+        Route::post('/pricing/sessions', [AdminPricingController::class, 'storeSession'])->name('pricing.sessions.store');
+        Route::put('/pricing/sessions/{session}', [AdminPricingController::class, 'updateSession'])->name('pricing.sessions.update');
 
         Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
     });

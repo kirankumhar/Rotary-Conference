@@ -427,7 +427,7 @@ function StepPersonalInfo({ registration, user, countryOptions }) {
     );
 }
 
-function StepGuests({ registration, onGoToStep }) {
+function StepGuests({ registration, guestFee = 150, onGoToStep }) {
     const [showAddForm, setShowAddForm] = useState(false);
 
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -475,8 +475,10 @@ function StepGuests({ registration, onGoToStep }) {
                         2. Guests
                     </h2>
                     <p className="mt-1 text-xs text-slate-500">
-                        Add adult guests accompanying you ($150.00 per guest).
-                        If you do not wish to add guests, click Continue.
+                        Add adult guests accompanying you (
+                        {formatMoney(guestFee, registration.currency)} per
+                        guest). If you do not wish to add guests, click
+                        Continue.
                     </p>
                 </div>
 
@@ -1322,6 +1324,7 @@ function StepConfirmation({ registration, user }) {
 export default function Index({
     registration,
     conferenceSessions,
+    pricing = { base_fee: 795, guest_fee: 150, currency: 'USD' },
     activeStep,
     status,
 }) {
@@ -1446,6 +1449,7 @@ export default function Index({
                             {activeStep === 2 && (
                                 <StepGuests
                                     registration={registration}
+                                    guestFee={pricing?.guest_fee ?? 150}
                                     onGoToStep={goToStep}
                                 />
                             )}

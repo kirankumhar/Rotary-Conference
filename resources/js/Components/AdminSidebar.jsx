@@ -69,10 +69,9 @@ export const ADMIN_MENU_ITEMS = [
         ),
     },
     {
-        id: 'rewards',
-        label: 'Passes',
-        routeName: 'admin.dashboard',
-        localTab: true,
+        id: 'pricing',
+        label: 'Pricing',
+        routeName: 'admin.pricing.index',
         icon: (
             <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <rect x="2" y="5" width="20" height="14" rx="3" />
