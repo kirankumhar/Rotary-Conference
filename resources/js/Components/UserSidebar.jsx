@@ -125,17 +125,6 @@ export default function UserSidebar({ active = 'dashboard' }) {
             </button>
 
             <div className="flex items-center gap-3 lg:flex-col lg:items-stretch lg:gap-4">
-                {/* Top macOS dots (Desktop) */}
-                <div
-                    className={`hidden items-center gap-1.5 px-1.5 pt-0.5 lg:flex ${
-                        expanded ? 'justify-start' : 'justify-center'
-                    }`}
-                >
-                    <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
-                    <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
-                    <span className="h-2 w-2 rounded-full bg-[#28c840]" />
-                </div>
-
                 {/* Brand / User Header */}
                 <Link
                     href={route('dashboard')}
