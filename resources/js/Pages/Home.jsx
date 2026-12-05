@@ -1,4 +1,5 @@
 import CountrySelect from '@/Components/CountrySelect';
+import GlowButton from '@/Components/GlowButton';
 import JaipurScene from '@/Components/JaipurScene';
 import { toast } from '@/Components/Toaster';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
@@ -886,18 +887,13 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
 
                                 {/* 8. Submit */}
                                 <div className="pt-1.5">
-                                    <button
-                                        type="submit"
-                                        disabled={processing || !otpVerified}
-                                        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-white via-[#fff6dc] to-[#ffd86b] text-sm font-bold text-[#2a1650] shadow-[0_14px_30px_rgba(18,7,48,0.4)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-white/25 disabled:from-white/25 disabled:via-white/25 disabled:to-white/25 disabled:text-white/75 disabled:shadow-none"
+                                    <GlowButton
+                                        loading={processing}
+                                        loadingText="Creating account..."
+                                        disabled={!otpVerified}
                                     >
-                                        <span>
-                                            {processing
-                                                ? 'Creating account...'
-                                                : 'Submit & Register'}
-                                        </span>
-                                        <span>→</span>
-                                    </button>
+                                        Submit &amp; Register
+                                    </GlowButton>
                                     <p className="mt-2.5 text-center text-[11px] text-white/75">
                                         {otpVerified
                                             ? 'Email verified. You are ready to submit.'
