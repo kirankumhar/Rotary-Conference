@@ -427,7 +427,18 @@ function StepPersonalInfo({ registration, user, countryOptions }) {
     );
 }
 
-function StepGuests({ registration, onGoToStep }) {
+function getGuestInitials(name = 'G') {
+    return (
+        name
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0].toUpperCase())
+            .join('') || 'G'
+    );
+}
+
+function StepGuests({ registration, guestFee = 150, onGoToStep }) {
     const [showAddForm, setShowAddForm] = useState(false);
 
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -466,30 +477,51 @@ function StepGuests({ registration, onGoToStep }) {
     };
 
     const guests = registration.guests || [];
+    const currency = registration.currency || 'USD';
+    const guestsTotal = guests.reduce(
+        (sum, guest) => sum + Number(guest.fee || 0),
+        0,
+    );
 
     return (
         <div className="space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+            {/* Header + Per Guest Price Pill */}
+            <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <h2 className="text-xl font-bold text-[#1c1548]">
                         2. Guests
                     </h2>
                     <p className="mt-1 text-xs text-slate-500">
-                        Add adult guests accompanying you ($150.00 per guest).
-                        If you do not wish to add guests, click Continue.
+                        Add adult guests accompanying you. If you do not wish to
+                        add guests, click Continue.
                     </p>
                 </div>
 
-                {!showAddForm && (
+                <div className="shrink-0 rounded-xl border border-[#f5dfa6] bg-[#fef7e6] px-4 py-2 text-right">
+                    <p className="text-base font-extrabold leading-tight text-[#7c5308]">
+                        {Number(guestFee || 0).toFixed(2)}{' '}
+                        <span className="text-[11px] font-bold">
+                            {currency}
+                        </span>
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-medium text-[#8c6419]/80">
+                        per guest
+                    </p>
+                </div>
+            </div>
+
+            {!showAddForm && (
+                <div>
                     <button
                         type="button"
                         onClick={() => setShowAddForm(true)}
-                        className="rounded-xl bg-[#2a1650] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#3e2273]"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#2a1650] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#3d2370]"
                     >
-                        + Add a guest
+                        <span className="text-sm leading-none">+</span>
+                        <span>Add a guest</span>
                     </button>
-                )}
-            </div>
+                </div>
+            )}
 
             {guests.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center text-xs text-slate-500">
@@ -497,39 +529,80 @@ function StepGuests({ registration, onGoToStep }) {
                     a guest&rdquo; to start building your list.
                 </div>
             ) : (
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                     {guests.map((guest) => (
                         <div
                             key={guest.id}
-                            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3"
+                            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_10px_rgba(28,21,72,0.03)]"
                         >
-                            <div>
-                                <p className="text-sm font-semibold text-slate-900">
-                                    {guest.full_name}{' '}
-                                    {guest.relationship && (
-                                        <span className="text-xs font-normal text-slate-500">
-                                            ({guest.relationship})
-                                        </span>
-                                    )}
-                                </p>
-                                <p className="text-xs text-slate-500">
-                                    {guest.email || 'No email'} • Dietary:{' '}
-                                    {guest.dietary_restriction || 'None'} • Fee:{' '}
-                                    <span className="font-semibold text-[#49328a]">
-                                        {formatMoney(
-                                            guest.fee,
-                                            registration.currency,
+                            <div className="flex min-w-0 items-center gap-3.5">
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#49328a] to-[#2a1650] text-xs font-bold text-white shadow-sm">
+                                    {getGuestInitials(guest.full_name)}
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <p className="truncate text-sm font-extrabold uppercase tracking-tight text-[#1c1548]">
+                                            {guest.full_name}
+                                        </p>
+                                        {guest.relationship && (
+                                            <span className="rounded-full bg-[#f2eefb] px-2.5 py-0.5 text-[11px] font-semibold text-[#5d47c8]">
+                                                {guest.relationship}
+                                            </span>
                                         )}
-                                    </span>
-                                </p>
+                                    </div>
+                                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                        <span className="inline-flex items-center gap-1">
+                                            <svg
+                                                className="h-3.5 w-3.5 text-slate-400"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                            >
+                                                <rect
+                                                    x="2"
+                                                    y="4"
+                                                    width="20"
+                                                    height="16"
+                                                    rx="2"
+                                                />
+                                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                                            </svg>
+                                            <span>
+                                                {guest.email || 'No email'}
+                                            </span>
+                                        </span>
+                                        {guest.dietary_restriction &&
+                                            guest.dietary_restriction !==
+                                                'None' && (
+                                                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                                    {guest.dietary_restriction}
+                                                </span>
+                                            )}
+                                    </div>
+                                </div>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => removeGuest(guest.id)}
-                                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
-                            >
-                                Remove
-                            </button>
+
+                            <div className="flex items-center gap-2.5">
+                                <div className="rounded-xl border border-[#f5dfa6] bg-[#fef7e6] px-3.5 py-1.5 text-right">
+                                    <p className="text-sm font-extrabold leading-tight text-[#7c5308]">
+                                        {Number(guest.fee || 0).toFixed(2)}{' '}
+                                        <span className="text-[10px] font-bold">
+                                            {currency}
+                                        </span>
+                                    </p>
+                                    <p className="mt-0.5 text-[10px] font-medium text-[#8c6419]/80">
+                                        guest fee
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => removeGuest(guest.id)}
+                                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-100"
+                                >
+                                    Remove
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
@@ -677,14 +750,50 @@ function StepGuests({ registration, onGoToStep }) {
                 </form>
             )}
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900">
-                <strong>Please note:</strong> To maintain our data privacy
-                standards, online registration is not available for guests age
-                18 and under. To register a guest of this type, please complete
-                and submit the Parent Consent form.
+            {/* Guest Total Summary Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#200e42] px-5 py-3.5 text-white shadow-sm">
+                <div>
+                    <p className="text-xs font-bold text-white">
+                        {guests.length}{' '}
+                        {guests.length === 1 ? 'guest' : 'guests'}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-white/70">
+                        Guest fees added to your total
+                    </p>
+                </div>
+                <p className="text-lg font-extrabold text-[#ffd86b]">
+                    {guestsTotal.toFixed(2)}{' '}
+                    <span className="text-xs font-bold text-white/90">
+                        {currency}
+                    </span>
+                </p>
             </div>
 
-            <div className="flex items-center justify-between pt-2">
+            {/* Under-18 Notice */}
+            <div className="flex items-start gap-3 rounded-2xl border border-[#f5dfa6] bg-[#fffaf0] p-4 text-xs leading-relaxed text-[#6b5324]">
+                <svg
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#b7791f]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                >
+                    <circle cx="12" cy="12" r="9" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <p>
+                    <strong className="font-bold text-[#4a3511]">
+                        Guests under 18.
+                    </strong>{' '}
+                    To maintain our data privacy standards, online registration
+                    is not available for guests aged 18 and under. To register a
+                    guest of this type, please complete and submit the Parent
+                    Consent form.
+                </p>
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
                 <button
                     type="button"
                     onClick={() => onGoToStep(1)}
@@ -695,7 +804,7 @@ function StepGuests({ registration, onGoToStep }) {
                 <button
                     type="button"
                     onClick={continueNext}
-                    className="rounded-xl bg-gradient-to-r from-[#2a1650] to-[#5b2d86] px-6 py-2.5 text-sm font-semibold text-white shadow-md transition hover:opacity-95"
+                    className="rounded-xl bg-[#2a1650] px-6 py-2.5 text-xs font-semibold text-white shadow-md transition hover:bg-[#3d2370]"
                 >
                     Continue →
                 </button>
@@ -1475,6 +1584,7 @@ function StepConfirmation({ registration, user }) {
 export default function Index({
     registration,
     conferenceSessions,
+    pricing = { base_fee: 795, guest_fee: 150, currency: 'USD' },
     activeStep,
     status,
 }) {
@@ -1599,6 +1709,7 @@ export default function Index({
                             {activeStep === 2 && (
                                 <StepGuests
                                     registration={registration}
+                                    guestFee={pricing?.guest_fee ?? 150}
                                     onGoToStep={goToStep}
                                 />
                             )}
