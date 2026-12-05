@@ -1,3 +1,4 @@
+import GlowButton from '@/Components/GlowButton';
 import InputError from '@/Components/InputError';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -411,18 +412,13 @@ export default function Login({ status }) {
                                     </div>
 
                                     {/* Submit Button */}
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#49328a] via-[#5d47c8] to-[#6c4ed9] px-5 text-sm font-semibold text-white shadow-[0_14px_28px_rgba(73,50,138,0.35)] transition hover:-translate-y-0.5 hover:from-[#3d2976] hover:to-[#5b3ec7] focus:outline-none focus:ring-4 focus:ring-[#6c4ed9]/25 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                                    <GlowButton
+                                        loading={processing}
+                                        loadingText="Signing in..."
+                                        className="mt-2"
                                     >
-                                        <span>
-                                            {processing
-                                                ? 'Signing in...'
-                                                : 'Sign In to Dashboard'}
-                                        </span>
-                                        <span>→</span>
-                                    </button>
+                                        Sign In to Dashboard
+                                    </GlowButton>
                                 </form>
                             </div>
 

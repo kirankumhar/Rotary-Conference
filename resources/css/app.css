@@ -19,6 +19,17 @@
     animation: gradientFlow 3.5s ease infinite;
 }
 
+input.text-white:-webkit-autofill,
+input.text-white:-webkit-autofill:hover,
+input.text-white:-webkit-autofill:focus,
+input.text-white:-webkit-autofill:active {
+    -webkit-text-fill-color: #ffffff !important;
+    -webkit-box-shadow: 0 0 0 1000px #331b63 inset !important;
+    box-shadow: 0 0 0 1000px #331b63 inset !important;
+    caret-color: #ffffff;
+    transition: background-color 9999s ease-in-out 0s;
+}
+
 .glass-gradient-btn {
     position: relative;
 }

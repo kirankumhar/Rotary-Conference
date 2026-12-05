@@ -1,3 +1,4 @@
+import GlowButton from '@/Components/GlowButton';
 import JaipurScene from '@/Components/JaipurScene';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
@@ -262,18 +263,12 @@ export default function Login({ status, canResetPassword }) {
                                             )}
                                         </div>
 
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-white via-[#fff6dc] to-[#ffd86b] text-sm font-bold text-[#2a1650] shadow-[0_14px_30px_rgba(18,7,48,0.4)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-progress disabled:opacity-75"
+                                        <GlowButton
+                                            loading={processing}
+                                            loadingText="Sending OTP..."
                                         >
-                                            <span>
-                                                {processing
-                                                    ? 'Sending OTP...'
-                                                    : 'Continue'}
-                                            </span>
-                                            <span>→</span>
-                                        </button>
+                                            Continue
+                                        </GlowButton>
 
                                         <div className="pt-1 text-center">
                                             <button
@@ -446,18 +441,12 @@ export default function Login({ status, canResetPassword }) {
                                             )}
                                         </div>
 
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-white via-[#fff6dc] to-[#ffd86b] text-sm font-bold text-[#2a1650] shadow-[0_14px_30px_rgba(18,7,48,0.4)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-progress disabled:opacity-75"
+                                        <GlowButton
+                                            loading={processing}
+                                            loadingText="Signing in..."
                                         >
-                                            <span>
-                                                {processing
-                                                    ? 'Signing in...'
-                                                    : 'Login'}
-                                            </span>
-                                            <span>→</span>
-                                        </button>
+                                            Login
+                                        </GlowButton>
 
                                         <div className="pt-1 text-center">
                                             <button
