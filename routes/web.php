@@ -20,6 +20,7 @@ Route::middleware('guest')->group(function () {
 
 Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
     $registration = $request->user()->registration()
+        ->with(['guests', 'sessions'])
         ->withCount(['guests', 'sessions'])
         ->first();
 
