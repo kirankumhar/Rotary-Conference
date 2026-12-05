@@ -704,6 +704,25 @@ function StepGuests({ registration, onGoToStep }) {
     );
 }
 
+function formatSessionDateParts(startsAt) {
+    if (!startsAt) {
+        return { day: '--', monthYear: '', weekday: '' };
+    }
+    const isoDate = String(startsAt).slice(0, 10);
+    const parsed = new Date(`${isoDate}T00:00:00`);
+    if (Number.isNaN(parsed.getTime())) {
+        return { day: isoDate, monthYear: '', weekday: '' };
+    }
+    return {
+        day: String(parsed.getDate()).padStart(2, '0'),
+        monthYear: parsed.toLocaleDateString('en-US', {
+            month: 'short',
+            year: 'numeric',
+        }),
+        weekday: parsed.toLocaleDateString('en-US', { weekday: 'long' }),
+    };
+}
+
 function StepSessions({ registration, conferenceSessions, onGoToStep }) {
     const initialIds = (registration.sessions || []).map((s) => s.id);
     const { data, setData, post, processing, errors } = useForm({
@@ -719,6 +738,19 @@ function StepSessions({ registration, conferenceSessions, onGoToStep }) {
                 : [...data.session_ids, id],
         );
     };
+
+    const selectedSessions = conferenceSessions.filter((s) =>
+        data.session_ids.includes(s.id),
+    );
+    const selectedTotal = selectedSessions.reduce(
+        (sum, s) => sum + Number(s.price || 0),
+        0,
+    );
+    const displayCurrency =
+        selectedSessions[0]?.currency ||
+        conferenceSessions[0]?.currency ||
+        registration.currency ||
+        'USD';
 
     const submit = (e) => {
         e.preventDefault();
@@ -740,46 +772,116 @@ function StepSessions({ registration, conferenceSessions, onGoToStep }) {
             <div className="space-y-3">
                 {conferenceSessions.map((session) => {
                     const checked = data.session_ids.includes(session.id);
+                    const soldOut = Boolean(session.is_sold_out);
+                    const dateParts = formatSessionDateParts(session.starts_at);
+                    const formattedPrice = Number(session.price || 0).toFixed(2);
+                    const sessionCurrency = session.currency || 'USD';
 
                     return (
                         <label
                             key={session.id}
-                            className={`flex cursor-pointer items-start justify-between gap-4 rounded-2xl border p-4 transition ${
-                                session.is_sold_out
-                                    ? 'cursor-not-allowed border-slate-200 bg-slate-50/70 opacity-75'
+                            className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 transition-all sm:flex-nowrap ${
+                                soldOut
+                                    ? 'cursor-not-allowed border-slate-200 bg-slate-50/80'
                                     : checked
-                                      ? 'border-[#5b2d86] bg-[#5b2d86]/[0.04]'
-                                      : 'border-slate-200 bg-white hover:border-slate-300'
+                                      ? 'cursor-pointer border-[#5d47c8] bg-[#f8f5ff] shadow-[0_6px_20px_rgba(93,71,200,0.08)]'
+                                      : 'cursor-pointer border-slate-200 bg-white hover:border-[#cfc3ee] hover:bg-[#fcfbff]'
                             }`}
                         >
-                            <div className="flex items-start gap-3">
+                            <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                                {/* Custom Checkbox */}
                                 <input
                                     type="checkbox"
-                                    disabled={session.is_sold_out}
+                                    disabled={soldOut}
                                     checked={checked}
                                     onChange={() => toggleSession(session.id)}
-                                    className="mt-1 h-4 w-4 rounded border-slate-300 text-[#5b2d86] focus:ring-[#5b2d86] disabled:opacity-40"
+                                    className="sr-only"
                                 />
-                                <div>
-                                    <p className="text-sm font-semibold text-slate-900">
+                                <span
+                                    aria-hidden="true"
+                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                                        soldOut
+                                            ? 'border-slate-200 bg-slate-100 text-transparent'
+                                            : checked
+                                              ? 'border-[#5d47c8] bg-[#5d47c8] text-white shadow-sm'
+                                              : 'border-slate-300 bg-white text-transparent'
+                                    }`}
+                                >
+                                    <svg
+                                        className="h-3.5 w-3.5"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </span>
+
+                                {/* Date Badge */}
+                                <div
+                                    className={`flex w-14 shrink-0 flex-col items-center justify-center rounded-xl py-2 text-center transition ${
+                                        soldOut
+                                            ? 'bg-slate-100 text-slate-400'
+                                            : checked
+                                              ? 'bg-[#2a1650] text-white shadow-sm'
+                                              : 'border border-[#eae3fa] bg-[#f7f4fd] text-[#1c1548]'
+                                    }`}
+                                >
+                                    <span className="text-base font-extrabold leading-none">
+                                        {dateParts.day}
+                                    </span>
+                                    <span
+                                        className={`mt-1 text-[10px] font-medium leading-none ${
+                                            soldOut
+                                                ? 'text-slate-400'
+                                                : checked
+                                                  ? 'text-white/80'
+                                                  : 'text-slate-500'
+                                        }`}
+                                    >
+                                        {dateParts.monthYear}
+                                    </span>
+                                </div>
+
+                                {/* Session Details */}
+                                <div className="min-w-0 flex-1">
+                                    {dateParts.weekday && (
+                                        <p
+                                            className={`text-[11px] font-semibold ${
+                                                soldOut
+                                                    ? 'text-slate-400'
+                                                    : 'text-[#6c4ed9]'
+                                            }`}
+                                        >
+                                            {dateParts.weekday}
+                                        </p>
+                                    )}
+                                    <p
+                                        className={`mt-0.5 text-sm font-bold ${
+                                            soldOut
+                                                ? 'text-slate-400'
+                                                : 'text-[#1c1548]'
+                                        }`}
+                                    >
                                         {session.title}
                                     </p>
-                                    <p className="mt-0.5 text-xs text-slate-500">
-                                        {session.starts_at?.slice(0, 10)}
-                                        {session.ends_at &&
-                                        session.ends_at !== session.starts_at
-                                            ? ` – ${session.ends_at.slice(0, 10)}`
-                                            : ''}
-                                    </p>
-                                    {session.is_sold_out ? (
-                                        <p className="mt-1 text-xs font-medium text-rose-600">
-                                            This session is currently sold out.
-                                            Please check back later for updated
-                                            availability.
-                                        </p>
+
+                                    {soldOut ? (
+                                        <div className="mt-1 space-y-1">
+                                            <span className="inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-semibold text-rose-600">
+                                                Sold out
+                                            </span>
+                                            <p className="text-[11px] text-slate-400">
+                                                Please check back later for
+                                                updated availability.
+                                            </p>
+                                        </div>
                                     ) : (
                                         session.description && (
-                                            <p className="mt-1 text-xs text-slate-500">
+                                            <p className="mt-0.5 text-xs text-slate-500">
                                                 {session.description}
                                             </p>
                                         )
@@ -787,17 +889,68 @@ function StepSessions({ registration, conferenceSessions, onGoToStep }) {
                                 </div>
                             </div>
 
-                            <span className="shrink-0 text-sm font-bold text-[#1c1548]">
-                                {formatMoney(session.price, session.currency)}
-                            </span>
+                            {/* Right Price Pill */}
+                            <div
+                                className={`min-w-[116px] shrink-0 rounded-xl px-4 py-2 text-right transition ${
+                                    soldOut
+                                        ? 'border border-slate-200 bg-white text-slate-400'
+                                        : checked
+                                          ? 'bg-gradient-to-br from-[#f2c44d] to-[#e0a629] text-[#1c1548] shadow-sm'
+                                          : 'border border-[#f5dfa6] bg-[#fef7e6] text-[#7c5308]'
+                                }`}
+                            >
+                                <p
+                                    className={`text-base font-extrabold leading-tight ${
+                                        soldOut ? 'line-through' : ''
+                                    }`}
+                                >
+                                    {formattedPrice}{' '}
+                                    <span className="text-[11px] font-bold">
+                                        {sessionCurrency}
+                                    </span>
+                                </p>
+                                <p
+                                    className={`mt-0.5 text-[10px] font-medium ${
+                                        soldOut
+                                            ? 'text-slate-400'
+                                            : checked
+                                              ? 'text-[#1c1548]/80'
+                                              : 'text-[#8c6419]/80'
+                                    }`}
+                                >
+                                    {soldOut ? 'unavailable' : 'per person'}
+                                </p>
+                            </div>
                         </label>
                     );
                 })}
             </div>
 
+            {/* Selected Sessions Summary Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#200e42] px-5 py-3.5 text-white shadow-sm">
+                <div>
+                    <p className="text-xs font-bold text-white">
+                        {selectedSessions.length}{' '}
+                        {selectedSessions.length === 1
+                            ? 'session'
+                            : 'sessions'}{' '}
+                        selected
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-white/70">
+                        Added to your registration total
+                    </p>
+                </div>
+                <p className="text-lg font-extrabold text-[#ffd86b]">
+                    {selectedTotal.toFixed(2)}{' '}
+                    <span className="text-xs font-bold text-white/90">
+                        {displayCurrency}
+                    </span>
+                </p>
+            </div>
+
             <InputError message={errors.session_ids} />
 
-            <div className="flex items-center justify-between pt-2">
+            <div className="flex items-center justify-between pt-1">
                 <button
                     type="button"
                     onClick={() => onGoToStep(2)}
@@ -808,7 +961,7 @@ function StepSessions({ registration, conferenceSessions, onGoToStep }) {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="rounded-xl bg-gradient-to-r from-[#2a1650] to-[#5b2d86] px-6 py-2.5 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
+                    className="rounded-xl bg-[#2a1650] px-6 py-2.5 text-xs font-semibold text-white shadow-md transition hover:bg-[#3d2370] disabled:opacity-60"
                 >
                     {processing ? 'Saving...' : 'Save and continue →'}
                 </button>
