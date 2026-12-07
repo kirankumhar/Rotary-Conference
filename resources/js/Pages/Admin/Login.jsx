@@ -1,5 +1,6 @@
 import GlowButton from '@/Components/GlowButton';
 import InputError from '@/Components/InputError';
+import TechnologyPartner from '@/Components/TechnologyPartner';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
@@ -432,8 +433,9 @@ export default function Login({ status }) {
                 </div>
             </main>
 
-            <footer className="relative z-10 mx-auto w-full max-w-[1000px] pt-5 text-center text-[11px] text-white/75">
-                Rotary Conference Administration
+            <footer className="relative z-10 mx-auto flex w-full max-w-[1000px] flex-col items-center justify-between gap-2.5 pt-5 text-center text-[11px] text-white/75 sm:flex-row">
+                <span>Rotary Conference Administration</span>
+                <TechnologyPartner variant="dark" />
             </footer>
         </div>
     );

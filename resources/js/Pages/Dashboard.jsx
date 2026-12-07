@@ -1,3 +1,4 @@
+import TechnologyPartner from '@/Components/TechnologyPartner';
 import { toast } from '@/Components/Toaster';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -944,6 +945,11 @@ export default function Dashboard({ registration = null }) {
                             </div>
                         </article>
                     </section>
+
+                    <footer className="flex flex-wrap items-center justify-between gap-3 pt-2 text-[11px] text-[#dee6ff]/60">
+                        <span>Rotary Conference 2027 · Delegate Hub</span>
+                        <TechnologyPartner variant="dark" />
+                    </footer>
                 </main>
             </div>
         </div>

@@ -1,5 +1,6 @@
 import GlowButton from '@/Components/GlowButton';
 import JaipurScene from '@/Components/JaipurScene';
+import TechnologyPartner from '@/Components/TechnologyPartner';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -477,8 +478,9 @@ export default function Login({ status, canResetPassword }) {
                 </div>
             </main>
 
-            <footer className="relative z-10 mx-auto w-full max-w-[960px] pt-5 text-center text-[11px] text-white/65">
-                Rotary Conference Delegate Portal
+            <footer className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col items-center justify-between gap-2.5 pt-5 text-center text-[11px] text-white/65 sm:flex-row">
+                <span>Rotary Conference Delegate Portal</span>
+                <TechnologyPartner variant="dark" />
             </footer>
         </div>
     );
