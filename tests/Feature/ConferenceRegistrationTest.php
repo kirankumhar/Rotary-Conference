@@ -93,6 +93,22 @@ class ConferenceRegistrationTest extends TestCase
         // Base 795 + Guest 150 + Session price
         $expectedTotal = 795.00 + 150.00 + (float) $availableSession->price;
         $this->assertEquals($expectedTotal, (float) $registration->total_amount);
+
+        // Step 6: Final Submit locks all further edits
+        $this->actingAs($user)
+            ->post(route('registration.final-submit'))
+            ->assertRedirect(route('registration.index', ['step' => 6]));
+
+        $registration->refresh();
+        $this->assertNotNull($registration->final_submitted_at);
+
+        // Attempting to edit after final submit is forbidden
+        $this->actingAs($user)
+            ->post(route('registration.guests.store'), [
+                'full_name' => 'Blocked Guest',
+                'is_adult' => true,
+            ])
+            ->assertForbidden();
     }
 
     public function test_sold_out_session_cannot_be_selected(): void
