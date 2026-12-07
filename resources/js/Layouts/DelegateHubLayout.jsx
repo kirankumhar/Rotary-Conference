@@ -33,8 +33,9 @@ export default function DelegateHubLayout({
     headerActions = null,
     children,
 }) {
-    const { auth } = usePage().props;
+    const { auth, features = {} } = usePage().props;
     const user = auth?.user;
+    const idCardEnabled = Boolean(features?.id_card_enabled);
 
     const [theme, setTheme] = useState(() => {
         if (typeof window === 'undefined') return 'dark';
@@ -231,18 +232,20 @@ export default function DelegateHubLayout({
                             <span>My Agenda</span>
                         </Link>
 
-                        <Link
-                            href={route('id-card')}
-                            className={navItemClass('id-card')}
-                        >
-                            <ActiveBar id="id-card" />
-                            <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                                <rect x="3" y="5" width="18" height="14" rx="3" />
-                                <circle cx="9" cy="11" r="2" />
-                                <path d="M14 10h4M14 14h3" />
-                            </svg>
-                            <span>ID Card</span>
-                        </Link>
+                        {idCardEnabled && (
+                            <Link
+                                href={route('id-card')}
+                                className={navItemClass('id-card')}
+                            >
+                                <ActiveBar id="id-card" />
+                                <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                    <rect x="3" y="5" width="18" height="14" rx="3" />
+                                    <circle cx="9" cy="11" r="2" />
+                                    <path d="M14 10h4M14 14h3" />
+                                </svg>
+                                <span>ID Card</span>
+                            </Link>
+                        )}
 
                         <div
                             className={`mx-2.5 mb-1 mt-3 hidden text-[11px] font-bold md:block ${

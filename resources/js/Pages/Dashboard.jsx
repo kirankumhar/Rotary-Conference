@@ -68,8 +68,9 @@ const INITIAL_AGENDA = {
 };
 
 export default function Dashboard({ registration = null }) {
-    const { auth } = usePage().props;
+    const { auth, features = {} } = usePage().props;
     const user = auth.user;
+    const idCardEnabled = Boolean(features?.id_card_enabled);
     const firstName = user.name ? user.name.split(' ')[0] : 'Delegate';
 
     const [activeDay, setActiveDay] = useState('Day 1');
@@ -286,7 +287,7 @@ export default function Dashboard({ registration = null }) {
                                     </div>
 
                                     <div className="mt-4 flex flex-wrap gap-2.5">
-                                        {isPaid ? (
+                                        {idCardEnabled && isPaid ? (
                                             <Link
                                                 href={route('id-card')}
                                                 className="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-[#f2bd48] to-[#ffdc8a] px-4 py-2.5 text-xs font-bold text-[#081230] shadow-[0_6px_20px_rgba(242,189,72,0.3)] transition hover:brightness-105"
@@ -298,7 +299,9 @@ export default function Dashboard({ registration = null }) {
                                                 type="button"
                                                 onClick={() =>
                                                     toast.info(
-                                                        'Pass downloads unlock after payment',
+                                                        idCardEnabled
+                                                            ? 'Pass downloads unlock after payment'
+                                                            : 'ID Card will be activated before the conference starts.',
                                                     )
                                                 }
                                                 className="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-[#f2bd48] to-[#ffdc8a] px-4 py-2.5 text-xs font-bold text-[#081230] shadow-[0_6px_20px_rgba(242,189,72,0.3)] transition hover:brightness-105"
@@ -306,12 +309,14 @@ export default function Dashboard({ registration = null }) {
                                                 Download pass
                                             </button>
                                         )}
-                                        <Link
-                                            href={route('id-card')}
-                                            className={`inline-flex items-center justify-center rounded-xl border px-4 py-2.5 text-xs font-bold transition ${softBtnCls}`}
-                                        >
-                                            View ID card
-                                        </Link>
+                                        {idCardEnabled && (
+                                            <Link
+                                                href={route('id-card')}
+                                                className={`inline-flex items-center justify-center rounded-xl border px-4 py-2.5 text-xs font-bold transition ${softBtnCls}`}
+                                            >
+                                                View ID card
+                                            </Link>
+                                        )}
                                     </div>
                                 </div>
 

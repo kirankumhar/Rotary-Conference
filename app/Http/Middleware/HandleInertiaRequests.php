@@ -47,6 +47,9 @@ class HandleInertiaRequests extends Middleware
             'countries' => fn () => Schema::hasTable('countries')
                 ? Country::active()->get(['id', 'name', 'iso_code', 'dial_code', 'currency'])
                 : [],
+            'features' => [
+                'id_card_enabled' => (bool) config('conference.id_card_enabled', false),
+            ],
         ];
     }
 }
