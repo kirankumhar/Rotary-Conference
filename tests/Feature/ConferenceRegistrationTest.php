@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RegistrationFinalSubmittedMail;
 use App\Models\ConferenceSession;
 use App\Models\Registration;
 use App\Models\User;
 use Database\Seeders\ConferenceSessionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class ConferenceRegistrationTest extends TestCase
@@ -94,13 +96,28 @@ class ConferenceRegistrationTest extends TestCase
         $expectedTotal = 795.00 + 150.00 + (float) $availableSession->price;
         $this->assertEquals($expectedTotal, (float) $registration->total_amount);
 
-        // Step 6: Final Submit locks all further edits
+        // Step 6: Final Submit locks all further edits and emails PDF confirmation
+        Mail::fake();
+
         $this->actingAs($user)
             ->post(route('registration.final-submit'))
             ->assertRedirect(route('registration.index', ['step' => 6]));
 
         $registration->refresh();
         $this->assertNotNull($registration->final_submitted_at);
+
+        Mail::assertSent(RegistrationFinalSubmittedMail::class, function (RegistrationFinalSubmittedMail $mail) use ($user, $registration) {
+            $attachments = $mail->attachments();
+            $this->assertCount(1, $attachments);
+
+            $pdfOutput = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.registration-confirmation', [
+                'registration' => $mail->registration,
+            ])->output();
+            $this->assertStringStartsWith('%PDF-', $pdfOutput);
+
+            return $mail->hasTo($user->email)
+                && $mail->registration->id === $registration->id;
+        });
 
         // Attempting to edit after final submit is forbidden
         $this->actingAs($user)
