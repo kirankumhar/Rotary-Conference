@@ -94,6 +94,7 @@ export default function Dashboard({ registration = null }) {
 
     const currentStep = registration?.current_step ?? 1;
     const isPaid = registration?.payment_status === 'paid';
+    const isFinalSubmitted = Boolean(registration?.final_submitted_at);
     const isConfirmed =
         registration?.status === 'confirmed' ||
         registration?.status === 'submitted';
@@ -308,6 +309,25 @@ export default function Dashboard({ registration = null }) {
                                             >
                                                 Download pass
                                             </button>
+                                        )}
+                                        {isFinalSubmitted && (
+                                            <a
+                                                href={route(
+                                                    'registration.confirmation-pdf',
+                                                )}
+                                                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${softBtnCls}`}
+                                            >
+                                                <svg
+                                                    className="h-4 w-4"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                >
+                                                    <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16" />
+                                                </svg>
+                                                <span>Download PDF</span>
+                                            </a>
                                         )}
                                         {idCardEnabled && (
                                             <Link

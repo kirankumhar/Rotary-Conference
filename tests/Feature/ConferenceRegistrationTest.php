@@ -119,6 +119,18 @@ class ConferenceRegistrationTest extends TestCase
                 && $mail->registration->id === $registration->id;
         });
 
+        // User can download confirmation PDF from dashboard/registration
+        $pdfResponse = $this->actingAs($user)
+            ->get(route('registration.confirmation-pdf'));
+        $pdfResponse->assertOk();
+        $pdfResponse->assertHeader('content-type', 'application/pdf');
+
+        $this->assertDatabaseHas('registration_download_logs', [
+            'registration_id' => $registration->id,
+            'user_id' => $user->id,
+            'document_type' => 'confirmation_pdf',
+        ]);
+
         // Attempting to edit after final submit is forbidden
         $this->actingAs($user)
             ->post(route('registration.guests.store'), [

@@ -5,6 +5,7 @@ export default function Show({ registration }) {
     const user = registration.user;
     const guests = registration.guests || [];
     const sessions = registration.sessions || [];
+    const downloadLogs = registration.download_logs || [];
     const payments = registration.payments || [];
 
     return (
@@ -270,6 +271,75 @@ export default function Show({ registration }) {
                                 </div>
                             )}
                         </div>
+                    </div>
+
+                    {/* PDF Download Logs */}
+                    <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                            <h2 className="text-sm font-bold text-[#251c42]">
+                                PDF Download Logs ({downloadLogs.length})
+                            </h2>
+                            <span className="text-[11px] text-slate-500">
+                                Date, time &amp; user history
+                            </span>
+                        </div>
+
+                        {downloadLogs.length === 0 ? (
+                            <p className="mt-3 text-slate-500">
+                                No PDF downloads recorded yet.
+                            </p>
+                        ) : (
+                            <div className="mt-3 overflow-x-auto">
+                                <table className="w-full text-left">
+                                    <thead>
+                                        <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-500">
+                                            <th className="py-2 pr-4">User</th>
+                                            <th className="py-2 pr-4">
+                                                Document
+                                            </th>
+                                            <th className="py-2 pr-4">
+                                                Date &amp; Time
+                                            </th>
+                                            <th className="py-2">IP Address</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {downloadLogs.map((log) => (
+                                            <tr key={log.id}>
+                                                <td className="py-2.5 pr-4">
+                                                    <p className="font-semibold text-slate-900">
+                                                        {log.user?.name ||
+                                                            registration.user
+                                                                ?.name}
+                                                    </p>
+                                                    <p className="text-[11px] text-slate-500">
+                                                        {log.user?.email ||
+                                                            registration.user
+                                                                ?.email}
+                                                    </p>
+                                                </td>
+                                                <td className="py-2.5 pr-4 font-medium text-[#49328a]">
+                                                    {log.document_type ===
+                                                    'confirmation_pdf'
+                                                        ? 'Confirmation PDF'
+                                                        : log.document_type}
+                                                </td>
+                                                <td className="py-2.5 pr-4 text-slate-700">
+                                                    {log.downloaded_at
+                                                        ? new Date(
+                                                              log.downloaded_at,
+                                                          ).toLocaleString()
+                                                        : '—'}
+                                                </td>
+                                                <td className="py-2.5 font-mono text-[11px] text-slate-500">
+                                                    {log.ip_address || '—'}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
                     </div>
                 </main>
             </div>

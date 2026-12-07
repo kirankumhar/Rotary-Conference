@@ -55,6 +55,7 @@ Route::middleware(['auth', 'verified'])->prefix('registration')->name('registrat
     Route::post('/summary', [RegistrationController::class, 'saveSummary'])->name('summary');
     Route::post('/payment', [RegistrationController::class, 'makePayment'])->name('payment');
     Route::post('/final-submit', [RegistrationController::class, 'finalSubmit'])->name('final-submit');
+    Route::get('/confirmation-pdf', [RegistrationController::class, 'downloadConfirmationPdf'])->name('confirmation-pdf');
 });
 
 Route::middleware('auth')->group(function () {

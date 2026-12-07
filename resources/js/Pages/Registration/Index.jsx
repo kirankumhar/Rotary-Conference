@@ -1587,9 +1587,26 @@ function StepConfirmation({ registration, user }) {
                 </Link>
 
                 {isFinalSubmitted ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700">
-                        ✓ Final Submitted (Locked)
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <a
+                            href={route('registration.confirmation-pdf')}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f2bd48] to-[#ffdc8a] px-4 py-2.5 text-xs font-bold text-[#081230] shadow-md transition hover:brightness-105"
+                        >
+                            <svg
+                                className="h-4 w-4"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                            >
+                                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16" />
+                            </svg>
+                            <span>Download Registration PDF</span>
+                        </a>
+                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700">
+                            ✓ Final Submitted (Locked)
+                        </span>
+                    </div>
                 ) : (
                     <button
                         type="button"

@@ -141,16 +141,39 @@
     @php
         $isPaid = $registration->payment_status === 'paid';
         $currency = $registration->currency ?? 'USD';
+        $logoDataUri = null;
+        $webpLogoPath = public_path('images/Rotary_International_Logo.svg.webp');
+        if (file_exists($webpLogoPath) && function_exists('imagecreatefromwebp')) {
+            $gdImg = @imagecreatefromwebp($webpLogoPath);
+            if ($gdImg !== false) {
+                imagealphablending($gdImg, false);
+                imagesavealpha($gdImg, true);
+                ob_start();
+                imagepng($gdImg);
+                $pngData = ob_get_clean();
+                imagedestroy($gdImg);
+                if ($pngData !== false) {
+                    $logoDataUri = 'data:image/png;base64,'.base64_encode($pngData);
+                }
+            }
+        }
     @endphp
 
     <div class="header">
         <table class="header-top">
             <tr>
-                <td>
+                @if ($logoDataUri)
+                    <td style="width: 120px; vertical-align: middle; padding-right: 14px;">
+                        <div style="display: inline-block; background: #ffffff; border-radius: 8px; padding: 6px 10px;">
+                            <img src="{{ $logoDataUri }}" alt="Rotary Logo" style="height: 32px; width: auto; display: block;">
+                        </div>
+                    </td>
+                @endif
+                <td style="vertical-align: middle;">
                     <p class="header-title">Rotary Conference 2027</p>
                     <p class="header-sub">Official Delegate Registration Confirmation</p>
                 </td>
-                <td class="code-box">
+                <td class="code-box" style="vertical-align: middle;">
                     <p class="code-label">Registration Code</p>
                     <p class="code-val">{{ $registration->registration_code }}</p>
                 </td>

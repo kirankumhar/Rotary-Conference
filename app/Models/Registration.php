@@ -76,6 +76,11 @@ class Registration extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function downloadLogs(): HasMany
+    {
+        return $this->hasMany(RegistrationDownloadLog::class)->latest('downloaded_at');
+    }
+
     /**
      * Recalculate total amount from base fee, guests, and selected sessions.
      */
