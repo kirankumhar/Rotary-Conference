@@ -33,8 +33,18 @@ export default function Dashboard({
         verifiedDelegates: 0,
         thisWeekDelegates: 0,
         countriesCount: 0,
+        finalSubmittedCount: 0,
+        paidRegistrationsCount: 0,
+        totalRevenue: 0,
+        currency: 'USD',
+        pdfDownloadsCount: 0,
+        baseFee: 795,
+        guestFee: 150,
+        idCardEnabled: false,
     },
     recentDelegates = [],
+    countryBreakdown = [],
+    recentDownloads = [],
 }) {
     const { auth } = usePage().props;
     const adminName = auth?.admin?.name || 'Admin';
@@ -124,11 +134,101 @@ export default function Dashboard({
                             </div>
                         </div>
 
+                        {/* Conditional Tab Content: Countries or Settings */}
+                        {activeNav === 'countries' ? (
+                            <div className="mt-7 rounded-2xl border border-[#ebe6f7] bg-white p-6 shadow-sm">
+                                <div className="flex items-center justify-between gap-3 border-b border-[#efeaf9] pb-4">
+                                    <div>
+                                        <h2 className="text-base font-bold text-[#251c42]">
+                                            Delegates by Country ({stats.countriesCount})
+                                        </h2>
+                                        <p className="mt-0.5 text-xs text-[#8f88a8]">
+                                            Regional distribution of registered delegates.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveNav('overview')}
+                                        className="rounded-xl bg-[#f4f1fb] px-3.5 py-2 text-xs font-semibold text-[#49328a] hover:bg-[#ebe4f9]"
+                                    >
+                                        ← Back to Overview
+                                    </button>
+                                </div>
+                                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    {countryBreakdown.length === 0 ? (
+                                        <p className="text-xs text-[#8f88a8]">No delegates registered yet.</p>
+                                    ) : (
+                                        countryBreakdown.map((item) => (
+                                            <div
+                                                key={item.country}
+                                                className="flex items-center justify-between rounded-xl border border-[#efeaf9] bg-[#faf8fe] px-4 py-3"
+                                            >
+                                                <span className="text-xs font-semibold text-[#251c42]">
+                                                    {item.country}
+                                                </span>
+                                                <span className="rounded-full bg-[#49328a] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                                                    {item.total}
+                                                </span>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                        ) : activeNav === 'settings' ? (
+                            <div className="mt-7 rounded-2xl border border-[#ebe6f7] bg-white p-6 shadow-sm">
+                                <div className="flex items-center justify-between gap-3 border-b border-[#efeaf9] pb-4">
+                                    <div>
+                                        <h2 className="text-base font-bold text-[#251c42]">
+                                            Conference Settings &amp; Feature Flags
+                                        </h2>
+                                        <p className="mt-0.5 text-xs text-[#8f88a8]">
+                                            Active registration pricing and portal module status.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveNav('overview')}
+                                        className="rounded-xl bg-[#f4f1fb] px-3.5 py-2 text-xs font-semibold text-[#49328a] hover:bg-[#ebe4f9]"
+                                    >
+                                        ← Back to Overview
+                                    </button>
+                                </div>
+                                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                    <div className="rounded-xl border border-[#efeaf9] bg-[#faf8fe] p-4">
+                                        <p className="text-[11px] font-semibold uppercase text-[#8f88a8]">Base Delegate Fee</p>
+                                        <p className="mt-1 text-lg font-extrabold text-[#251c42]">
+                                            {Number(stats.baseFee ?? 795).toFixed(2)} {stats.currency || 'USD'}
+                                        </p>
+                                    </div>
+                                    <div className="rounded-xl border border-[#efeaf9] bg-[#faf8fe] p-4">
+                                        <p className="text-[11px] font-semibold uppercase text-[#8f88a8]">Adult Guest Fee</p>
+                                        <p className="mt-1 text-lg font-extrabold text-[#251c42]">
+                                            {Number(stats.guestFee ?? 150).toFixed(2)} {stats.currency || 'USD'}
+                                        </p>
+                                    </div>
+                                    <div className="rounded-xl border border-[#efeaf9] bg-[#faf8fe] p-4">
+                                        <p className="text-[11px] font-semibold uppercase text-[#8f88a8]">Delegate ID Card</p>
+                                        <p className="mt-1 text-sm font-bold text-[#251c42]">
+                                            {stats.idCardEnabled ? 'Active' : 'Disabled until conference'}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="mt-5">
+                                    <Link
+                                        href={route('admin.pricing.index')}
+                                        className="inline-flex items-center rounded-xl bg-[#49328a] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#3a2575]"
+                                    >
+                                        Manage Pricing &amp; Sessions →
+                                    </Link>
+                                </div>
+                            </div>
+                        ) : (
+                        <>
                         {/* Middle Grid: Pass Cards + Recent Registrations */}
                         <div className="mt-7 grid grid-cols-1 gap-7 xl:grid-cols-12">
                             {/* Left Column: Stylized Pass Cards */}
                             <div className="space-y-3.5 xl:col-span-4">
-                                {/* Card 1 */}
+                                {/* Card 1: Revenue & Paid */}
                                 <div className="relative overflow-hidden rounded-2xl bg-[#272052] p-4 text-white shadow-[0_14px_30px_rgba(39,32,82,0.22)]">
                                     <svg
                                         className="pointer-events-none absolute -right-4 -top-6 h-28 w-44"
@@ -150,25 +250,25 @@ export default function Dashboard({
                                         <div className="flex items-center justify-between">
                                             <span className="h-4 w-6 rounded-full bg-white/85" />
                                             <span className="text-[10px] font-semibold uppercase tracking-wider text-white/80">
-                                                Delegates
+                                                Revenue
                                             </span>
                                         </div>
-                                        <p className="mt-3 font-mono text-xs tracking-widest text-white/90">
-                                            RC26 •••• •••• {String(stats.totalDelegates).padStart(4, '0')}
+                                        <p className="mt-3 font-mono text-base font-bold tracking-wide text-white">
+                                            {Number(stats.totalRevenue || 0).toFixed(2)} {stats.currency || 'USD'}
                                         </p>
                                         <div className="mt-3 flex items-end justify-between text-[10px] text-white/75">
                                             <div>
-                                                <div className="text-[9px] uppercase opacity-70">Total Registered</div>
+                                                <div className="text-[9px] uppercase opacity-70">Paid Registrations</div>
                                                 <div className="text-xs font-semibold text-white">
-                                                    {stats.totalDelegates} Attendees
+                                                    {stats.paidRegistrationsCount ?? 0} Confirmed Paid
                                                 </div>
                                             </div>
-                                            <span>2026</span>
+                                            <span>2027</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Card 2 */}
+                                {/* Card 2: Final Submitted & PDF Downloads */}
                                 <div className="relative overflow-hidden rounded-2xl bg-[#1f2654] p-4 text-white shadow-[0_14px_30px_rgba(31,38,84,0.2)]">
                                     <svg
                                         className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
@@ -182,33 +282,32 @@ export default function Dashboard({
                                         <div className="flex items-center justify-between">
                                             <span className="h-4 w-6 rounded-full bg-white/80" />
                                             <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6ce5e8]">
-                                                Verified
+                                                Final Submitted
                                             </span>
                                         </div>
                                         <p className="mt-3 font-mono text-xs tracking-widest text-white/90">
-                                            OTP •••• •••• {String(stats.verifiedDelegates).padStart(4, '0')}
+                                            SUB •••• •••• {String(stats.finalSubmittedCount ?? 0).padStart(4, '0')}
                                         </p>
                                         <div className="mt-3 flex items-end justify-between text-[10px] text-white/75">
                                             <div>
-                                                <div className="text-[9px] uppercase opacity-70">Email Verified</div>
+                                                <div className="text-[9px] uppercase opacity-70">PDF Downloads</div>
                                                 <div className="text-xs font-semibold text-white">
-                                                    {verificationRate}% Verified
+                                                    {stats.pdfDownloadsCount ?? 0} Downloads
                                                 </div>
                                             </div>
-                                            <span>Active</span>
+                                            <span>{verificationRate}% Verified</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Add Pass Placeholder Card */}
-                                <button
-                                    type="button"
-                                    onClick={() => setActiveNav('rewards')}
+                                {/* Manage Pricing & Sessions Card */}
+                                <Link
+                                    href={route('admin.pricing.index')}
                                     className="flex h-20 w-full flex-col items-center justify-center rounded-2xl border border-dashed border-[#cfc7e8] bg-[#faf8fe] text-xs font-medium text-[#7b7396] transition hover:border-[#49328a] hover:bg-[#f3effb] hover:text-[#49328a]"
                                 >
                                     <span className="text-base leading-none">+</span>
-                                    <span className="mt-1">Add Pass Tier</span>
-                                </button>
+                                    <span className="mt-1">Manage Pricing &amp; Sessions</span>
+                                </Link>
                             </div>
 
                             {/* Right Column: Recent Registrations (All Transactions style) */}
@@ -311,19 +410,32 @@ export default function Dashboard({
                                                         </div>
                                                     </div>
 
-                                                    <div className="flex shrink-0 items-center gap-4">
-                                                        <span className="hidden text-xs font-semibold text-[#251c42] sm:inline">
-                                                            {delegate.verified ? 'Verified' : 'Pending'}
-                                                        </span>
+                                                    <div className="flex shrink-0 items-center gap-2.5">
                                                         <span
-                                                            className={`flex h-7 w-12 items-center rounded-full p-1 transition ${
-                                                                delegate.verified
-                                                                    ? 'justify-end bg-[#49328a]'
-                                                                    : 'justify-start bg-[#dcd5f2]'
+                                                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                                                                delegate.payment_status === 'paid'
+                                                                    ? 'bg-emerald-50 text-emerald-700'
+                                                                    : 'bg-amber-50 text-amber-700'
                                                             }`}
                                                         >
-                                                            <span className="h-5 w-5 rounded-full bg-white shadow" />
+                                                            {delegate.final_submitted
+                                                                ? 'Final'
+                                                                : delegate.payment_status}
                                                         </span>
+                                                        {delegate.registration_id && (
+                                                            <Link
+                                                                href={route(
+                                                                    'admin.registrations.show',
+                                                                    delegate.registration_id,
+                                                                )}
+                                                                onClick={(e) =>
+                                                                    e.stopPropagation()
+                                                                }
+                                                                className="rounded-lg bg-[#f4f1fb] px-2.5 py-1 text-[11px] font-semibold text-[#49328a] transition hover:bg-[#49328a] hover:text-white"
+                                                            >
+                                                                View →
+                                                            </Link>
+                                                        )}
                                                     </div>
                                                 </div>
                                             );
@@ -339,13 +451,12 @@ export default function Dashboard({
                                 <h2 className="text-base font-bold text-[#251c42]">
                                     Quick Summary On Conference
                                 </h2>
-                                <button
-                                    type="button"
-                                    onClick={() => setActiveNav('delegates')}
+                                <Link
+                                    href={route('admin.registrations.index')}
                                     className="text-xs font-medium text-[#7b7396] hover:text-[#49328a]"
                                 >
                                     View All
-                                </button>
+                                </Link>
                             </div>
 
                             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -455,6 +566,8 @@ export default function Dashboard({
                                 </div>
                             </div>
                         </div>
+                        </>
+                        )}
                     </div>
                 </main>
 
@@ -553,6 +666,40 @@ export default function Dashboard({
                                         </div>
                                     </div>
                                 ))
+                            )}
+                        </div>
+                        {/* Recent PDF Downloads */}
+                        <div className="mt-6 border-t border-[#e5def5] pt-5">
+                            <p className="text-xs font-bold text-[#251c42]">
+                                Recent PDF Downloads ({stats.pdfDownloadsCount ?? 0})
+                            </p>
+                            {recentDownloads.length === 0 ? (
+                                <p className="mt-2 text-[11px] text-[#8f88a8]">
+                                    No PDF downloads yet.
+                                </p>
+                            ) : (
+                                <div className="mt-2.5 space-y-2">
+                                    {recentDownloads.map((log) => (
+                                        <Link
+                                            key={log.id}
+                                            href={route(
+                                                'admin.registrations.show',
+                                                log.registration_id,
+                                            )}
+                                            className="flex items-center justify-between gap-2 rounded-xl bg-white/80 px-3 py-2 text-[11px] transition hover:bg-white"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="truncate font-semibold text-[#251c42]">
+                                                    {log.user_name}
+                                                </p>
+                                                <p className="text-[10px] text-[#8f88a8]">
+                                                    {log.registration_code} · {log.downloaded_at}
+                                                </p>
+                                            </div>
+                                            <span className="text-[#49328a]">→</span>
+                                        </Link>
+                                    ))}
+                                </div>
                             )}
                         </div>
                     </div>

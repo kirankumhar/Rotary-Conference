@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\RegistrationDownloadLog;
 use App\Models\RegistrationGuest;
+use App\Models\RegistrationSetting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class RegistrationController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
+        $settings = RegistrationSetting::current();
 
         $registration = Registration::firstOrCreate(
             ['user_id' => $user->id],
@@ -34,13 +36,26 @@ class RegistrationController extends Controller
                 'call_name' => $user->name,
                 'phone' => $user->phone,
                 'current_step' => 1,
-                'base_fee' => 795.00,
-                'total_amount' => 795.00,
-                'currency' => 'USD',
+                'base_fee' => $settings->base_fee,
+                'total_amount' => $settings->base_fee,
+                'currency' => $settings->currency,
                 'payment_status' => 'unpaid',
                 'status' => 'draft',
             ]
         );
+
+        if (
+            $registration->status === 'draft' &&
+            $registration->payment_status === 'unpaid' &&
+            ((float) $registration->base_fee !== (float) $settings->base_fee ||
+                $registration->currency !== $settings->currency)
+        ) {
+            $registration->update([
+                'base_fee' => $settings->base_fee,
+                'currency' => $settings->currency,
+            ]);
+            $registration->recalculateTotal();
+        }
 
         $registration->load(['guests', 'sessions', 'payments']);
 
@@ -57,6 +72,11 @@ class RegistrationController extends Controller
         return Inertia::render('Registration/Index', [
             'registration' => $registration,
             'conferenceSessions' => $conferenceSessions,
+            'pricing' => [
+                'base_fee' => (float) $settings->base_fee,
+                'guest_fee' => (float) $settings->guest_fee,
+                'currency' => $settings->currency,
+            ],
             'activeStep' => $activeStep,
             'status' => session('status'),
         ]);
@@ -118,6 +138,7 @@ class RegistrationController extends Controller
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+        $settings = RegistrationSetting::current();
 
         $registration->guests()->create([
             'full_name' => $validated['full_name'],
@@ -127,7 +148,7 @@ class RegistrationController extends Controller
             'is_adult' => true,
             'dietary_restriction' => $validated['dietary_restriction'] ?? null,
             'special_needs' => $validated['special_needs'] ?? null,
-            'fee' => 150.00,
+            'fee' => $settings->guest_fee,
         ]);
 
         $registration->recalculateTotal();
