@@ -41,7 +41,9 @@ class RegistrationController extends Controller
 
         $requestedStep = (int) $request->query('step', $registration->current_step);
         $maxStep = $registration->current_step;
-        $activeStep = max(1, min($requestedStep, $maxStep));
+        $activeStep = $registration->final_submitted_at !== null
+            ? 6
+            : max(1, min($requestedStep, $maxStep));
 
         $conferenceSessions = ConferenceSession::where('is_active', true)
             ->orderBy('starts_at')
@@ -78,6 +80,7 @@ class RegistrationController extends Controller
         ]);
 
         $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
 
         $registration->update([
             ...$validated,
@@ -109,6 +112,7 @@ class RegistrationController extends Controller
         ]);
 
         $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
 
         $registration->guests()->create([
             'full_name' => $validated['full_name'],
@@ -134,6 +138,7 @@ class RegistrationController extends Controller
     public function destroyGuest(Request $request, RegistrationGuest $guest): RedirectResponse
     {
         $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
 
         if ($guest->registration_id !== $registration->id) {
             abort(403);
@@ -153,6 +158,7 @@ class RegistrationController extends Controller
     public function continueGuests(Request $request): RedirectResponse
     {
         $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
         $registration->update([
             'current_step' => max($registration->current_step, 3),
         ]);
@@ -173,6 +179,7 @@ class RegistrationController extends Controller
         ]);
 
         $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
         $sessionIds = $validated['session_ids'] ?? [];
 
         $sessions = ConferenceSession::whereIn('id', $sessionIds)
@@ -217,6 +224,7 @@ class RegistrationController extends Controller
         ]);
 
         $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
         $registration->update([
             'accepted_policies_at' => now(),
             'current_step' => max($registration->current_step, 5),
@@ -237,6 +245,7 @@ class RegistrationController extends Controller
         ]);
 
         $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
         $registration->recalculateTotal();
         $registration->refresh();
 
@@ -267,6 +276,40 @@ class RegistrationController extends Controller
         return redirect()
             ->route('registration.index', ['step' => 6])
             ->with('status', $isPayNow ? 'Payment successful! Registration confirmed.' : 'Registration submitted with Pay Later.');
+    }
+
+    /**
+     * Step 6: Final submit and lock the registration so no further edits are allowed.
+     */
+    public function finalSubmit(Request $request): RedirectResponse
+    {
+        $registration = $this->getUserRegistration($request);
+
+        if ($registration->current_step < 6 || $registration->status === 'draft') {
+            return redirect()
+                ->route('registration.index', ['step' => $registration->current_step])
+                ->with('status', 'Please complete payment step before final submission.');
+        }
+
+        if ($registration->final_submitted_at === null) {
+            $registration->update([
+                'final_submitted_at' => now(),
+            ]);
+        }
+
+        return redirect()
+            ->route('registration.index', ['step' => 6])
+            ->with('status', 'Registration final submitted and locked. No further changes are allowed.');
+    }
+
+    /**
+     * Prevent any edits after final submission.
+     */
+    private function ensureNotFinalSubmitted(Registration $registration): void
+    {
+        if ($registration->final_submitted_at !== null) {
+            abort(403, 'Registration has already been final submitted and locked.');
+        }
     }
 
     /**

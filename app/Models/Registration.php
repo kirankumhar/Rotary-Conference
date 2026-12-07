@@ -38,6 +38,7 @@ class Registration extends Model
         'payment_status',
         'status',
         'confirmed_at',
+        'final_submitted_at',
     ];
 
     protected function casts(): array
@@ -47,6 +48,7 @@ class Registration extends Model
             'opt_out_personal_info_sharing' => 'boolean',
             'accepted_policies_at' => 'datetime',
             'confirmed_at' => 'datetime',
+            'final_submitted_at' => 'datetime',
             'base_fee' => 'decimal:2',
             'total_amount' => 'decimal:2',
         ];

@@ -50,6 +50,8 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
     const [emailOtpError, setEmailOtpError] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [showPreview, setShowPreview] = useState(false);
+    const [previewError, setPreviewError] = useState('');
 
     const { data, setData, post, processing, errors, reset, clearErrors } =
         useForm({
@@ -197,11 +199,56 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
         }
     };
 
+    const handleOpenPreview = (e) => {
+        e.preventDefault();
+        setPreviewError('');
+
+        if (!data.country) {
+            const msg = 'Please select your country.';
+            setPreviewError(msg);
+            toast.error(msg);
+            return;
+        }
+        if (data.name.trim().length < 2) {
+            const msg = 'Please enter your full name.';
+            setPreviewError(msg);
+            toast.error(msg);
+            return;
+        }
+        if (!otpVerified) {
+            const msg = 'Please verify your email with OTP first.';
+            setPreviewError(msg);
+            toast.error(msg);
+            return;
+        }
+        if (data.password.length < 8) {
+            const msg = 'Password must be at least 8 characters.';
+            setPreviewError(msg);
+            toast.error(msg);
+            return;
+        }
+        if (data.password !== data.password_confirmation) {
+            const msg = 'Password and confirmation do not match.';
+            setPreviewError(msg);
+            toast.error(msg);
+            return;
+        }
+        if (!data.captcha.trim()) {
+            const msg = 'Please enter the security captcha code.';
+            setPreviewError(msg);
+            toast.error(msg);
+            return;
+        }
+
+        setShowPreview(true);
+    };
+
     const submit = (e) => {
         e.preventDefault();
 
         post(route('home.register'), {
             onError: async (formErrors) => {
+                setShowPreview(false);
                 if (formErrors.captcha) {
                     await handleRefreshCaptcha();
                 }
@@ -392,23 +439,116 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                             <div className="mb-6">
                                 <div className="flex items-center justify-between text-xs">
                                     <span className="font-semibold text-white">
-                                        Conference Registration
+                                        {showPreview
+                                            ? 'Review & Final Submit'
+                                            : 'Conference Registration'}
                                     </span>
                                     <span className="font-medium text-[#ffd86b]">
-                                        {completionPercent}% complete
+                                        {showPreview
+                                            ? 'Step 2 of 2 · Preview'
+                                            : `${completionPercent}% complete`}
                                     </span>
                                 </div>
                                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
                                     <div
                                         className="h-full rounded-full bg-gradient-to-r from-[#ffd86b] via-[#f3a79b] to-[#9af0d0] transition-all duration-500"
                                         style={{
-                                            width: `${completionPercent}%`,
+                                            width: `${showPreview ? 100 : completionPercent}%`,
                                         }}
                                     />
                                 </div>
                             </div>
 
-                            <form onSubmit={submit} className="space-y-4">
+                            {showPreview ? (
+                                <form onSubmit={submit} className="space-y-4">
+                                    <div className="rounded-2xl border border-[#ffd86b]/35 bg-[#1b0d3e]/65 p-5">
+                                        <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
+                                            <div>
+                                                <h2 className="text-base font-bold text-white">
+                                                    Preview Your Details
+                                                </h2>
+                                                <p className="mt-0.5 text-xs text-white/70">
+                                                    Please review your
+                                                    information before final
+                                                    submission.
+                                                </p>
+                                            </div>
+                                            <span className="rounded-full border border-emerald-300/40 bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold text-[#9af0d0]">
+                                                Ready to Submit
+                                            </span>
+                                        </div>
+
+                                        <dl className="mt-4 space-y-2.5 text-xs">
+                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
+                                                <dt className="text-white/65">
+                                                    Country
+                                                </dt>
+                                                <dd className="font-semibold text-white">
+                                                    {data.country}
+                                                </dd>
+                                            </div>
+                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
+                                                <dt className="text-white/65">
+                                                    Full Name
+                                                </dt>
+                                                <dd className="font-semibold text-white">
+                                                    {data.name}
+                                                </dd>
+                                            </div>
+                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
+                                                <dt className="text-white/65">
+                                                    Email Address
+                                                </dt>
+                                                <dd className="flex items-center gap-2 font-semibold text-white">
+                                                    <span>{data.email}</span>
+                                                    <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-bold text-[#9af0d0]">
+                                                        Verified ✓
+                                                    </span>
+                                                </dd>
+                                            </div>
+                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
+                                                <dt className="text-white/65">
+                                                    Password
+                                                </dt>
+                                                <dd className="font-mono text-white/85">
+                                                    ••••••••
+                                                </dd>
+                                            </div>
+                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
+                                                <dt className="text-white/65">
+                                                    Security Captcha
+                                                </dt>
+                                                <dd className="font-mono font-semibold text-[#ffd86b]">
+                                                    {data.captcha}
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    </div>
+
+                                    <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowPreview(false)
+                                            }
+                                            disabled={processing}
+                                            className="flex h-12 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 px-6 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+                                        >
+                                            ← Edit Details
+                                        </button>
+                                        <GlowButton
+                                            loading={processing}
+                                            loadingText="Submitting registration..."
+                                        >
+                                            Final Submit &amp; Register
+                                        </GlowButton>
+                                    </div>
+                                </form>
+                            ) : (
+                                <form
+                                    onSubmit={handleOpenPreview}
+                                    className="space-y-4"
+                                >
                                 {/* 1 & 2. Country & Full Name */}
                                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                     <div>
@@ -886,22 +1026,28 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     )}
                                 </div>
 
-                                {/* 8. Submit */}
+                                {/* 8. Preview Button */}
                                 <div className="pt-1.5">
+                                    {previewError && (
+                                        <p className="mb-2 text-center text-xs font-medium text-[#ffe39a]">
+                                            {previewError}
+                                        </p>
+                                    )}
                                     <GlowButton
                                         loading={processing}
                                         loadingText="Creating account..."
                                         disabled={!otpVerified}
                                     >
-                                        Submit &amp; Register
+                                        Preview &amp; Continue
                                     </GlowButton>
                                     <p className="mt-2.5 text-center text-[11px] text-white/75">
                                         {otpVerified
-                                            ? 'Email verified. You are ready to submit.'
-                                            : 'Verify your email with OTP above to unlock Submit.'}
+                                            ? 'Review your details on the next step before final submit.'
+                                            : 'Verify your email with OTP above to unlock Preview.'}
                                     </p>
                                 </div>
                             </form>
+                            )}
                         </div>
                     </div>
                 </div>
