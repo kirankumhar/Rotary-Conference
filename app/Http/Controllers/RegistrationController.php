@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\RegistrationFinalSubmittedMail;
 use App\Models\ConferenceSession;
 use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\RegistrationGuest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -295,11 +297,17 @@ class RegistrationController extends Controller
             $registration->update([
                 'final_submitted_at' => now(),
             ]);
+
+            $registration->load(['user', 'guests', 'sessions']);
+
+            Mail::to($request->user()->email)->send(
+                new RegistrationFinalSubmittedMail($registration),
+            );
         }
 
         return redirect()
             ->route('registration.index', ['step' => 6])
-            ->with('status', 'Registration final submitted and locked. No further changes are allowed.');
+            ->with('status', 'Registration final submitted and confirmation PDF emailed.');
     }
 
     /**
