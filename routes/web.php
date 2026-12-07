@@ -54,6 +54,7 @@ Route::middleware(['auth', 'verified'])->prefix('registration')->name('registrat
     Route::post('/sessions', [RegistrationController::class, 'saveSessions'])->name('sessions');
     Route::post('/summary', [RegistrationController::class, 'saveSummary'])->name('summary');
     Route::post('/payment', [RegistrationController::class, 'makePayment'])->name('payment');
+    Route::post('/final-submit', [RegistrationController::class, 'finalSubmit'])->name('final-submit');
 });
 
 Route::middleware('auth')->group(function () {

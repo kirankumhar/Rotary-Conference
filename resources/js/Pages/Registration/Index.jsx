@@ -1478,6 +1478,14 @@ function StepPayment({ registration, onGoToStep }) {
 
 function StepConfirmation({ registration, user }) {
     const isPaid = registration.payment_status === 'paid';
+    const isFinalSubmitted = Boolean(registration.final_submitted_at);
+    const { post, processing } = useForm({});
+
+    const handleFinalSubmit = () => {
+        post(route('registration.final-submit'), {
+            preserveScroll: true,
+        });
+    };
 
     return (
         <div className="space-y-5">
@@ -1562,6 +1570,14 @@ function StepConfirmation({ registration, user }) {
                 </div>
             </div>
 
+            {!isFinalSubmitted && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
+                    Review your details carefully. After clicking{' '}
+                    <strong>Final Submit</strong>, your registration will be
+                    locked and no further changes will be allowed.
+                </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <Link
                     href={route('dashboard')}
@@ -1569,13 +1585,21 @@ function StepConfirmation({ registration, user }) {
                 >
                     Go to Attendee Dashboard →
                 </Link>
-                <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                    Print Confirmation
-                </button>
+
+                {isFinalSubmitted ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700">
+                        ✓ Final Submitted (Locked)
+                    </span>
+                ) : (
+                    <button
+                        type="button"
+                        disabled={processing}
+                        onClick={handleFinalSubmit}
+                        className="rounded-xl bg-gradient-to-r from-[#f2bd48] to-[#ffdc8a] px-6 py-2.5 text-xs font-bold text-[#081230] shadow-md transition hover:brightness-105 disabled:opacity-60"
+                    >
+                        {processing ? 'Submitting...' : 'Final Submit ✓'}
+                    </button>
+                )}
             </div>
         </div>
     );
@@ -1595,8 +1619,10 @@ export default function Index({
             ? countries.map((c) => c.name)
             : FALLBACK_COUNTRIES;
 
+    const isFinalSubmitted = Boolean(registration.final_submitted_at);
+
     const goToStep = (step) => {
-        if (step > registration.current_step) return;
+        if (isFinalSubmitted || step > registration.current_step) return;
         router.get(
             route('registration.index', { step }),
             {},
@@ -1658,9 +1684,10 @@ export default function Index({
                                     }`}
                                 >
                                     {STEPS.map((step) => {
-                                        const unlocked =
-                                            step.id <=
-                                            registration.current_step;
+                                        const unlocked = isFinalSubmitted
+                                            ? step.id === 6
+                                            : step.id <=
+                                              registration.current_step;
                                         const active = step.id === activeStep;
                                         const completed =
                                             step.id <
