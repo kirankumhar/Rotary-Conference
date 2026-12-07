@@ -30,6 +30,12 @@ Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::get('/id-card', function (\Illuminate\Http\Request $request) {
+    if (! config('conference.id_card_enabled', false)) {
+        return redirect()
+            ->route('dashboard')
+            ->with('info', 'ID Card will be activated before the conference starts.');
+    }
+
     $registration = $request->user()->registration()
         ->withCount(['guests', 'sessions'])
         ->first();
