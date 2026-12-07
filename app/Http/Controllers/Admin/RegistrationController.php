@@ -70,7 +70,7 @@ class RegistrationController extends Controller
      */
     public function show(Registration $registration): Response
     {
-        $registration->load(['user', 'guests', 'sessions', 'payments']);
+        $registration->load(['user', 'guests', 'sessions', 'payments', 'downloadLogs.user']);
 
         return Inertia::render('Admin/Registrations/Show', [
             'registration' => $registration,

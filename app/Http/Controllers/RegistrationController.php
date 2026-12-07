@@ -6,9 +6,12 @@ use App\Mail\RegistrationFinalSubmittedMail;
 use App\Models\ConferenceSession;
 use App\Models\Payment;
 use App\Models\Registration;
+use App\Models\RegistrationDownloadLog;
 use App\Models\RegistrationGuest;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -308,6 +311,36 @@ class RegistrationController extends Controller
         return redirect()
             ->route('registration.index', ['step' => 6])
             ->with('status', 'Registration final submitted and confirmation PDF emailed.');
+    }
+
+    /**
+     * Download the registration confirmation PDF after final submission.
+     */
+    public function downloadConfirmationPdf(Request $request): HttpResponse|RedirectResponse
+    {
+        $registration = $this->getUserRegistration($request);
+
+        if ($registration->final_submitted_at === null) {
+            return redirect()
+                ->route('registration.index', ['step' => $registration->current_step])
+                ->with('status', 'Please complete final submission to download your confirmation PDF.');
+        }
+
+        $registration->load(['user', 'guests', 'sessions']);
+        $code = $registration->registration_code ?: 'RC-2027-'.$registration->id;
+
+        RegistrationDownloadLog::create([
+            'registration_id' => $registration->id,
+            'user_id' => $request->user()->id,
+            'document_type' => 'confirmation_pdf',
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'downloaded_at' => now(),
+        ]);
+
+        return Pdf::loadView('pdf.registration-confirmation', [
+            'registration' => $registration,
+        ])->download("rotary-registration-{$code}.pdf");
     }
 
     /**
