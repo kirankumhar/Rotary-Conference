@@ -3,7 +3,6 @@ import InputError from '@/Components/InputError';
 import DelegateHubLayout from '@/Layouts/DelegateHubLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import DeleteUserForm from './Partials/DeleteUserForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 
 const FALLBACK_COUNTRIES = [
@@ -154,7 +153,7 @@ export default function Edit({ mustVerifyEmail, status }) {
                     return (
                         <>
                             {/* Profile Photo + Basic Details Card */}
-                            <section className={`${cardClass} p-6 sm:p-8`}>
+                            <section className={`relative z-20 ${cardClass} p-6 sm:p-8`}>
                                 <form onSubmit={submit} className="space-y-6">
                                     {/* Photo Upload Row */}
                                     <div
@@ -405,14 +404,10 @@ export default function Edit({ mustVerifyEmail, status }) {
                                 </form>
                             </section>
 
-                            {/* Password & Delete Account Cards */}
-                            <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                                <div className={`${cardClass} p-6`}>
+                            {/* Update Password Card */}
+                            <section className="relative z-10">
+                                <div className={`${cardClass} p-6 sm:p-8`}>
                                     <UpdatePasswordForm className="max-w-xl" />
-                                </div>
-
-                                <div className={`${cardClass} p-6`}>
-                                    <DeleteUserForm className="max-w-xl" />
                                 </div>
                             </section>
                         </>

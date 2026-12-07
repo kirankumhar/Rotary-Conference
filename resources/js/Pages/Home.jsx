@@ -426,6 +426,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                             }
                                             hasError={Boolean(errors.country)}
                                             variant="glass"
+                                            gradientBorder
                                         />
                                         {errors.country && (
                                             <p className="mt-1 text-xs font-medium text-[#ffe39a]">

@@ -18,6 +18,7 @@ export default function CountrySelect({
     onChange,
     hasError = false,
     variant = 'light',
+    gradientBorder = false,
 }) {
     const { countries = [] } = usePage().props;
     const options = countries.length > 0 ? countries : FALLBACK_COUNTRIES;
@@ -74,27 +75,49 @@ export default function CountrySelect({
 
     return (
         <div ref={containerRef} className="relative">
-            {/* Animated Gradient Border Wrapper */}
+            {/* Border Wrapper (Gradient only when gradientBorder=true) */}
             <div
-                className={`animate-gradient-border rounded-xl p-[1.5px] transition-shadow duration-300 ${
-                    open
-                        ? 'bg-gradient-to-r from-[#7c3aed] via-[#ec4899] to-[#f43f5e] shadow-[0_0_0_3px_rgba(236,72,153,0.18)]'
-                        : hasError
-                          ? 'bg-gradient-to-r from-[#f59e0b] via-[#ef4444] to-[#f59e0b]'
-                          : isGlass
-                            ? 'bg-gradient-to-r from-[#23cdb0]/70 via-[#ec4899]/70 to-[#7c3aed]/70'
-                            : 'bg-gradient-to-r from-[#7c3aed]/60 via-[#ec4899]/60 to-[#f43f5e]/60 hover:from-[#7c3aed] hover:via-[#ec4899] hover:to-[#f43f5e]'
-                }`}
+                className={
+                    gradientBorder
+                        ? `animate-gradient-border rounded-xl p-[1.5px] transition-shadow duration-300 ${
+                              open
+                                  ? 'bg-gradient-to-r from-[#7c3aed] via-[#ec4899] to-[#f43f5e] shadow-[0_0_0_3px_rgba(236,72,153,0.18)]'
+                                  : hasError
+                                    ? 'bg-gradient-to-r from-[#f59e0b] via-[#ef4444] to-[#f59e0b]'
+                                    : isGlass
+                                      ? 'bg-gradient-to-r from-[#23cdb0]/70 via-[#ec4899]/70 to-[#7c3aed]/70'
+                                      : 'bg-gradient-to-r from-[#7c3aed]/60 via-[#ec4899]/60 to-[#f43f5e]/60 hover:from-[#7c3aed] hover:via-[#ec4899] hover:to-[#f43f5e]'
+                          }`
+                        : `rounded-xl border transition ${
+                              hasError
+                                  ? 'border-rose-400'
+                                  : isGlass
+                                    ? open
+                                        ? 'border-[#f2bd48] ring-4 ring-[#f2bd48]/15'
+                                        : 'border-white/15'
+                                    : open
+                                      ? 'border-[#5b2d86] ring-4 ring-[#5b2d86]/10'
+                                      : 'border-slate-200'
+                          }`
+                }
             >
                 <div
                     onClick={() => {
                         setOpen(true);
                         setTimeout(() => inputRef.current?.focus(), 0);
                     }}
-                    className={`flex h-10 cursor-pointer items-center gap-2.5 rounded-[10.5px] px-3 transition ${
+                    className={`flex h-10 cursor-pointer items-center gap-2.5 px-3 transition ${
+                        gradientBorder ? 'rounded-[10.5px]' : 'rounded-[11px]'
+                    } ${
                         isGlass
-                            ? 'bg-[#1b0d3e]/90 text-white'
-                            : 'bg-white text-slate-900'
+                            ? gradientBorder
+                                ? 'bg-[#1b0d3e]/90 text-white'
+                                : 'bg-white/[0.08] text-white'
+                            : gradientBorder
+                              ? 'bg-white text-slate-900'
+                              : open
+                                ? 'bg-white text-slate-900'
+                                : 'bg-slate-50/70 text-slate-900'
                     }`}
                 >
                     {/* Search Icon */}
