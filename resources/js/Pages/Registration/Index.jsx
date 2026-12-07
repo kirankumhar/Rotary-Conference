@@ -1,6 +1,6 @@
 import CountrySelect from '@/Components/CountrySelect';
 import InputError from '@/Components/InputError';
-import UserSidebar from '@/Components/UserSidebar';
+import DelegateHubLayout from '@/Layouts/DelegateHubLayout';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -1604,145 +1604,172 @@ export default function Index({
         );
     };
 
+    const activeMenu =
+        activeStep === 5
+            ? 'payments'
+            : activeStep === 3
+              ? 'agenda'
+              : activeStep === 2
+                ? 'guests'
+                : 'registration';
+
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#1c1548] via-[#5b2d86] to-[#d4627f] p-3 sm:p-6 lg:p-10">
+        <>
             <Head title="Conference Registration" />
 
-            <div className="relative mx-auto flex max-w-[1200px] flex-col overflow-visible rounded-[28px] bg-white shadow-[0_30px_80px_rgba(25,8,60,0.42)] lg:flex-row">
-                {/* Floating Purple Pill Sidebar */}
-                <UserSidebar active="registration" />
-
-                {/* Main Content */}
-                <div className="flex-1 p-5 sm:p-8 lg:p-10">
-                    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-[#1c1548]">
-                                Conference Registration
-                            </h1>
-                            <p className="mt-1 text-xs text-slate-500">
-                                Complete all 6 steps to confirm your delegate
-                                pass.
-                            </p>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                            <span className="rounded-xl bg-[#49328a]/10 px-3 py-1.5 text-xs font-bold text-[#49328a]">
-                                Total:{' '}
-                                {formatMoney(
-                                    registration.total_amount,
-                                    registration.currency,
-                                )}
-                            </span>
-                            <Link
-                                href={route('dashboard')}
-                                className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            <DelegateHubLayout
+                active={activeMenu}
+                title="Conference Registration"
+                subtitle="Complete all 6 steps to confirm your delegate pass."
+                registrationStep={registration.current_step}
+                isConfirmed={registration.status !== 'draft'}
+                headerActions={
+                    <span className="rounded-full border border-[#f2bd48]/40 bg-[#f2bd48]/15 px-3.5 py-1.5 text-xs font-bold text-[#f2bd48]">
+                        Total:{' '}
+                        {formatMoney(
+                            registration.total_amount,
+                            registration.currency,
+                        )}
+                    </span>
+                }
+            >
+                {({ isLight }) => (
+                    <>
+                        {status && (
+                            <div
+                                className={`rounded-[16px] border px-4 py-3 text-xs font-semibold backdrop-blur-xl ${
+                                    isLight
+                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                        : 'border-[#34d399]/35 bg-[#34d399]/15 text-[#34d399]'
+                                }`}
                             >
-                                ← Dashboard
-                            </Link>
-                        </div>
-                    </header>
+                                {status}
+                            </div>
+                        )}
 
-                    {status && (
-                        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
-                            {status}
-                        </div>
-                    )}
+                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                            {/* 6-Step Glass Sidebar */}
+                            <div className="lg:col-span-3">
+                                <div
+                                    className={`grid grid-cols-2 gap-2 rounded-[20px] border p-3 backdrop-blur-xl sm:grid-cols-3 lg:grid-cols-1 ${
+                                        isLight
+                                            ? 'border-slate-200/90 bg-white/80 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
+                                            : 'border-white/15 bg-white/[0.075] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
+                                    }`}
+                                >
+                                    {STEPS.map((step) => {
+                                        const unlocked =
+                                            step.id <=
+                                            registration.current_step;
+                                        const active = step.id === activeStep;
+                                        const completed =
+                                            step.id <
+                                                registration.current_step ||
+                                            (step.id === 6 &&
+                                                registration.status !==
+                                                    'draft');
 
-                    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-                        {/* 6-Step Sidebar */}
-                        <div className="lg:col-span-3">
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
-                                {STEPS.map((step) => {
-                                    const unlocked =
-                                        step.id <= registration.current_step;
-                                    const active = step.id === activeStep;
-                                    const completed =
-                                        step.id < registration.current_step ||
-                                        (step.id === 6 &&
-                                            registration.status !== 'draft');
-
-                                    return (
-                                        <button
-                                            key={step.id}
-                                            type="button"
-                                            disabled={!unlocked}
-                                            onClick={() => goToStep(step.id)}
-                                            className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
-                                                active
-                                                    ? 'border-[#5b2d86] bg-[#2a1650] text-white shadow-sm'
-                                                    : unlocked
-                                                      ? 'border-slate-200 bg-slate-50 text-slate-800 hover:border-[#5b2d86]/40'
-                                                      : 'cursor-not-allowed border-slate-100 bg-slate-50/40 text-slate-400'
-                                            }`}
-                                        >
-                                            <span
-                                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
+                                        return (
+                                            <button
+                                                key={step.id}
+                                                type="button"
+                                                disabled={!unlocked}
+                                                onClick={() =>
+                                                    goToStep(step.id)
+                                                }
+                                                className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
                                                     active
-                                                        ? 'bg-[#ffd86b] text-[#2a1650]'
-                                                        : completed
-                                                          ? 'bg-emerald-500 text-white'
-                                                          : 'bg-slate-200 text-slate-600'
+                                                        ? isLight
+                                                            ? 'border-[#3b5bff]/40 bg-[#3b5bff]/10 text-slate-900 shadow-sm'
+                                                            : 'border-[#f2bd48]/60 bg-[#f2bd48]/[0.18] text-white shadow-sm'
+                                                        : unlocked
+                                                          ? isLight
+                                                              ? 'border-slate-200 bg-white text-slate-700 hover:border-[#3b5bff]/40'
+                                                              : 'border-white/10 bg-white/[0.05] text-[#dee6ff]/85 hover:border-white/25 hover:bg-white/[0.1] hover:text-white'
+                                                          : isLight
+                                                            ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-400'
+                                                            : 'cursor-not-allowed border-transparent bg-white/[0.02] text-[#dee6ff]/35'
                                                 }`}
                                             >
-                                                {completed && !active
-                                                    ? '✓'
-                                                    : step.id}
-                                            </span>
-                                            <span className="truncate">
-                                                {step.title}
-                                            </span>
-                                        </button>
-                                    );
-                                })}
+                                                <span
+                                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
+                                                        active
+                                                            ? isLight
+                                                                ? 'bg-[#3b5bff] text-white'
+                                                                : 'bg-[#f2bd48] text-[#081230]'
+                                                            : completed
+                                                              ? 'bg-[#34d399] text-[#042f22]'
+                                                              : isLight
+                                                                ? 'bg-slate-200 text-slate-600'
+                                                                : 'bg-white/10 text-white/70'
+                                                    }`}
+                                                >
+                                                    {completed && !active
+                                                        ? '✓'
+                                                        : step.id}
+                                                </span>
+                                                <span className="truncate">
+                                                    {step.title}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Active Step Form */}
+                            <div
+                                className={`rounded-[20px] border bg-white p-5 text-slate-900 sm:p-7 lg:col-span-9 ${
+                                    isLight
+                                        ? 'border-slate-200/90 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
+                                        : 'border-white/15 shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
+                                }`}
+                            >
+                                {activeStep === 1 && (
+                                    <StepPersonalInfo
+                                        registration={registration}
+                                        user={user}
+                                        countryOptions={countryOptions}
+                                    />
+                                )}
+                                {activeStep === 2 && (
+                                    <StepGuests
+                                        registration={registration}
+                                        guestFee={pricing?.guest_fee ?? 150}
+                                        onGoToStep={goToStep}
+                                    />
+                                )}
+                                {activeStep === 3 && (
+                                    <StepSessions
+                                        registration={registration}
+                                        conferenceSessions={conferenceSessions}
+                                        onGoToStep={goToStep}
+                                    />
+                                )}
+                                {activeStep === 4 && (
+                                    <StepSummary
+                                        registration={registration}
+                                        user={user}
+                                        onGoToStep={goToStep}
+                                    />
+                                )}
+                                {activeStep === 5 && (
+                                    <StepPayment
+                                        registration={registration}
+                                        onGoToStep={goToStep}
+                                    />
+                                )}
+                                {activeStep === 6 && (
+                                    <StepConfirmation
+                                        registration={registration}
+                                        user={user}
+                                    />
+                                )}
                             </div>
                         </div>
-
-                        {/* Active Step Form */}
-                        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7 lg:col-span-9">
-                            {activeStep === 1 && (
-                                <StepPersonalInfo
-                                    registration={registration}
-                                    user={user}
-                                    countryOptions={countryOptions}
-                                />
-                            )}
-                            {activeStep === 2 && (
-                                <StepGuests
-                                    registration={registration}
-                                    guestFee={pricing?.guest_fee ?? 150}
-                                    onGoToStep={goToStep}
-                                />
-                            )}
-                            {activeStep === 3 && (
-                                <StepSessions
-                                    registration={registration}
-                                    conferenceSessions={conferenceSessions}
-                                    onGoToStep={goToStep}
-                                />
-                            )}
-                            {activeStep === 4 && (
-                                <StepSummary
-                                    registration={registration}
-                                    user={user}
-                                    onGoToStep={goToStep}
-                                />
-                            )}
-                            {activeStep === 5 && (
-                                <StepPayment
-                                    registration={registration}
-                                    onGoToStep={goToStep}
-                                />
-                            )}
-                            {activeStep === 6 && (
-                                <StepConfirmation
-                                    registration={registration}
-                                    user={user}
-                                />
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                    </>
+                )}
+            </DelegateHubLayout>
+        </>
     );
 }
