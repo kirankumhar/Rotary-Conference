@@ -62,15 +62,7 @@ A conference registration and administration web application built with **Larave
 
 ---
 
-## Admin Portal Access (Development)
 
-- **URL:** `http://127.0.0.1:8000/admin/login`
-- **Email:** `admin@rotaryconference.com`
-- **Password:** `password`
-
-> Change default credentials before deploying to staging or production.
-
----
 
 ## Build & Testing
 

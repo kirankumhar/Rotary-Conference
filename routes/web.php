@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\PricingController as AdminPricingController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
+use App\Models\Registration;
+use App\Models\RegistrationDownloadLog;
+use App\Models\RegistrationSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -76,6 +80,29 @@ Route::prefix('admin')->name('admin.')->group(function () {
             $verifiedDelegates = User::whereNotNull('email_verified_at')->count();
             $thisWeekDelegates = User::where('created_at', '>=', now()->subDays(7))->count();
             $countriesCount = User::whereNotNull('country')->distinct('country')->count('country');
+            $finalSubmittedCount = Registration::whereNotNull('final_submitted_at')->count();
+            $paidRegistrationsCount = Registration::where('payment_status', 'paid')->count();
+            $totalRevenue = (float) Registration::where('payment_status', 'paid')->sum('total_amount');
+            $pdfDownloadsCount = RegistrationDownloadLog::count();
+            $pricingSettings = RegistrationSetting::current();
+
+            $countryBreakdown = User::selectRaw("COALESCE(country, 'India') as country, COUNT(*) as total")
+                ->groupBy('country')
+                ->orderByDesc('total')
+                ->take(8)
+                ->get();
+
+            $recentDownloads = RegistrationDownloadLog::with(['user:id,name,email', 'registration:id,registration_code'])
+                ->latest('downloaded_at')
+                ->take(4)
+                ->get()
+                ->map(fn (RegistrationDownloadLog $log) => [
+                    'id' => $log->id,
+                    'user_name' => $log->user?->name ?? 'Delegate',
+                    'registration_id' => $log->registration_id,
+                    'registration_code' => $log->registration?->registration_code ?? ('#'.$log->registration_id),
+                    'downloaded_at' => $log->downloaded_at?->diffForHumans() ?? 'Just now',
+                ]);
 
             $recentDelegates = User::with('registration')
                 ->latest()
@@ -92,6 +119,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     'registration_code' => $user->registration?->registration_code,
                     'registration_status' => $user->registration?->status ?? 'not_started',
                     'payment_status' => $user->registration?->payment_status ?? 'unpaid',
+                    'final_submitted' => $user->registration?->final_submitted_at !== null,
                     'total_amount' => $user->registration?->total_amount,
                 ]);
 
@@ -101,13 +129,28 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     'verifiedDelegates' => $verifiedDelegates,
                     'thisWeekDelegates' => $thisWeekDelegates,
                     'countriesCount' => $countriesCount,
+                    'finalSubmittedCount' => $finalSubmittedCount,
+                    'paidRegistrationsCount' => $paidRegistrationsCount,
+                    'totalRevenue' => $totalRevenue,
+                    'currency' => $pricingSettings->currency,
+                    'pdfDownloadsCount' => $pdfDownloadsCount,
+                    'baseFee' => (float) $pricingSettings->base_fee,
+                    'guestFee' => (float) $pricingSettings->guest_fee,
+                    'idCardEnabled' => (bool) config('conference.id_card_enabled', false),
                 ],
                 'recentDelegates' => $recentDelegates,
+                'countryBreakdown' => $countryBreakdown,
+                'recentDownloads' => $recentDownloads,
             ]);
         })->name('dashboard');
 
         Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
         Route::get('/registrations/{registration}', [AdminRegistrationController::class, 'show'])->name('registrations.show');
+
+        Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
+        Route::put('/pricing/settings', [AdminPricingController::class, 'updateSettings'])->name('pricing.settings.update');
+        Route::post('/pricing/sessions', [AdminPricingController::class, 'storeSession'])->name('pricing.sessions.store');
+        Route::put('/pricing/sessions/{session}', [AdminPricingController::class, 'updateSession'])->name('pricing.sessions.update');
 
         Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
     });
