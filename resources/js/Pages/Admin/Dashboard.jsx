@@ -86,10 +86,10 @@ export default function Dashboard({
         >
             {({ isLight }) => (
                 <div
-                    className={`flex flex-col overflow-hidden rounded-[20px] border bg-white text-slate-900 lg:flex-row ${
+                    className={`flex flex-col overflow-hidden rounded-[20px] border text-slate-900 backdrop-blur-xl lg:flex-row ${
                         isLight
-                            ? 'border-slate-200/90 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
-                            : 'border-white/15 shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
+                            ? 'border-white/95 bg-white/85 shadow-[0_14px_40px_rgba(124,58,237,0.09)]'
+                            : 'border-white/15 bg-white shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
                     }`}
                 >
                     <Head title="Admin Dashboard" />
@@ -237,7 +237,7 @@ export default function Dashboard({
                             {/* Left Column: Stylized Pass Cards */}
                             <div className="space-y-3.5 xl:col-span-4">
                                 {/* Card 1: Revenue & Paid */}
-                                <div className="relative overflow-hidden rounded-2xl bg-[#272052] p-4 text-white shadow-[0_14px_30px_rgba(39,32,82,0.22)]">
+                                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2d1b69] via-[#6d28d9] to-[#c026d3] p-4 text-white shadow-[0_14px_32px_rgba(109,40,217,0.28)]">
                                     <svg
                                         className="pointer-events-none absolute -right-4 -top-6 h-28 w-44"
                                         viewBox="0 0 180 120"
@@ -245,13 +245,13 @@ export default function Dashboard({
                                     >
                                         <path
                                             d="M20 0 C 60 45, 110 20, 180 70 L 180 0 Z"
-                                            fill="#48d6df"
-                                            opacity="0.85"
+                                            fill="#f472b6"
+                                            opacity="0.35"
                                         />
                                         <path
                                             d="M0 95 C 50 55, 115 95, 180 55 L 180 120 L 0 120 Z"
-                                            fill="#3e2d7d"
-                                            opacity="0.7"
+                                            fill="#a855f7"
+                                            opacity="0.35"
                                         />
                                     </svg>
                                     <div className="relative z-10">
@@ -277,14 +277,14 @@ export default function Dashboard({
                                 </div>
 
                                 {/* Card 2: Final Submitted & PDF Downloads */}
-                                <div className="relative overflow-hidden rounded-2xl bg-[#1f2654] p-4 text-white shadow-[0_14px_30px_rgba(31,38,84,0.2)]">
+                                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3b2667] via-[#5b21b6] to-[#9333ea] p-4 text-white shadow-[0_14px_30px_rgba(91,33,182,0.24)]">
                                     <svg
-                                        className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+                                        className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
                                         viewBox="0 0 220 110"
                                         fill="none"
                                     >
-                                        <path d="M90 110 L 155 10 L 220 110 Z" fill="#3a4585" />
-                                        <path d="M135 110 L 185 35 L 220 110 Z" fill="#5160ad" />
+                                        <path d="M90 110 L 155 10 L 220 110 Z" fill="#c084fc" />
+                                        <path d="M135 110 L 185 35 L 220 110 Z" fill="#f472b6" />
                                     </svg>
                                     <div className="relative z-10">
                                         <div className="flex items-center justify-between">
@@ -580,7 +580,7 @@ export default function Dashboard({
                 </div>
 
                 {/* Right Lavender Sidebar (Delegates / Contacts + Reminder) */}
-                <aside className="flex w-full shrink-0 flex-col justify-between rounded-b-[28px] bg-[#f4f1fb] p-6 lg:w-[300px] lg:rounded-r-[28px] lg:rounded-bl-none">
+                <aside className="flex w-full shrink-0 flex-col justify-between rounded-b-[20px] bg-gradient-to-b from-[#f3efff] via-[#f8eeff] to-[#fdeef6] p-6 lg:w-[300px] lg:rounded-r-[20px] lg:rounded-bl-none">
                     <div>
                         {/* Top Icon Bar */}
                         <div className="flex items-center justify-end gap-2.5">

@@ -151,20 +151,20 @@ export default function Dashboard({ registration = null }) {
             >
                 {({ isLight }) => {
                     const cardCls = isLight
-                        ? 'rounded-[20px] border border-slate-200/90 bg-white/85 p-5 shadow-[0_8px_32px_rgba(15,23,42,0.06)] backdrop-blur-xl'
+                        ? 'rounded-[20px] border border-white/95 bg-white/90 p-5 shadow-[0_12px_36px_rgba(124,58,237,0.08)] backdrop-blur-xl'
                         : 'rounded-[20px] border border-white/15 bg-white/[0.075] p-5 shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl';
                     const passCardCls = isLight
-                        ? 'relative col-span-12 grid grid-cols-1 gap-5 overflow-hidden rounded-[20px] border border-indigo-200/80 bg-gradient-to-br from-[#e0e7ff]/90 via-[#ccfbf1]/55 to-[#fef3c7]/75 p-5 shadow-[0_8px_32px_rgba(15,23,42,0.07)] backdrop-blur-xl lg:col-span-8 lg:grid-cols-[1fr_auto]'
+                        ? 'relative col-span-12 grid grid-cols-1 gap-5 overflow-hidden rounded-[20px] border border-purple-300/40 bg-gradient-to-r from-[#2d1b69] via-[#6d28d9] to-[#c026d3] p-5 text-white shadow-[0_18px_42px_rgba(109,40,217,0.28)] lg:col-span-8 lg:grid-cols-[1fr_auto]'
                         : 'relative col-span-12 grid grid-cols-1 gap-5 overflow-hidden rounded-[20px] border border-white/15 bg-gradient-to-br from-[#3b5bff]/40 via-[#2dd4bf]/15 to-[#f2bd48]/20 p-5 shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl lg:col-span-8 lg:grid-cols-[1fr_auto]';
-                    const titleTxt = isLight ? 'text-slate-900' : 'text-white';
+                    const titleTxt = isLight ? 'text-[#251e45]' : 'text-white';
                     const muteTxt = isLight
-                        ? 'text-slate-500'
+                        ? 'text-[#6c648f]'
                         : 'text-[#dee6ff]/65';
                     const softBtnCls = isLight
-                        ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
+                        ? 'border-purple-200/80 bg-purple-50/80 text-[#4c1d95] hover:bg-purple-100/80'
                         : 'border-white/15 bg-white/10 text-white hover:bg-white/20';
                     const divCls = isLight
-                        ? 'divide-slate-200'
+                        ? 'divide-purple-100'
                         : 'divide-white/15';
 
                     return (
@@ -179,10 +179,10 @@ export default function Dashboard({ registration = null }) {
                                         className={`inline-block rounded-full border px-3 py-1 text-xs font-bold ${
                                             isPaid
                                                 ? isLight
-                                                    ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                                                    ? 'border-emerald-300/60 bg-emerald-400/20 text-emerald-100'
                                                     : 'border-[#34d399]/40 bg-[#34d399]/15 text-[#34d399]'
                                                 : isLight
-                                                  ? 'border-amber-300 bg-amber-50 text-amber-800'
+                                                  ? 'border-white/30 bg-white/15 text-white'
                                                   : 'border-[#f2bd48]/40 bg-[#f2bd48]/15 text-[#f2bd48]'
                                         }`}
                                     >
@@ -193,55 +193,55 @@ export default function Dashboard({ registration = null }) {
                                               : 'Registration pending'}
                                     </span>
 
-                                    <h2
-                                        className={`mt-2.5 text-2xl font-bold tracking-tight ${titleTxt}`}
-                                    >
+                                    <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-white">
                                         {user.name}
                                     </h2>
-                                    <p className={`text-xs ${muteTxt}`}>
+                                    <p
+                                        className={`text-xs ${
+                                            isLight ? 'text-white/80' : muteTxt
+                                        }`}
+                                    >
                                         Delegate · {user.country || 'India'}
                                     </p>
 
                                     <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
                                         <div>
                                             <small
-                                                className={`block text-[11px] ${muteTxt}`}
+                                                className={`block text-[11px] ${
+                                                    isLight ? 'text-white/70' : muteTxt
+                                                }`}
                                             >
                                                 Registration no.
                                             </small>
-                                            <b
-                                                className={`text-[13px] font-bold ${titleTxt}`}
-                                            >
+                                            <b className="text-[13px] font-bold text-white">
                                                 {regCode}
                                             </b>
                                         </div>
                                         <div>
                                             <small
-                                                className={`block text-[11px] ${muteTxt}`}
+                                                className={`block text-[11px] ${
+                                                    isLight ? 'text-white/70' : muteTxt
+                                                }`}
                                             >
                                                 Category
                                             </small>
-                                            <b
-                                                className={`text-[13px] font-bold ${titleTxt}`}
-                                            >
+                                            <b className="text-[13px] font-bold text-white">
                                                 Delegate
                                             </b>
                                         </div>
                                         <div>
                                             <small
-                                                className={`block text-[11px] ${muteTxt}`}
+                                                className={`block text-[11px] ${
+                                                    isLight ? 'text-white/70' : muteTxt
+                                                }`}
                                             >
                                                 Pass status
                                             </small>
                                             <b
                                                 className={`text-[13px] font-bold ${
                                                     isPaid
-                                                        ? isLight
-                                                            ? 'text-emerald-700'
-                                                            : 'text-[#34d399]'
-                                                        : isLight
-                                                          ? 'text-amber-700'
-                                                          : 'text-[#f2bd48]'
+                                                        ? 'text-[#6ee7b7]'
+                                                        : 'text-[#fde68a]'
                                                 }`}
                                             >
                                                 {isPaid
@@ -262,25 +262,19 @@ export default function Dashboard({ registration = null }) {
                                                 key={item.l}
                                                 className={`min-w-[58px] rounded-xl border px-2 py-2 text-center ${
                                                     isLight
-                                                        ? 'border-slate-200/90 bg-white/80'
+                                                        ? 'border-white/25 bg-white/15 backdrop-blur-md'
                                                         : 'border-white/15 bg-[#060e28]/45'
                                                 }`}
                                             >
-                                                <b
-                                                    className={`block text-xl font-bold leading-none ${titleTxt}`}
-                                                >
+                                                <b className="block text-xl font-bold leading-none text-white">
                                                     {item.v}
                                                 </b>
-                                                <small
-                                                    className={`mt-1 block text-[10px] ${muteTxt}`}
-                                                >
+                                                <small className="mt-1 block text-[10px] text-white/75">
                                                     {item.l}
                                                 </small>
                                             </div>
                                         ))}
-                                        <span
-                                            className={`ml-1 text-xs leading-snug ${muteTxt}`}
-                                        >
+                                        <span className="ml-1 text-xs leading-snug text-white/80">
                                             until the conference
                                             <br />
                                             (June 26, 2027)

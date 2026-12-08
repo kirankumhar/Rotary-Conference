@@ -39,10 +39,10 @@ export default function DelegateHubLayout({
     const idCardEnabled = Boolean(features?.id_card_enabled);
 
     const [theme, setTheme] = useState(() => {
-        if (typeof window === 'undefined') return 'dark';
-        return localStorage.getItem('rotary_hub_theme') === 'light'
-            ? 'light'
-            : 'dark';
+        if (typeof window === 'undefined') return 'light';
+        return localStorage.getItem('rotary_hub_theme_v2') === 'dark'
+            ? 'dark'
+            : 'light';
     });
 
     const isLight = theme === 'light';
@@ -51,7 +51,7 @@ export default function DelegateHubLayout({
         setTheme((prev) => {
             const next = prev === 'dark' ? 'light' : 'dark';
             if (typeof window !== 'undefined') {
-                localStorage.setItem('rotary_hub_theme', next);
+                localStorage.setItem('rotary_hub_theme_v2', next);
             }
             return next;
         });
@@ -66,8 +66,8 @@ export default function DelegateHubLayout({
         if (isLight) {
             return `${base} ${
                 isActive
-                    ? 'bg-[#3b5bff]/12 font-bold text-[#0f172a]'
-                    : 'font-medium text-slate-600 hover:bg-slate-900/5 hover:text-slate-900'
+                    ? 'bg-white/90 font-bold text-[#4c1d95] shadow-[0_6px_18px_rgba(124,58,237,0.12)]'
+                    : 'font-medium text-[#4a4468] hover:bg-white/60 hover:text-[#2e1065]'
             }`;
         }
 
@@ -82,7 +82,7 @@ export default function DelegateHubLayout({
         active === id ? (
             <span
                 className={`absolute -left-3 bottom-2 top-2 hidden w-1 rounded-full md:block ${
-                    isLight ? 'bg-[#3b5bff]' : 'bg-[#f2bd48]'
+                    isLight ? 'bg-gradient-to-b from-[#7c3aed] to-[#c026d3]' : 'bg-[#f2bd48]'
                 }`}
             />
         ) : null;
@@ -92,7 +92,7 @@ export default function DelegateHubLayout({
             <div
                 className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
                     isLight
-                        ? 'bg-[#eef2ff] text-slate-900'
+                        ? 'bg-[#f1ecff] text-[#251e45]'
                         : 'bg-[#081230] text-[#eef2ff]'
                 }`}
             >
@@ -100,23 +100,23 @@ export default function DelegateHubLayout({
                 <div
                     className={`pointer-events-none fixed inset-0 z-0 transition-colors duration-300 ${
                         isLight
-                            ? 'bg-gradient-to-br from-[#eef2ff] via-[#f8fafc] to-[#e0f2fe]'
+                            ? 'bg-gradient-to-br from-[#e2e8ff] via-[#f4e8ff] to-[#fde4ee]'
                             : 'bg-gradient-to-br from-[#081230] via-[#0e2150] to-[#06102a]'
                     }`}
                 >
                     <div
-                        className={`absolute -top-36 left-[30%] h-[420px] w-[420px] rounded-full bg-[#2dd4bf] blur-[90px] ${
-                            isLight ? 'opacity-25' : 'opacity-20'
+                        className={`absolute -top-36 left-[25%] h-[460px] w-[460px] rounded-full blur-[100px] ${
+                            isLight ? 'bg-[#c4b5fd] opacity-45' : 'bg-[#2dd4bf] opacity-20'
                         }`}
                     />
                     <div
-                        className={`absolute -bottom-32 -left-16 h-[380px] w-[380px] rounded-full bg-[#f2bd48] blur-[90px] ${
-                            isLight ? 'opacity-25' : 'opacity-20'
+                        className={`absolute -bottom-32 -left-16 h-[420px] w-[420px] rounded-full blur-[100px] ${
+                            isLight ? 'bg-[#fbcfe8] opacity-55' : 'bg-[#f2bd48] opacity-20'
                         }`}
                     />
                     <div
-                        className={`absolute -right-40 top-[35%] h-[460px] w-[460px] rounded-full bg-[#3b5bff] blur-[95px] ${
-                            isLight ? 'opacity-15' : 'opacity-35'
+                        className={`absolute -right-32 top-[20%] h-[480px] w-[480px] rounded-full blur-[110px] ${
+                            isLight ? 'bg-[#fed7aa] opacity-40' : 'bg-[#3b5bff] opacity-35'
                         }`}
                     />
                 </div>
@@ -128,7 +128,7 @@ export default function DelegateHubLayout({
                         aria-label="Main"
                         className={`fixed bottom-2.5 left-2.5 right-2.5 z-30 flex items-center justify-around rounded-[20px] border p-1.5 backdrop-blur-xl transition-colors md:sticky md:top-[18px] md:bottom-auto md:left-auto md:right-auto md:h-[calc(100vh-36px)] md:flex-col md:items-stretch md:justify-start md:overflow-y-auto md:px-3 md:py-4 print:hidden ${
                             isLight
-                                ? 'border-slate-200/90 bg-white/85 shadow-[0_8px_32px_rgba(15,23,42,0.08)] md:bg-white/80'
+                                ? 'border-white/90 bg-gradient-to-b from-[#ebeaff]/85 via-[#f5ecff]/85 to-[#fdeaf3]/85 shadow-[0_12px_36px_rgba(124,58,237,0.1)]'
                                 : 'border-white/15 bg-[#0b183d]/85 shadow-[0_8px_32px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] md:bg-white/[0.075]'
                         }`}
                     >
@@ -339,7 +339,7 @@ export default function DelegateHubLayout({
                         <header
                             className={`flex flex-wrap items-center gap-3 rounded-[20px] border px-5 py-3.5 backdrop-blur-xl transition-colors print:hidden ${
                                 isLight
-                                    ? 'border-slate-200/90 bg-white/80 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
+                                    ? 'border-white/90 bg-white/75 shadow-[0_10px_32px_rgba(124,58,237,0.08)]'
                                     : 'border-white/15 bg-white/[0.075] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
                             }`}
                         >
