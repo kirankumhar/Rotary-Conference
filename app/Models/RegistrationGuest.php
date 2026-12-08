@@ -12,8 +12,15 @@ class RegistrationGuest extends Model
 
     protected $fillable = [
         'registration_id',
+        'guest_type',
         'full_name',
         'call_name',
+        'club',
+        'designation_2027_28',
+        'whatsapp',
+        'alternate_contact',
+        'is_rotarian',
+        'date_of_birth',
         'email',
         'relationship',
         'is_adult',
@@ -26,6 +33,8 @@ class RegistrationGuest extends Model
     {
         return [
             'is_adult' => 'boolean',
+            'is_rotarian' => 'boolean',
+            'date_of_birth' => 'date:Y-m-d',
             'fee' => 'decimal:2',
         ];
     }

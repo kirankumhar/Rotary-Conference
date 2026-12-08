@@ -133,11 +133,15 @@ export default function UserSidebar({ active = 'dashboard' }) {
                         expanded ? 'px-1.5 py-1 hover:bg-white/5' : 'justify-center'
                     }`}
                 >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-[0_0_16px_rgba(255,255,255,0.25)] ring-2 ring-white/30 transition hover:scale-105">
+                    <div
+                        className={`flex shrink-0 items-center justify-center rounded-xl bg-white shadow-[0_0_16px_rgba(255,255,255,0.25)] ring-2 ring-white/30 transition hover:scale-105 ${
+                            expanded ? 'h-12 px-2.5 py-1' : 'h-10 w-12 p-1'
+                        }`}
+                    >
                         <img
-                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
-                            alt="Rotary Logo"
-                            className="h-full w-full object-contain"
+                            src="/images/Cloud%209%20Logo.png"
+                            alt="Cloud 9 Logo"
+                            className="h-full w-auto object-contain"
                         />
                     </div>
                     {expanded && (

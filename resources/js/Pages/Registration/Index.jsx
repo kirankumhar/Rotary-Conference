@@ -1,70 +1,59 @@
-import CountrySelect from '@/Components/CountrySelect';
 import InputError from '@/Components/InputError';
 import DelegateHubLayout from '@/Layouts/DelegateHubLayout';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { useMemo } from 'react';
 
 const STEPS = [
-    { id: 1, title: 'Personal Info' },
-    { id: 2, title: 'Guests' },
-    { id: 3, title: 'Sessions' },
-    { id: 4, title: 'Summary' },
-    { id: 5, title: 'Make Payment' },
-    { id: 6, title: 'Confirmation' },
+    { id: 1, title: 'Personal Details' },
+    { id: 2, title: 'Accompanying' },
+    { id: 3, title: 'Pricing' },
+    { id: 4, title: 'Select Hotel' },
 ];
 
-const FALLBACK_COUNTRIES = [
-    'India',
-    'United States',
-    'United Kingdom',
-    'Australia',
-    'Canada',
-    'Singapore',
-    'United Arab Emirates',
-    'Other',
-];
+const MEAL_OPTIONS = ['Veg', 'Non-veg', 'Jain'];
 
-const PERSONAL_DIETARY_OPTIONS = ['Vegetarian', 'Non-Vegetarian'];
-
-const DIETARY_OPTIONS = [
-    'None',
-    'Vegetarian',
-    'Non-Vegetarian',
-    'Vegan',
-    'Gluten-Free',
-    'Halal',
-    'Kosher',
-    'Other',
-];
-
-function formatMoney(amount, currency = 'USD') {
-    const num = Number(amount || 0).toFixed(2);
-    return `${num} ${currency}`;
+function formatInr(amount) {
+    const value = Number(amount || 0);
+    if (value === 0) return 'Free';
+    return `Rs ${value.toLocaleString('en-IN')}`;
 }
 
-function StepPersonalInfo({ registration, user, countryOptions }) {
+function formatInrAmount(amount) {
+    const value = Number(amount || 0);
+    return `Rs ${value.toLocaleString('en-IN')}`;
+}
+
+function computeAgeOnCutoff(dob) {
+    if (!dob) return null;
+    const birth = new Date(dob);
+    if (Number.isNaN(birth.getTime())) return null;
+    const cutoff = new Date('2027-12-31');
+    let age = cutoff.getFullYear() - birth.getFullYear();
+    const m = cutoff.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && cutoff.getDate() < birth.getDate())) {
+        age -= 1;
+    }
+    return age;
+}
+
+function StepPersonalDetails({ registration, user }) {
     const { data, setData, post, processing, errors } = useForm({
-        address_line: registration.address_line || '',
-        city: registration.city || '',
-        state: registration.state || '',
-        postal_code: registration.postal_code || '',
-        country: registration.country || user?.country || 'India',
+        full_name: user?.name || '',
         call_name: registration.call_name || user?.name || '',
-        phone: registration.phone || user?.phone || '',
+        club: registration.club || '',
+        designation_2027_28: registration.designation_2027_28 || '',
+        whatsapp: registration.whatsapp || registration.phone || user?.phone || '',
+        alternate_contact: registration.alternate_contact || '',
+        dietary_restriction: MEAL_OPTIONS.includes(registration.dietary_restriction)
+            ? registration.dietary_restriction
+            : 'Veg',
+        first_district_conference:
+            registration.first_district_conference === null ||
+            registration.first_district_conference === undefined
+                ? false
+                : Boolean(registration.first_district_conference),
         emergency_contact_name: registration.emergency_contact_name || '',
         emergency_contact_phone: registration.emergency_contact_phone || '',
-        classification: registration.classification || '',
-        dietary_restriction:
-            PERSONAL_DIETARY_OPTIONS.includes(registration.dietary_restriction)
-                ? registration.dietary_restriction
-                : 'Vegetarian',
-        special_needs: registration.special_needs || '',
-        volunteer_sergeant_at_arms: Boolean(
-            registration.volunteer_sergeant_at_arms,
-        ),
-        opt_out_personal_info_sharing: Boolean(
-            registration.opt_out_personal_info_sharing,
-        ),
     });
 
     const submit = (e) => {
@@ -78,21 +67,18 @@ function StepPersonalInfo({ registration, user, countryOptions }) {
 
     return (
         <form onSubmit={submit} className="space-y-5">
-            <div>
-                <h2 className="text-xl font-bold text-[#1c1548]">
+            <div className="border-b border-slate-100 pb-3">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#b45309]">
+                    Step 1 of 4 · Cloud 9 Registration Form
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-[#1c1548]">
                     1. Personal Information
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                    All information is required unless otherwise indicated.
-                    Please use Roman characters.
-                </p>
             </div>
 
             {errorList.length > 0 && (
                 <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
-                    <p className="font-bold">
-                        Please fix the following before continuing:
-                    </p>
+                    <p className="font-bold">Please fix the following before continuing:</p>
                     <ul className="mt-1 list-disc space-y-0.5 pl-4">
                         {errorList.map((msg, idx) => (
                             <li key={idx}>{msg}</li>
@@ -101,201 +87,196 @@ function StepPersonalInfo({ registration, user, countryOptions }) {
                 </div>
             )}
 
-            {/* Address */}
-            <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#49328a]">
-                    Address Details
-                </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label
-                        htmlFor="address_line"
+                        htmlFor="full_name"
                         className="mb-1 block text-xs font-semibold text-slate-700"
                     >
-                        Street Address
+                        Full Name <span className="text-rose-500">*</span>
                     </label>
                     <input
-                        id="address_line"
+                        id="full_name"
                         type="text"
-                        value={data.address_line}
-                        onChange={(e) =>
-                            setData('address_line', e.target.value)
-                        }
-                        placeholder="House / Street / Locality"
+                        value={data.full_name}
+                        onChange={(e) => setData('full_name', e.target.value)}
+                        placeholder="Enter full name"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError
-                        message={errors.address_line}
-                        className="mt-1"
-                    />
+                    <InputError message={errors.full_name} className="mt-1" />
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                        <label
-                            htmlFor="city"
-                            className="mb-1 block text-xs font-semibold text-slate-700"
-                        >
-                            City
-                        </label>
-                        <input
-                            id="city"
-                            type="text"
-                            value={data.city}
-                            onChange={(e) => setData('city', e.target.value)}
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
-                        />
-                        <InputError message={errors.city} className="mt-1" />
-                    </div>
-                    <div>
-                        <label
-                            htmlFor="state"
-                            className="mb-1 block text-xs font-semibold text-slate-700"
-                        >
-                            State / Province
-                        </label>
-                        <input
-                            id="state"
-                            type="text"
-                            value={data.state}
-                            onChange={(e) => setData('state', e.target.value)}
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
-                        />
-                        <InputError message={errors.state} className="mt-1" />
-                    </div>
-                    <div>
-                        <label
-                            htmlFor="postal_code"
-                            className="mb-1 block text-xs font-semibold text-slate-700"
-                        >
-                            Postal Code
-                        </label>
-                        <input
-                            id="postal_code"
-                            type="text"
-                            value={data.postal_code}
-                            onChange={(e) =>
-                                setData('postal_code', e.target.value)
-                            }
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
-                        />
-                        <InputError
-                            message={errors.postal_code}
-                            className="mt-1"
-                        />
-                    </div>
-                    <div>
-                        <label
-                            htmlFor="country"
-                            className="mb-1 block text-xs font-semibold text-slate-700"
-                        >
-                            Country
-                        </label>
-                        <CountrySelect
-                            id="country"
-                            value={data.country}
-                            onChange={(val) => setData('country', val)}
-                            hasError={Boolean(errors.country)}
-                        />
-                        <InputError message={errors.country} className="mt-1" />
-                    </div>
-                </div>
-            </div>
-
-            {/* Badge, Email, Phone */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label
                         htmlFor="call_name"
                         className="mb-1 block text-xs font-semibold text-slate-700"
                     >
-                        Call Name (Badge Name)
+                        Call Name <span className="text-rose-500">*</span>
                     </label>
                     <input
                         id="call_name"
                         type="text"
                         value={data.call_name}
                         onChange={(e) => setData('call_name', e.target.value)}
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:bg-white focus:ring-4 focus:ring-[#5b2d86]/10"
+                        placeholder="Name as on badge"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
                     <InputError message={errors.call_name} className="mt-1" />
                 </div>
 
                 <div>
+                    <label
+                        htmlFor="club"
+                        className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                        Club <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                        id="club"
+                        type="text"
+                        value={data.club}
+                        onChange={(e) => setData('club', e.target.value)}
+                        placeholder="Rotary Club name"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                    />
+                    <InputError message={errors.club} className="mt-1" />
+                </div>
+
+                <div>
+                    <label
+                        htmlFor="designation_2027_28"
+                        className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                        Designation 2027-28
+                    </label>
+                    <input
+                        id="designation_2027_28"
+                        type="text"
+                        value={data.designation_2027_28}
+                        onChange={(e) => setData('designation_2027_28', e.target.value)}
+                        placeholder="e.g. President, Secretary, Member"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                    />
+                    <InputError message={errors.designation_2027_28} className="mt-1" />
+                </div>
+
+                <div>
+                    <label
+                        htmlFor="whatsapp"
+                        className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                        WhatsApp <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                        id="whatsapp"
+                        type="text"
+                        value={data.whatsapp}
+                        onChange={(e) => setData('whatsapp', e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                    />
+                    <InputError message={errors.whatsapp} className="mt-1" />
+                </div>
+
+                <div>
+                    <label
+                        htmlFor="alternate_contact"
+                        className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                        Alternate contact
+                    </label>
+                    <input
+                        id="alternate_contact"
+                        type="text"
+                        value={data.alternate_contact}
+                        onChange={(e) => setData('alternate_contact', e.target.value)}
+                        placeholder="Optional alternate phone"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                    />
+                    <InputError message={errors.alternate_contact} className="mt-1" />
+                </div>
+
+                <div className="sm:col-span-2">
                     <label className="mb-1 block text-xs font-semibold text-slate-700">
-                        Email
+                        Email ID
                     </label>
                     <input
                         type="email"
                         value={user?.email || ''}
                         readOnly
-                        className="h-11 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3.5 text-sm text-slate-600"
-                    />
-                </div>
-
-                <div>
-                    <label
-                        htmlFor="phone"
-                        className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                        Phone <span className="text-slate-400">(Optional)</span>
-                    </label>
-                    <input
-                        id="phone"
-                        type="tel"
-                        value={data.phone}
-                        onChange={(e) => setData('phone', e.target.value)}
-                        placeholder="+91 98765 43210"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:bg-white focus:ring-4 focus:ring-[#5b2d86]/10"
-                    />
-                    <InputError message={errors.phone} className="mt-1" />
-                </div>
-
-                <div>
-                    <label
-                        htmlFor="classification"
-                        className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                        Current or Former Classification
-                    </label>
-                    <input
-                        id="classification"
-                        type="text"
-                        value={data.classification}
-                        onChange={(e) =>
-                            setData('classification', e.target.value)
-                        }
-                        placeholder="e.g. Education - School Management"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:bg-white focus:ring-4 focus:ring-[#5b2d86]/10"
-                    />
-                    <InputError
-                        message={errors.classification}
-                        className="mt-1"
+                        className="h-11 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-600"
                     />
                 </div>
             </div>
 
-            {/* Emergency Contact */}
+            <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:grid-cols-2">
+                <div>
+                    <label className="mb-2 block text-xs font-semibold text-slate-700">
+                        Meal preference <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                        {MEAL_OPTIONS.map((option) => (
+                            <button
+                                key={option}
+                                type="button"
+                                onClick={() => setData('dietary_restriction', option)}
+                                className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                                    data.dietary_restriction === option
+                                        ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
+                                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                }`}
+                            >
+                                {option}
+                            </button>
+                        ))}
+                    </div>
+                    <InputError message={errors.dietary_restriction} className="mt-1" />
+                </div>
+
+                <div>
+                    <label className="mb-2 block text-xs font-semibold text-slate-700">
+                        First district conference? <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="flex gap-2">
+                        {[
+                            { label: 'Yes', value: true },
+                            { label: 'No', value: false },
+                        ].map((opt) => (
+                            <button
+                                key={opt.label}
+                                type="button"
+                                onClick={() => setData('first_district_conference', opt.value)}
+                                className={`rounded-xl border px-5 py-2 text-xs font-semibold transition ${
+                                    data.first_district_conference === opt.value
+                                        ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
+                                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                }`}
+                            >
+                                {opt.label}
+                            </button>
+                        ))}
+                    </div>
+                    <InputError message={errors.first_district_conference} className="mt-1" />
+                </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label
                         htmlFor="emergency_contact_name"
                         className="mb-1 block text-xs font-semibold text-slate-700"
                     >
-                        Emergency Contact Name
+                        Emergency contact name <span className="text-rose-500">*</span>
                     </label>
                     <input
                         id="emergency_contact_name"
                         type="text"
                         value={data.emergency_contact_name}
-                        onChange={(e) =>
-                            setData('emergency_contact_name', e.target.value)
-                        }
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:bg-white focus:ring-4 focus:ring-[#5b2d86]/10"
+                        onChange={(e) => setData('emergency_contact_name', e.target.value)}
+                        placeholder="Emergency contact person"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError
-                        message={errors.emergency_contact_name}
-                        className="mt-1"
-                    />
+                    <InputError message={errors.emergency_contact_name} className="mt-1" />
                 </div>
 
                 <div>
@@ -303,1343 +284,903 @@ function StepPersonalInfo({ registration, user, countryOptions }) {
                         htmlFor="emergency_contact_phone"
                         className="mb-1 block text-xs font-semibold text-slate-700"
                     >
-                        Emergency Contact Phone
+                        Phone <span className="text-rose-500">*</span>
                     </label>
                     <input
                         id="emergency_contact_phone"
-                        type="tel"
-                        value={data.emergency_contact_phone}
-                        onChange={(e) =>
-                            setData('emergency_contact_phone', e.target.value)
-                        }
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:bg-white focus:ring-4 focus:ring-[#5b2d86]/10"
-                    />
-                    <InputError
-                        message={errors.emergency_contact_phone}
-                        className="mt-1"
-                    />
-                </div>
-            </div>
-
-            {/* Dietary & Special Needs */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                    <label
-                        htmlFor="dietary_restriction"
-                        className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                        Dietary Restriction
-                    </label>
-                    <select
-                        id="dietary_restriction"
-                        value={data.dietary_restriction}
-                        onChange={(e) =>
-                            setData('dietary_restriction', e.target.value)
-                        }
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:bg-white focus:ring-4 focus:ring-[#5b2d86]/10"
-                    >
-                        {PERSONAL_DIETARY_OPTIONS.map((opt) => (
-                            <option key={opt} value={opt}>
-                                {opt}
-                            </option>
-                        ))}
-                    </select>
-                    <InputError
-                        message={errors.dietary_restriction}
-                        className="mt-1"
-                    />
-                </div>
-
-                <div>
-                    <label
-                        htmlFor="special_needs"
-                        className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
-                        Special Needs{' '}
-                        <span className="text-slate-400">(Optional)</span>
-                    </label>
-                    <input
-                        id="special_needs"
                         type="text"
-                        value={data.special_needs}
-                        onChange={(e) =>
-                            setData('special_needs', e.target.value)
-                        }
-                        placeholder="None or accessibility requirements"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:bg-white focus:ring-4 focus:ring-[#5b2d86]/10"
+                        value={data.emergency_contact_phone}
+                        onChange={(e) => setData('emergency_contact_phone', e.target.value)}
+                        placeholder="Emergency contact phone"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError
-                        message={errors.special_needs}
-                        className="mt-1"
-                    />
+                    <InputError message={errors.emergency_contact_phone} className="mt-1" />
                 </div>
-            </div>
-
-            {/* Checkboxes */}
-            <div className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4">
-                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
-                    <input
-                        type="checkbox"
-                        checked={data.volunteer_sergeant_at_arms}
-                        onChange={(e) =>
-                            setData(
-                                'volunteer_sergeant_at_arms',
-                                e.target.checked,
-                            )
-                        }
-                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#5b2d86] focus:ring-[#5b2d86]"
-                    />
-                    <span>
-                        I wish to serve as a volunteer sergeant-at-arms
-                        (information will be sent to you).
-                    </span>
-                </label>
-
-                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
-                    <input
-                        type="checkbox"
-                        checked={data.opt_out_personal_info_sharing}
-                        onChange={(e) =>
-                            setData(
-                                'opt_out_personal_info_sharing',
-                                e.target.checked,
-                            )
-                        }
-                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#5b2d86] focus:ring-[#5b2d86]"
-                    />
-                    <span>
-                        I do not want my personal information shared for
-                        convention-related activities.
-                    </span>
-                </label>
             </div>
 
             <div className="flex justify-end pt-2">
                 <button
                     type="submit"
                     disabled={processing}
-                    className="rounded-xl bg-gradient-to-r from-[#2a1650] to-[#5b2d86] px-6 py-2.5 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
+                    className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#5b2d86] to-[#1c1548] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
                 >
-                    {processing ? 'Saving...' : 'Save and continue →'}
+                    {processing ? 'Saving...' : 'Save & Continue to Accompanying →'}
                 </button>
             </div>
         </form>
     );
 }
 
-function getGuestInitials(name = 'G') {
-    return (
-        name
-            .split(' ')
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((part) => part[0].toUpperCase())
-            .join('') || 'G'
-    );
-}
+function StepAccompanying({ registration, onGoToStep }) {
+    const guests = registration.guests || [];
+    const existingSpouse = guests.find((g) => g.guest_type === 'spouse' || g.relationship === 'Spouse');
+    const existingChildren = guests.filter((g) => g.guest_type === 'child' || g.relationship === 'Child');
 
-function StepGuests({ registration, guestFee = 150, onGoToStep }) {
-    const [showAddForm, setShowAddForm] = useState(false);
-
-    const { data, setData, post, processing, errors, reset } = useForm({
-        full_name: '',
-        call_name: '',
-        email: '',
-        relationship: 'Spouse / Partner',
-        is_adult: true,
-        dietary_restriction: 'None',
-        special_needs: '',
+    const { data, setData, post, processing, errors } = useForm({
+        has_spouse: Boolean(existingSpouse),
+        spouse: {
+            full_name: existingSpouse?.full_name || '',
+            call_name: existingSpouse?.call_name || '',
+            club: existingSpouse?.club || '',
+            designation_2027_28: existingSpouse?.designation_2027_28 || '',
+            whatsapp: existingSpouse?.whatsapp || '',
+            alternate_contact: existingSpouse?.alternate_contact || '',
+            is_rotarian: Boolean(existingSpouse?.is_rotarian),
+            dietary_restriction: MEAL_OPTIONS.includes(existingSpouse?.dietary_restriction)
+                ? existingSpouse.dietary_restriction
+                : 'Veg',
+        },
+        children: existingChildren.map((child) => ({
+            full_name: child.full_name || '',
+            date_of_birth: child.date_of_birth ? String(child.date_of_birth).slice(0, 10) : '',
+            dietary_restriction: MEAL_OPTIONS.includes(child.dietary_restriction)
+                ? child.dietary_restriction
+                : 'Veg',
+        })),
     });
 
-    const addGuest = (e) => {
-        e.preventDefault();
-        post(route('registration.guests.store'), {
-            preserveScroll: true,
-            onSuccess: () => {
-                reset();
-                setShowAddForm(false);
-            },
-        });
+    const addChild = () => {
+        if (data.children.length >= 10) return;
+        setData('children', [
+            ...data.children,
+            { full_name: '', date_of_birth: '', dietary_restriction: 'Veg' },
+        ]);
     };
 
-    const removeGuest = (guestId) => {
-        router.delete(route('registration.guests.destroy', guestId), {
-            preserveScroll: true,
-        });
-    };
-
-    const continueNext = () => {
-        router.post(
-            route('registration.guests.continue'),
-            {},
-            { preserveScroll: true },
+    const removeChild = (index) => {
+        setData(
+            'children',
+            data.children.filter((_, i) => i !== index),
         );
     };
 
-    const guests = registration.guests || [];
-    const currency = registration.currency || 'USD';
-    const guestsTotal = guests.reduce(
-        (sum, guest) => sum + Number(guest.fee || 0),
-        0,
-    );
+    const updateChild = (index, field, value) => {
+        setData(
+            'children',
+            data.children.map((child, i) => (i === index ? { ...child, [field]: value } : child)),
+        );
+    };
+
+    const submit = (e) => {
+        e.preventDefault();
+        post(route('registration.accompanying'), {
+            onError: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+        });
+    };
+
+    const errorList = Object.values(errors);
 
     return (
-        <div className="space-y-5">
-            {/* Header + Per Guest Price Pill */}
-            <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <h2 className="text-xl font-bold text-[#1c1548]">
-                        2. Guests
-                    </h2>
-                    <p className="mt-1 text-xs text-slate-500">
-                        Add adult guests accompanying you. If you do not wish to
-                        add guests, click Continue.
-                    </p>
-                </div>
-
-                <div className="shrink-0 rounded-xl border border-[#f5dfa6] bg-[#fef7e6] px-4 py-2 text-right">
-                    <p className="text-base font-extrabold leading-tight text-[#7c5308]">
-                        {Number(guestFee || 0).toFixed(2)}{' '}
-                        <span className="text-[11px] font-bold">
-                            {currency}
-                        </span>
-                    </p>
-                    <p className="mt-0.5 text-[10px] font-medium text-[#8c6419]/80">
-                        per guest
-                    </p>
-                </div>
+        <form onSubmit={submit} className="space-y-6">
+            <div className="border-b border-slate-100 pb-3">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#b45309]">
+                    Step 2 of 4 · Accompanying Persons
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-[#1c1548]">
+                    2. Spouse &amp; 3. Children Details (if accompanying)
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                    Leave unchecked or empty if you are attending solo.
+                </p>
             </div>
 
-            {!showAddForm && (
-                <div>
-                    <button
-                        type="button"
-                        onClick={() => setShowAddForm(true)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#2a1650] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#3d2370]"
-                    >
-                        <span className="text-sm leading-none">+</span>
-                        <span>Add a guest</span>
-                    </button>
+            {errorList.length > 0 && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+                    <p className="font-bold">Please fix the following:</p>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                        {errorList.map((msg, idx) => (
+                            <li key={idx}>{msg}</li>
+                        ))}
+                    </ul>
                 </div>
             )}
 
-            {guests.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center text-xs text-slate-500">
-                    You currently have no guests in your list. Click &ldquo;Add
-                    a guest&rdquo; to start building your list.
-                </div>
-            ) : (
-                <div className="space-y-3">
-                    {guests.map((guest) => (
-                        <div
-                            key={guest.id}
-                            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_10px_rgba(28,21,72,0.03)]"
-                        >
-                            <div className="flex min-w-0 items-center gap-3.5">
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#49328a] to-[#2a1650] text-xs font-bold text-white shadow-sm">
-                                    {getGuestInitials(guest.full_name)}
-                                </div>
-                                <div className="min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <p className="truncate text-sm font-extrabold uppercase tracking-tight text-[#1c1548]">
-                                            {guest.full_name}
-                                        </p>
-                                        {guest.relationship && (
-                                            <span className="rounded-full bg-[#f2eefb] px-2.5 py-0.5 text-[11px] font-semibold text-[#5d47c8]">
-                                                {guest.relationship}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                                        <span className="inline-flex items-center gap-1">
-                                            <svg
-                                                className="h-3.5 w-3.5 text-slate-400"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.8"
-                                            >
-                                                <rect
-                                                    x="2"
-                                                    y="4"
-                                                    width="20"
-                                                    height="16"
-                                                    rx="2"
-                                                />
-                                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                                            </svg>
-                                            <span>
-                                                {guest.email || 'No email'}
-                                            </span>
-                                        </span>
-                                        {guest.dietary_restriction &&
-                                            guest.dietary_restriction !==
-                                                'None' && (
-                                                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
-                                                    {guest.dietary_restriction}
-                                                </span>
-                                            )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-2.5">
-                                <div className="rounded-xl border border-[#f5dfa6] bg-[#fef7e6] px-3.5 py-1.5 text-right">
-                                    <p className="text-sm font-extrabold leading-tight text-[#7c5308]">
-                                        {Number(guest.fee || 0).toFixed(2)}{' '}
-                                        <span className="text-[10px] font-bold">
-                                            {currency}
-                                        </span>
-                                    </p>
-                                    <p className="mt-0.5 text-[10px] font-medium text-[#8c6419]/80">
-                                        guest fee
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => removeGuest(guest.id)}
-                                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-100"
-                                >
-                                    Remove
-                                </button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-
-            {showAddForm && (
-                <form
-                    onSubmit={addGuest}
-                    className="space-y-4 rounded-2xl border border-[#5b2d86]/25 bg-[#5b2d86]/[0.03] p-5"
-                >
-                    <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-bold text-[#1c1548]">
-                            New Guest Details
+            {/* 2. Spouse Details */}
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 className="text-sm font-bold uppercase tracking-wide text-[#1c1548]">
+                            2. Spouse Details <span className="font-normal text-slate-500">(if accompanying)</span>
                         </h3>
-                        <button
-                            type="button"
-                            onClick={() => setShowAddForm(false)}
-                            className="text-xs font-semibold text-slate-500 hover:text-slate-800"
-                        >
-                            Cancel
-                        </button>
                     </div>
-
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                Full Name
-                            </label>
-                            <input
-                                type="text"
-                                value={data.full_name}
-                                onChange={(e) =>
-                                    setData('full_name', e.target.value)
-                                }
-                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-                            />
-                            <InputError
-                                message={errors.full_name}
-                                className="mt-1"
-                            />
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                Call Name (Badge)
-                            </label>
-                            <input
-                                type="text"
-                                value={data.call_name}
-                                onChange={(e) =>
-                                    setData('call_name', e.target.value)
-                                }
-                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                Email (Optional)
-                            </label>
-                            <input
-                                type="email"
-                                value={data.email}
-                                onChange={(e) =>
-                                    setData('email', e.target.value)
-                                }
-                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-                            />
-                            <InputError
-                                message={errors.email}
-                                className="mt-1"
-                            />
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                Relationship
-                            </label>
-                            <input
-                                type="text"
-                                value={data.relationship}
-                                onChange={(e) =>
-                                    setData('relationship', e.target.value)
-                                }
-                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                Dietary Restriction
-                            </label>
-                            <select
-                                value={data.dietary_restriction}
-                                onChange={(e) =>
-                                    setData(
-                                        'dietary_restriction',
-                                        e.target.value,
-                                    )
-                                }
-                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-                            >
-                                {DIETARY_OPTIONS.map((opt) => (
-                                    <option key={opt} value={opt}>
-                                        {opt}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                Special Needs
-                            </label>
-                            <input
-                                type="text"
-                                value={data.special_needs}
-                                onChange={(e) =>
-                                    setData('special_needs', e.target.value)
-                                }
-                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-                            />
-                        </div>
-                    </div>
-
-                    <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">
                         <input
                             type="checkbox"
-                            checked={data.is_adult}
-                            onChange={(e) =>
-                                setData('is_adult', e.target.checked)
-                            }
-                            className="h-4 w-4 rounded border-slate-300 text-[#5b2d86]"
+                            checked={data.has_spouse}
+                            onChange={(e) => setData('has_spouse', e.target.checked)}
+                            className="h-4 w-4 rounded border-slate-300 text-[#5b2d86] focus:ring-[#5b2d86]"
                         />
-                        <span>
-                            I confirm this guest is over 18 years of age.
-                        </span>
+                        Spouse accompanying
                     </label>
-                    <InputError message={errors.is_adult} />
-
-                    <div className="flex justify-end">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-xl bg-[#2a1650] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#3e2273] disabled:opacity-60"
-                        >
-                            {processing ? 'Adding...' : 'Save Guest'}
-                        </button>
-                    </div>
-                </form>
-            )}
-
-            {/* Guest Total Summary Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#200e42] px-5 py-3.5 text-white shadow-sm">
-                <div>
-                    <p className="text-xs font-bold text-white">
-                        {guests.length}{' '}
-                        {guests.length === 1 ? 'guest' : 'guests'}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-white/70">
-                        Guest fees added to your total
-                    </p>
                 </div>
-                <p className="text-lg font-extrabold text-[#ffd86b]">
-                    {guestsTotal.toFixed(2)}{' '}
-                    <span className="text-xs font-bold text-white/90">
-                        {currency}
-                    </span>
-                </p>
+
+                {data.has_spouse && (
+                    <div className="space-y-4 border-t border-slate-200/80 pt-4">
+                        <div>
+                            <label className="mb-2 block text-xs font-semibold text-slate-700">
+                                Spouse Rotary Membership
+                            </label>
+                            <div className="flex flex-wrap gap-2">
+                                {[
+                                    { label: 'Spouse is a Rotarian', value: true },
+                                    { label: 'Spouse is not a Rotarian', value: false },
+                                ].map((opt) => (
+                                    <button
+                                        key={opt.label}
+                                        type="button"
+                                        onClick={() =>
+                                            setData('spouse', {
+                                                ...data.spouse,
+                                                is_rotarian: opt.value,
+                                                ...(opt.value
+                                                    ? {}
+                                                    : { club: '', designation_2027_28: '' }),
+                                            })
+                                        }
+                                        className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                                            data.spouse.is_rotarian === opt.value
+                                                ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
+                                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                    Spouse Name <span className="text-rose-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={data.spouse.full_name}
+                                    onChange={(e) =>
+                                        setData('spouse', { ...data.spouse, full_name: e.target.value })
+                                    }
+                                    placeholder="Full name of spouse"
+                                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                />
+                                <InputError message={errors['spouse.full_name']} className="mt-1" />
+                            </div>
+
+                            <div>
+                                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                    Call Name
+                                </label>
+                                <input
+                                    type="text"
+                                    value={data.spouse.call_name}
+                                    onChange={(e) =>
+                                        setData('spouse', { ...data.spouse, call_name: e.target.value })
+                                    }
+                                    placeholder="Name on badge"
+                                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                />
+                            </div>
+
+                            {data.spouse.is_rotarian && (
+                                <>
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                            Club
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={data.spouse.club}
+                                            onChange={(e) =>
+                                                setData('spouse', {
+                                                    ...data.spouse,
+                                                    club: e.target.value,
+                                                })
+                                            }
+                                            placeholder="Rotary Club name"
+                                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                            Designation 2027-28
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={data.spouse.designation_2027_28}
+                                            onChange={(e) =>
+                                                setData('spouse', {
+                                                    ...data.spouse,
+                                                    designation_2027_28: e.target.value,
+                                                })
+                                            }
+                                            placeholder="Optional"
+                                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                        />
+                                    </div>
+                                </>
+                            )}
+
+                            <div>
+                                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                    WhatsApp
+                                </label>
+                                <input
+                                    type="text"
+                                    value={data.spouse.whatsapp}
+                                    onChange={(e) =>
+                                        setData('spouse', { ...data.spouse, whatsapp: e.target.value })
+                                    }
+                                    placeholder="WhatsApp number"
+                                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                    Alternate contact
+                                </label>
+                                <input
+                                    type="text"
+                                    value={data.spouse.alternate_contact}
+                                    onChange={(e) =>
+                                        setData('spouse', {
+                                            ...data.spouse,
+                                            alternate_contact: e.target.value,
+                                        })
+                                    }
+                                    placeholder="Alternate contact"
+                                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-xs font-semibold text-slate-700">
+                                Meal <span className="text-rose-500">*</span>
+                            </label>
+                            <div className="flex flex-wrap gap-2">
+                                {MEAL_OPTIONS.map((option) => (
+                                    <button
+                                        key={option}
+                                        type="button"
+                                        onClick={() =>
+                                            setData('spouse', {
+                                                ...data.spouse,
+                                                dietary_restriction: option,
+                                            })
+                                        }
+                                        className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                                            data.spouse.dietary_restriction === option
+                                                ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
+                                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                        }`}
+                                    >
+                                        {option}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
 
-            {/* Under-18 Notice */}
-            <div className="flex items-start gap-3 rounded-2xl border border-[#f5dfa6] bg-[#fffaf0] p-4 text-xs leading-relaxed text-[#6b5324]">
-                <svg
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#b7791f]"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                >
-                    <circle cx="12" cy="12" r="9" />
-                    <line x1="12" y1="8" x2="12" y2="12" />
-                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                <p>
-                    <strong className="font-bold text-[#4a3511]">
-                        Guests under 18.
-                    </strong>{' '}
-                    To maintain our data privacy standards, online registration
-                    is not available for guests aged 18 and under. To register a
-                    guest of this type, please complete and submit the Parent
-                    Consent form.
-                </p>
+            {/* 3. Children Details */}
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 className="text-sm font-bold uppercase tracking-wide text-[#1c1548]">
+                            3. Children Details <span className="font-normal text-slate-500">(if accompanying)</span>
+                        </h3>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                            Age is counted as on 31 December 2027 (Up to 5: Free · 5 to 12: Child fee · Above 12: Rotarian fee).
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={addChild}
+                        className="rounded-xl border border-[#5b2d86]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#5b2d86] shadow-sm transition hover:bg-[#5b2d86]/5"
+                    >
+                        + Add Child
+                    </button>
+                </div>
+
+                {data.children.length === 0 ? (
+                    <p className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-3 text-xs text-slate-500">
+                        No children added. Click &ldquo;+ Add Child&rdquo; if children are accompanying you.
+                    </p>
+                ) : (
+                    <div className="space-y-3">
+                        {data.children.map((child, idx) => {
+                            const age = computeAgeOnCutoff(child.date_of_birth);
+                            const ageBadge =
+                                age === null
+                                    ? null
+                                    : age <= 5
+                                      ? `Age ${age} (Up to 5 · Free)`
+                                      : age <= 12
+                                        ? `Age ${age} (5 to 12 · Child fee)`
+                                        : `Age ${age} (Above 12 · Rotarian fee)`;
+
+                            return (
+                                <div
+                                    key={idx}
+                                    className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                                >
+                                    <div className="mb-3 flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-xs font-bold text-[#1c1548]">
+                                                Child #{idx + 1}
+                                            </span>
+                                            {ageBadge && (
+                                                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                                                    {ageBadge}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeChild(idx)}
+                                            className="text-xs font-semibold text-rose-600 hover:text-rose-700"
+                                        >
+                                            Remove
+                                        </button>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                        <div>
+                                            <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                                Child Name <span className="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={child.full_name}
+                                                onChange={(e) =>
+                                                    updateChild(idx, 'full_name', e.target.value)
+                                                }
+                                                placeholder="Child full name"
+                                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                            />
+                                            <InputError
+                                                message={errors[`children.${idx}.full_name`]}
+                                                className="mt-1"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                                Date of birth <span className="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                type="date"
+                                                value={child.date_of_birth}
+                                                onChange={(e) =>
+                                                    updateChild(idx, 'date_of_birth', e.target.value)
+                                                }
+                                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                            />
+                                            <InputError
+                                                message={errors[`children.${idx}.date_of_birth`]}
+                                                className="mt-1"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                                Meal <span className="text-rose-500">*</span>
+                                            </label>
+                                            <div className="flex gap-1.5">
+                                                {MEAL_OPTIONS.map((option) => (
+                                                    <button
+                                                        key={option}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            updateChild(
+                                                                idx,
+                                                                'dietary_restriction',
+                                                                option,
+                                                            )
+                                                        }
+                                                        className={`flex-1 rounded-xl border px-2 py-2 text-xs font-semibold transition ${
+                                                            child.dietary_restriction === option
+                                                                ? 'border-[#1c1548] bg-[#1c1548] text-white'
+                                                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                                        }`}
+                                                    >
+                                                        {option}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
 
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <button
                     type="button"
                     onClick={() => onGoToStep(1)}
-                    className="rounded-xl border border-slate-200 bg-slate-100 px-5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+                    className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                     ← Back
                 </button>
                 <button
-                    type="button"
-                    onClick={continueNext}
-                    className="rounded-xl bg-[#2a1650] px-6 py-2.5 text-xs font-semibold text-white shadow-md transition hover:bg-[#3d2370]"
+                    type="submit"
+                    disabled={processing}
+                    className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#5b2d86] to-[#1c1548] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
                 >
-                    Continue →
+                    {processing ? 'Saving...' : 'Save & Continue to Pricing →'}
                 </button>
             </div>
-        </div>
+        </form>
     );
 }
 
-function formatSessionDateParts(startsAt) {
-    if (!startsAt) {
-        return { day: '--', monthYear: '', weekday: '' };
-    }
-    const isoDate = String(startsAt).slice(0, 10);
-    const parsed = new Date(`${isoDate}T00:00:00`);
-    if (Number.isNaN(parsed.getTime())) {
-        return { day: isoDate, monthYear: '', weekday: '' };
-    }
-    return {
-        day: String(parsed.getDate()).padStart(2, '0'),
-        monthYear: parsed.toLocaleDateString('en-US', {
-            month: 'short',
-            year: 'numeric',
-        }),
-        weekday: parsed.toLocaleDateString('en-US', { weekday: 'long' }),
-    };
-}
+function StepPricing({ registration, cloud9, onGoToStep }) {
+    const phases = cloud9?.phases || [];
+    const types = cloud9?.registration_types || [];
+    const guests = registration.guests || [];
+    const hasSpouse = guests.some((g) => g.guest_type === 'spouse' || g.relationship === 'Spouse');
+    const children = guests.filter((g) => g.guest_type === 'child' || g.relationship === 'Child');
 
-function StepSessions({ registration, conferenceSessions, onGoToStep }) {
-    const initialIds = (registration.sessions || []).map((s) => s.id);
     const { data, setData, post, processing, errors } = useForm({
-        session_ids: initialIds,
+        pricing_phase: registration.pricing_phase || 'goa_launch',
+        registration_type:
+            registration.registration_type || (hasSpouse ? 'rotarian_spouse' : 'rotarian'),
     });
 
-    const toggleSession = (id) => {
-        const exists = data.session_ids.includes(id);
-        setData(
-            'session_ids',
-            exists
-                ? data.session_ids.filter((item) => item !== id)
-                : [...data.session_ids, id],
-        );
-    };
+    const selectedTypeObj = useMemo(
+        () => types.find((t) => t.key === data.registration_type) || types[0],
+        [types, data.registration_type],
+    );
 
-    const selectedSessions = conferenceSessions.filter((s) =>
-        data.session_ids.includes(s.id),
+    const primaryFee = Number(selectedTypeObj?.prices?.[data.pricing_phase] ?? 0);
+
+    const child5To12Fee = Number(
+        types.find((t) => t.key === 'child_5_12')?.prices?.[data.pricing_phase] ?? 0,
     );
-    const selectedTotal = selectedSessions.reduce(
-        (sum, s) => sum + Number(s.price || 0),
-        0,
+    const rotarianFee = Number(
+        types.find((t) => t.key === 'rotarian')?.prices?.[data.pricing_phase] ?? 0,
     );
-    const displayCurrency =
-        selectedSessions[0]?.currency ||
-        conferenceSessions[0]?.currency ||
-        registration.currency ||
-        'USD';
+
+    const childrenBreakdown = useMemo(() => {
+        return children.map((child) => {
+            const age = computeAgeOnCutoff(child.date_of_birth);
+            let fee = 0;
+            let category = 'Up to 5 (Free)';
+            if (age !== null && age > 12) {
+                fee = rotarianFee;
+                category = 'Above 12 (Rotarian fee)';
+            } else if (age !== null && age >= 5) {
+                fee = child5To12Fee;
+                category = '5 to 12 (Child fee)';
+            }
+            return {
+                name: child.full_name,
+                category,
+                fee,
+            };
+        });
+    }, [children, child5To12Fee, rotarianFee]);
+
+    const childrenTotal = childrenBreakdown.reduce((sum, item) => sum + item.fee, 0);
+    const totalRegistrationCharge = primaryFee + childrenTotal;
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('registration.sessions'), { preserveScroll: true });
+        post(route('registration.pricing'));
     };
 
     return (
         <form onSubmit={submit} className="space-y-5">
-            <div>
-                <h2 className="text-xl font-bold text-[#1c1548]">
-                    3. Sessions
+            <div className="border-b border-slate-100 pb-3">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#b45309]">
+                    Step 3 of 4 · Registration Charges
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-[#1c1548]">
+                    4. Registration Charges
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                    Select any optional ticketed luncheons or preconvention
-                    sessions you wish to attend.
+                    Select your registration phase and category below.
                 </p>
             </div>
 
-            <div className="space-y-3">
-                {conferenceSessions.map((session) => {
-                    const checked = data.session_ids.includes(session.id);
-                    const soldOut = Boolean(session.is_sold_out);
-                    const dateParts = formatSessionDateParts(session.starts_at);
-                    const formattedPrice = Number(session.price || 0).toFixed(2);
-                    const sessionCurrency = session.currency || 'USD';
-
+            {/* Phase Selector Pills */}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {phases.map((phase) => {
+                    const active = data.pricing_phase === phase.key;
                     return (
-                        <label
-                            key={session.id}
-                            className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 transition-all sm:flex-nowrap ${
-                                soldOut
-                                    ? 'cursor-not-allowed border-slate-200 bg-slate-50/80'
-                                    : checked
-                                      ? 'cursor-pointer border-[#5d47c8] bg-[#f8f5ff] shadow-[0_6px_20px_rgba(93,71,200,0.08)]'
-                                      : 'cursor-pointer border-slate-200 bg-white hover:border-[#cfc3ee] hover:bg-[#fcfbff]'
+                        <button
+                            key={phase.key}
+                            type="button"
+                            onClick={() => setData('pricing_phase', phase.key)}
+                            className={`rounded-xl border p-3 text-left transition ${
+                                active
+                                    ? 'border-[#d97706] bg-amber-50 ring-2 ring-[#d97706]/25'
+                                    : 'border-slate-200 bg-white hover:border-slate-300'
                             }`}
                         >
-                            <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                                {/* Custom Checkbox */}
-                                <input
-                                    type="checkbox"
-                                    disabled={soldOut}
-                                    checked={checked}
-                                    onChange={() => toggleSession(session.id)}
-                                    className="sr-only"
-                                />
-                                <span
-                                    aria-hidden="true"
-                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
-                                        soldOut
-                                            ? 'border-slate-200 bg-slate-100 text-transparent'
-                                            : checked
-                                              ? 'border-[#5d47c8] bg-[#5d47c8] text-white shadow-sm'
-                                              : 'border-slate-300 bg-white text-transparent'
-                                    }`}
-                                >
-                                    <svg
-                                        className="h-3.5 w-3.5"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="3"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <polyline points="20 6 9 17 4 12" />
-                                    </svg>
-                                </span>
-
-                                {/* Date Badge */}
-                                <div
-                                    className={`flex w-14 shrink-0 flex-col items-center justify-center rounded-xl py-2 text-center transition ${
-                                        soldOut
-                                            ? 'bg-slate-100 text-slate-400'
-                                            : checked
-                                              ? 'bg-[#2a1650] text-white shadow-sm'
-                                              : 'border border-[#eae3fa] bg-[#f7f4fd] text-[#1c1548]'
-                                    }`}
-                                >
-                                    <span className="text-base font-extrabold leading-none">
-                                        {dateParts.day}
-                                    </span>
-                                    <span
-                                        className={`mt-1 text-[10px] font-medium leading-none ${
-                                            soldOut
-                                                ? 'text-slate-400'
-                                                : checked
-                                                  ? 'text-white/80'
-                                                  : 'text-slate-500'
-                                        }`}
-                                    >
-                                        {dateParts.monthYear}
-                                    </span>
-                                </div>
-
-                                {/* Session Details */}
-                                <div className="min-w-0 flex-1">
-                                    {dateParts.weekday && (
-                                        <p
-                                            className={`text-[11px] font-semibold ${
-                                                soldOut
-                                                    ? 'text-slate-400'
-                                                    : 'text-[#6c4ed9]'
-                                            }`}
-                                        >
-                                            {dateParts.weekday}
-                                        </p>
-                                    )}
-                                    <p
-                                        className={`mt-0.5 text-sm font-bold ${
-                                            soldOut
-                                                ? 'text-slate-400'
-                                                : 'text-[#1c1548]'
-                                        }`}
-                                    >
-                                        {session.title}
-                                    </p>
-
-                                    {soldOut ? (
-                                        <div className="mt-1 space-y-1">
-                                            <span className="inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-semibold text-rose-600">
-                                                Sold out
-                                            </span>
-                                            <p className="text-[11px] text-slate-400">
-                                                Please check back later for
-                                                updated availability.
-                                            </p>
-                                        </div>
-                                    ) : (
-                                        session.description && (
-                                            <p className="mt-0.5 text-xs text-slate-500">
-                                                {session.description}
-                                            </p>
-                                        )
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Right Price Pill */}
-                            <div
-                                className={`min-w-[116px] shrink-0 rounded-xl px-4 py-2 text-right transition ${
-                                    soldOut
-                                        ? 'border border-slate-200 bg-white text-slate-400'
-                                        : checked
-                                          ? 'bg-gradient-to-br from-[#f2c44d] to-[#e0a629] text-[#1c1548] shadow-sm'
-                                          : 'border border-[#f5dfa6] bg-[#fef7e6] text-[#7c5308]'
+                            <p
+                                className={`text-xs font-extrabold uppercase ${
+                                    active ? 'text-[#b45309]' : 'text-[#1c1548]'
                                 }`}
                             >
-                                <p
-                                    className={`text-base font-extrabold leading-tight ${
-                                        soldOut ? 'line-through' : ''
-                                    }`}
-                                >
-                                    {formattedPrice}{' '}
-                                    <span className="text-[11px] font-bold">
-                                        {sessionCurrency}
-                                    </span>
-                                </p>
-                                <p
-                                    className={`mt-0.5 text-[10px] font-medium ${
-                                        soldOut
-                                            ? 'text-slate-400'
-                                            : checked
-                                              ? 'text-[#1c1548]/80'
-                                              : 'text-[#8c6419]/80'
-                                    }`}
-                                >
-                                    {soldOut ? 'unavailable' : 'per person'}
-                                </p>
-                            </div>
-                        </label>
+                                {phase.label}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-slate-500">{phase.subtitle}</p>
+                        </button>
                     );
                 })}
             </div>
+            <InputError message={errors.pricing_phase} />
 
-            {/* Selected Sessions Summary Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#200e42] px-5 py-3.5 text-white shadow-sm">
-                <div>
-                    <p className="text-xs font-bold text-white">
-                        {selectedSessions.length}{' '}
-                        {selectedSessions.length === 1
-                            ? 'session'
-                            : 'sessions'}{' '}
-                        selected
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-white/70">
-                        Added to your registration total
-                    </p>
-                </div>
-                <p className="text-lg font-extrabold text-[#ffd86b]">
-                    {selectedTotal.toFixed(2)}{' '}
-                    <span className="text-xs font-bold text-white/90">
-                        {displayCurrency}
+            {/* Pricing Matrix Table matching PDF Page 1 */}
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+                <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+                    <thead>
+                        <tr className="bg-[#0e2a5c] text-white">
+                            <th className="px-4 py-3 font-bold uppercase tracking-wider">
+                                Registration Type
+                            </th>
+                            {phases.map((phase) => {
+                                const isSelectedPhase = data.pricing_phase === phase.key;
+                                return (
+                                    <th
+                                        key={phase.key}
+                                        onClick={() => setData('pricing_phase', phase.key)}
+                                        className={`cursor-pointer px-3 py-3 text-center transition ${
+                                            isSelectedPhase
+                                                ? 'bg-[#e3a72f] text-[#0e2a5c]'
+                                                : 'hover:bg-white/10'
+                                        }`}
+                                    >
+                                        <div className="font-extrabold uppercase">
+                                            {phase.label}
+                                        </div>
+                                        <div className="mt-0.5 text-[10px] font-medium opacity-90">
+                                            {phase.subtitle}
+                                        </div>
+                                    </th>
+                                );
+                            })}
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 bg-white">
+                        {types.map((type) => {
+                            const selected = data.registration_type === type.key;
+                            return (
+                                <tr
+                                    key={type.key}
+                                    onClick={() => setData('registration_type', type.key)}
+                                    className={`cursor-pointer transition ${
+                                        selected ? 'bg-amber-50/70' : 'hover:bg-slate-50'
+                                    }`}
+                                >
+                                    <td className="px-4 py-3 font-semibold text-slate-900">
+                                        <label className="flex cursor-pointer items-center gap-2.5">
+                                            <input
+                                                type="radio"
+                                                name="registration_type"
+                                                checked={selected}
+                                                onChange={() =>
+                                                    setData('registration_type', type.key)
+                                                }
+                                                className="h-4 w-4 border-slate-300 text-[#5b2d86] focus:ring-[#5b2d86]"
+                                            />
+                                            <span>{type.label}</span>
+                                        </label>
+                                    </td>
+                                    {phases.map((phase) => {
+                                        const isSelectedCell =
+                                            selected && data.pricing_phase === phase.key;
+                                        return (
+                                            <td
+                                                key={phase.key}
+                                                className={`px-3 py-3 text-center font-semibold ${
+                                                    isSelectedCell
+                                                        ? 'bg-amber-100/90 font-extrabold text-[#1c1548]'
+                                                        : data.pricing_phase === phase.key
+                                                          ? 'bg-amber-50/40 text-slate-900'
+                                                          : 'text-slate-700'
+                                                }`}
+                                            >
+                                                {formatInr(type.prices[phase.key])}
+                                            </td>
+                                        );
+                                    })}
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+            <InputError message={errors.registration_type} />
+
+            <p className="text-xs text-slate-600">
+                <span className="font-bold text-amber-600">◆</span> Rotarian + Spouse applies to a
+                Rotarian with a non-Rotarian spouse, or a couple who are both Rotarians.
+            </p>
+
+            {/* Charge Breakdown */}
+            <div className="rounded-2xl border border-[#1c1548]/15 bg-[#1c1548]/[0.03] p-4">
+                <div className="flex items-center justify-between text-xs text-slate-700">
+                    <span>
+                        Selected Category:{' '}
+                        <strong className="text-[#1c1548]">{selectedTypeObj?.label}</strong>
                     </span>
-                </p>
+                    <span className="font-bold text-[#1c1548]">{formatInr(primaryFee)}</span>
+                </div>
+
+                {childrenBreakdown.length > 0 && (
+                    <div className="mt-2 space-y-1 border-t border-slate-200/80 pt-2">
+                        {childrenBreakdown.map((c, idx) => (
+                            <div
+                                key={idx}
+                                className="flex items-center justify-between text-xs text-slate-600"
+                            >
+                                <span>
+                                    Child: {c.name} ({c.category})
+                                </span>
+                                <span className="font-semibold text-slate-800">
+                                    {formatInr(c.fee)}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                <div className="mt-2.5 flex items-center justify-between border-t border-slate-200 pt-2.5 text-sm font-extrabold text-[#1c1548]">
+                    <span>Total Registration Charges</span>
+                    <span>{formatInrAmount(totalRegistrationCharge)}</span>
+                </div>
             </div>
 
-            <InputError message={errors.session_ids} />
-
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <button
                     type="button"
                     onClick={() => onGoToStep(2)}
-                    className="rounded-xl border border-slate-200 bg-slate-100 px-5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+                    className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                     ← Back
                 </button>
                 <button
                     type="submit"
                     disabled={processing}
-                    className="rounded-xl bg-[#2a1650] px-6 py-2.5 text-xs font-semibold text-white shadow-md transition hover:bg-[#3d2370] disabled:opacity-60"
+                    className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#5b2d86] to-[#1c1548] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
                 >
-                    {processing ? 'Saving...' : 'Save and continue →'}
+                    {processing ? 'Saving...' : 'Save & Continue to Select Hotel →'}
                 </button>
             </div>
         </form>
     );
 }
 
-function StepSummary({ registration, user, onGoToStep }) {
+function StepSelectHotel({ registration, cloud9, onGoToStep }) {
+    const hotels = cloud9?.hotels || [];
+
     const { data, setData, post, processing, errors } = useForm({
-        accept_policies: Boolean(registration.accepted_policies_at),
+        hotel_option: registration.hotel_option || '',
+        hotel_rooms: registration.hotel_option ? Math.max(1, Number(registration.hotel_rooms || 1)) : 0,
     });
+
+    const selectedHotel = useMemo(
+        () => hotels.find((h) => h.key === data.hotel_option) || null,
+        [hotels, data.hotel_option],
+    );
+
+    const roomsCount = data.hotel_option ? Math.max(1, Number(data.hotel_rooms || 1)) : 0;
+    const hotelAmount = selectedHotel ? selectedHotel.total_per_room * roomsCount : 0;
+    const regCharge = Number(registration.registration_charge || 0);
+    const grandTotal = regCharge + hotelAmount;
+
+    const selectHotel = (key) => {
+        if (data.hotel_option === key) {
+            setData({ hotel_option: '', hotel_rooms: 0 });
+        } else {
+            setData({
+                hotel_option: key,
+                hotel_rooms: Math.max(1, Number(data.hotel_rooms || 1)),
+            });
+        }
+    };
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('registration.summary'), { preserveScroll: true });
+        post(route('registration.hotel'));
     };
-
-    const guests = registration.guests || [];
-    const sessions = registration.sessions || [];
 
     return (
         <form onSubmit={submit} className="space-y-5">
-            <div>
-                <h2 className="text-xl font-bold text-[#1c1548]">4. Summary</h2>
-                <p className="mt-1 text-xs text-slate-500">
-                    Review your charges and accept the conference notices below.
+            <div className="border-b border-slate-100 pb-3">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#b45309]">
+                    Step 4 of 4 · Optional Stay (7 to 9 January 2028, 2 nights)
                 </p>
+                <h2 className="mt-1 text-xl font-bold text-[#1c1548]">
+                    Hotel Options <span className="text-sm font-normal text-slate-500">(optional · tick one)</span>
+                </h2>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-slate-200">
-                <div className="bg-slate-50 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#49328a]">
-                    {user?.name} — Itemized Charges
-                </div>
-                <table className="w-full text-left text-xs">
-                    <thead className="border-y border-slate-200 bg-white text-slate-500">
-                        <tr>
-                            <th className="px-4 py-2.5 font-semibold">Item</th>
-                            <th className="px-4 py-2.5 text-right font-semibold">
-                                Price
+            <div className="overflow-x-auto rounded-2xl border border-rose-200/80 shadow-sm">
+                <table className="min-w-full divide-y divide-rose-100 text-left text-xs">
+                    <thead>
+                        <tr className="bg-[#9f1239] text-white">
+                            <th className="px-4 py-3 font-bold uppercase tracking-wider">
+                                Hotel (km from venue)
                             </th>
-                            <th className="px-4 py-2.5 text-right font-semibold">
-                                Due
+                            <th className="px-3 py-3 text-center font-bold uppercase tracking-wider">
+                                Per Room / Night
+                            </th>
+                            <th className="px-3 py-3 text-center font-bold uppercase tracking-wider">
+                                Total Per Room (2 nights, incl. GST)
+                            </th>
+                            <th className="px-3 py-3 text-center font-bold uppercase tracking-wider">
+                                Rooms
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 bg-white text-slate-800">
-                        <tr>
-                            <td className="px-4 py-3 font-medium">
-                                Rotary Conference Delegate Registration
-                            </td>
-                            <td className="px-4 py-3 text-right">
-                                {formatMoney(
-                                    registration.base_fee,
-                                    registration.currency,
-                                )}
-                            </td>
-                            <td className="px-4 py-3 text-right">
-                                {formatMoney(
-                                    registration.base_fee,
-                                    registration.currency,
-                                )}
-                            </td>
-                        </tr>
-                        {guests.map((guest) => (
-                            <tr key={guest.id}>
-                                <td className="px-4 py-3">
-                                    Guest: {guest.full_name}
-                                </td>
-                                <td className="px-4 py-3 text-right">
-                                    {formatMoney(
-                                        guest.fee,
-                                        registration.currency,
-                                    )}
-                                </td>
-                                <td className="px-4 py-3 text-right">
-                                    {formatMoney(
-                                        guest.fee,
-                                        registration.currency,
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
-                        {sessions.map((session) => (
-                            <tr key={session.id}>
-                                <td className="px-4 py-3">
-                                    Session: {session.title}
-                                </td>
-                                <td className="px-4 py-3 text-right">
-                                    {formatMoney(
-                                        session.pivot?.price_at_booking ??
-                                            session.price,
-                                        registration.currency,
-                                    )}
-                                </td>
-                                <td className="px-4 py-3 text-right">
-                                    {formatMoney(
-                                        session.pivot?.price_at_booking ??
-                                            session.price,
-                                        registration.currency,
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
+                    <tbody className="divide-y divide-rose-100 bg-white">
+                        {hotels.map((hotel) => {
+                            const selected = data.hotel_option === hotel.key;
+                            return (
+                                <tr
+                                    key={hotel.key}
+                                    onClick={() => selectHotel(hotel.key)}
+                                    className={`cursor-pointer transition ${
+                                        selected ? 'bg-rose-50/80' : 'hover:bg-slate-50'
+                                    }`}
+                                >
+                                    <td className="px-4 py-3.5 font-semibold text-slate-900">
+                                        <label className="flex cursor-pointer items-center gap-2.5">
+                                            <input
+                                                type="checkbox"
+                                                checked={selected}
+                                                onChange={() => selectHotel(hotel.key)}
+                                                onClick={(e) => e.stopPropagation()}
+                                                className="h-4 w-4 rounded border-slate-300 text-[#9f1239] focus:ring-[#9f1239]"
+                                            />
+                                            <span>
+                                                {hotel.name}{' '}
+                                                <span className="font-normal text-slate-500">
+                                                    ({hotel.distance})
+                                                </span>
+                                            </span>
+                                        </label>
+                                    </td>
+                                    <td className="px-3 py-3.5 text-center text-slate-700">
+                                        {hotel.per_night_label}
+                                    </td>
+                                    <td className="px-3 py-3.5 text-center font-bold text-[#9f1239]">
+                                        {formatInrAmount(hotel.total_per_room)}
+                                    </td>
+                                    <td
+                                        className="px-3 py-2 text-center"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        {selected ? (
+                                            <input
+                                                type="number"
+                                                min={1}
+                                                max={20}
+                                                value={roomsCount}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'hotel_rooms',
+                                                        Math.max(1, Number(e.target.value || 1)),
+                                                    )
+                                                }
+                                                className="h-9 w-20 rounded-lg border border-rose-300 bg-white px-2 text-center text-sm font-bold text-slate-900 focus:border-[#9f1239] focus:ring-2 focus:ring-[#9f1239]/20"
+                                            />
+                                        ) : (
+                                            <span className="text-slate-300">—</span>
+                                        )}
+                                    </td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
-                    <tfoot className="border-t border-slate-200 bg-slate-50 font-bold text-[#1c1548]">
-                        <tr>
-                            <td className="px-4 py-3" colSpan={2}>
-                                Total Due
-                            </td>
-                            <td className="px-4 py-3 text-right text-sm">
-                                {formatMoney(
-                                    registration.total_amount,
-                                    registration.currency,
-                                )}
-                            </td>
-                        </tr>
-                    </tfoot>
                 </table>
             </div>
 
-            {/* Policy Notices */}
-            <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-600">
-                <div>
-                    <p className="font-bold text-slate-900">
-                        Personal Data Sharing
-                    </p>
-                    <p>
-                        Your personal data will be used for official Rotary
-                        conference operations, name badges, and event updates.
-                    </p>
-                </div>
-                <div>
-                    <p className="font-bold text-slate-900">
-                        Photography Release &amp; Code of Conduct
-                    </p>
-                    <p>
-                        By attending, you consent to event photography/recording
-                        and agree to abide by the Rotary Code of Conduct and
-                        Privacy Policy.
-                    </p>
-                </div>
-                <label className="flex cursor-pointer items-start gap-2.5 pt-1 text-slate-800">
-                    <input
-                        type="checkbox"
-                        checked={data.accept_policies}
-                        onChange={(e) =>
-                            setData('accept_policies', e.target.checked)
-                        }
-                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#5b2d86] focus:ring-[#5b2d86]"
-                    />
-                    <span className="font-medium">
-                        By checking this box, I verify that I have read and
-                        agree to the notices above, to the use of my data, and
-                        to the cancellation policy.
-                    </span>
-                </label>
-                <InputError message={errors.accept_policies} />
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs">
+                <span className="text-slate-600">
+                    {selectedHotel
+                        ? `Selected: ${selectedHotel.name} × ${roomsCount} room(s)`
+                        : 'No hotel selected (optional)'}
+                </span>
+                {selectedHotel && (
+                    <button
+                        type="button"
+                        onClick={() => setData({ hotel_option: '', hotel_rooms: 0 })}
+                        className="font-semibold text-rose-600 hover:text-rose-700"
+                    >
+                        Clear hotel selection
+                    </button>
+                )}
+            </div>
+            <InputError message={errors.hotel_option || errors.hotel_rooms} />
+
+            {/* Note from PDF Page 1 */}
+            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-950">
+                <p>
+                    <strong>Note:</strong> The hotel room prices shown are Early bird prices and
+                    are subject to change as per the hotel&apos;s policy. Charges are for up to two
+                    adults, with breakfast; an extra bed is charged separately for every person
+                    above the age of 5. <strong>Very limited rooms: first come, first served;</strong>{' '}
+                    early applicants get priority.
+                </p>
             </div>
 
-            <div className="flex items-center justify-between pt-2">
+            {/* Totals Summary */}
+            <div className="space-y-2 rounded-2xl border border-[#1c1548]/15 bg-[#1c1548]/[0.03] p-4 text-xs">
+                <div className="flex items-center justify-between text-slate-700">
+                    <span>Registration Charges</span>
+                    <span className="font-bold text-slate-900">{formatInrAmount(regCharge)}</span>
+                </div>
+                <div className="flex items-center justify-between text-slate-700">
+                    <span>Total hotel amount (total per room × rooms)</span>
+                    <span className="font-bold text-[#9f1239]">{formatInrAmount(hotelAmount)}</span>
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-200 pt-2 text-sm font-extrabold text-[#1c1548]">
+                    <span>Total Amount (Steps 1–4)</span>
+                    <span>{formatInrAmount(grandTotal)}</span>
+                </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <button
                     type="button"
                     onClick={() => onGoToStep(3)}
-                    className="rounded-xl border border-slate-200 bg-slate-100 px-5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+                    className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                     ← Back
                 </button>
                 <button
                     type="submit"
                     disabled={processing}
-                    className="rounded-xl bg-gradient-to-r from-[#2a1650] to-[#5b2d86] px-6 py-2.5 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
+                    className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#5b2d86] to-[#1c1548] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
                 >
-                    {processing ? 'Saving...' : 'Save and continue →'}
+                    {processing ? 'Saving...' : 'Save Hotel Selection'}
                 </button>
             </div>
         </form>
     );
 }
 
-function StepPayment({ registration, onGoToStep }) {
-    const [showPayLaterModal, setShowPayLaterModal] = useState(false);
-
-    const { data, setData, post, processing, errors } = useForm({
-        currency: registration.currency || 'USD',
-        payment_option: registration.payment_option || 'pay_now',
-        card_type: 'Visa',
-    });
-
-    const submitPayment = (optionOverride = null) => {
-        if (optionOverride) {
-            setData('payment_option', optionOverride);
-        }
-
-        post(route('registration.payment'), {
-            preserveScroll: true,
-            onFinish: () => setShowPayLaterModal(false),
-        });
-    };
-
-    const handleContinueClick = (e) => {
-        e.preventDefault();
-        if (data.payment_option === 'pay_later') {
-            setShowPayLaterModal(true);
-            return;
-        }
-        submitPayment();
-    };
-
-    return (
-        <div className="space-y-5">
-            <div>
-                <h2 className="text-xl font-bold text-[#1c1548]">
-                    5. Make Payment
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                    Choose your preferred currency and payment option.
-                </p>
-            </div>
-
-            <form onSubmit={handleContinueClick} className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                        <label
-                            htmlFor="currency"
-                            className="mb-1 block text-xs font-semibold text-slate-700"
-                        >
-                            Select Currency
-                        </label>
-                        <select
-                            id="currency"
-                            value={data.currency}
-                            onChange={(e) =>
-                                setData('currency', e.target.value)
-                            }
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm text-slate-900"
-                        >
-                            <option value="USD">US Dollar (USD)</option>
-                            <option value="INR">Indian Rupee (INR)</option>
-                        </select>
-                        <InputError message={errors.currency} className="mt-1" />
-                    </div>
-
-                    <div className="flex flex-col justify-center rounded-2xl border border-[#5b2d86]/20 bg-[#5b2d86]/[0.04] px-4 py-3">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                            Payment Total
-                        </span>
-                        <span className="text-lg font-bold text-[#1c1548]">
-                            {formatMoney(
-                                registration.total_amount,
-                                data.currency,
-                            )}
-                        </span>
-                    </div>
-                </div>
-
-                <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#49328a]">
-                        Payment Option
-                    </p>
-                    <p className="text-xs text-slate-500">
-                        If you choose to pay later, you may be subject to
-                        higher onsite rates and will not be registered for
-                        ticketed events until paid.
-                    </p>
-
-                    <div className="space-y-2.5 pt-1">
-                        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-white p-3.5">
-                            <div className="flex items-center gap-2.5">
-                                <input
-                                    type="radio"
-                                    name="payment_option"
-                                    value="pay_now"
-                                    checked={data.payment_option === 'pay_now'}
-                                    onChange={() =>
-                                        setData('payment_option', 'pay_now')
-                                    }
-                                    className="text-[#5b2d86] focus:ring-[#5b2d86]"
-                                />
-                                <span className="text-sm font-semibold text-slate-900">
-                                    Pay now
-                                </span>
-                            </div>
-                            {data.payment_option === 'pay_now' && (
-                                <select
-                                    value={data.card_type}
-                                    onChange={(e) =>
-                                        setData('card_type', e.target.value)
-                                    }
-                                    className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-800"
-                                >
-                                    <option value="Visa">Visa</option>
-                                    <option value="Mastercard">
-                                        Mastercard
-                                    </option>
-                                    <option value="American Express">
-                                        American Express
-                                    </option>
-                                    <option value="RuPay / UPI">
-                                        RuPay / UPI
-                                    </option>
-                                </select>
-                            )}
-                        </label>
-
-                        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5">
-                            <input
-                                type="radio"
-                                name="payment_option"
-                                value="pay_later"
-                                checked={data.payment_option === 'pay_later'}
-                                onChange={() =>
-                                    setData('payment_option', 'pay_later')
-                                }
-                                className="text-[#5b2d86] focus:ring-[#5b2d86]"
-                            />
-                            <span className="text-sm font-semibold text-slate-900">
-                                Pay Later
-                            </span>
-                        </label>
-                    </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-2">
-                    <button
-                        type="button"
-                        onClick={() => onGoToStep(4)}
-                        className="rounded-xl border border-slate-200 bg-slate-100 px-5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
-                    >
-                        ← Back
-                    </button>
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="rounded-xl bg-gradient-to-r from-[#2a1650] to-[#5b2d86] px-6 py-2.5 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
-                    >
-                        {processing ? 'Processing...' : 'Continue →'}
-                    </button>
-                </div>
-            </form>
-
-            {/* Pay Later Warning Modal */}
-            {showPayLaterModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-                    <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-                        <div className="flex items-center justify-between bg-[#2a1650] px-5 py-3.5 text-white">
-                            <h3 className="text-sm font-bold">Pay Later</h3>
-                            <button
-                                type="button"
-                                onClick={() => setShowPayLaterModal(false)}
-                                className="text-white/75 hover:text-white"
-                            >
-                                ✕
-                            </button>
-                        </div>
-                        <div className="space-y-3 p-5 text-xs leading-relaxed text-slate-600">
-                            <div>
-                                <p className="font-bold text-slate-900">
-                                    Warning
-                                </p>
-                                <p className="mt-1">
-                                    If you choose to Pay Later, you will not be
-                                    registered for ticketed events. To avoid
-                                    this you must pay for your registration now.
-                                </p>
-                            </div>
-                            <div>
-                                <p className="font-bold text-slate-900">
-                                    Currency restriction rules
-                                </p>
-                                <p className="mt-1">
-                                    To avoid possible late fees, registrants
-                                    outside currency-restricted countries are
-                                    encouraged to pay online or at their local
-                                    International Office before the deadline.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="flex justify-end gap-2.5 border-t border-slate-100 bg-slate-50 px-5 py-3.5">
-                            <button
-                                type="button"
-                                disabled={processing}
-                                onClick={() => submitPayment('pay_later')}
-                                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                            >
-                                Continue to pay later
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setData('payment_option', 'pay_now');
-                                    setShowPayLaterModal(false);
-                                }}
-                                className="rounded-xl bg-[#2a1650] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3e2273]"
-                            >
-                                Pay now
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-}
-
-function StepConfirmation({ registration, user }) {
-    const isPaid = registration.payment_status === 'paid';
-    const isFinalSubmitted = Boolean(registration.final_submitted_at);
-    const { post, processing } = useForm({});
-
-    const handleFinalSubmit = () => {
-        post(route('registration.final-submit'), {
-            preserveScroll: true,
-        });
-    };
-
-    return (
-        <div className="space-y-5">
-            <div
-                className={`rounded-2xl border p-6 ${
-                    isPaid
-                        ? 'border-emerald-200 bg-emerald-50/70'
-                        : 'border-amber-200 bg-amber-50/70'
-                }`}
-            >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                                isPaid
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : 'bg-amber-100 text-amber-800'
-                            }`}
-                        >
-                            {isPaid
-                                ? '✓ Registration Confirmed & Paid'
-                                : 'Submitted — Payment Pending'}
-                        </span>
-                        <h2 className="mt-3 text-2xl font-bold text-[#1c1548]">
-                            {registration.registration_code}
-                        </h2>
-                        <p className="mt-1 text-xs text-slate-600">
-                            Delegate: <strong>{user?.name}</strong> (
-                            {user?.email})
-                        </p>
-                    </div>
-
-                    <div className="text-left sm:text-right">
-                        <p className="text-xs text-slate-500">Total Amount</p>
-                        <p className="text-xl font-bold text-[#1c1548]">
-                            {formatMoney(
-                                registration.total_amount,
-                                registration.currency,
-                            )}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 text-xs">
-                    <p className="font-bold uppercase tracking-wider text-[#49328a]">
-                        Personal &amp; Emergency Info
-                    </p>
-                    <p className="mt-2 font-semibold text-slate-900">
-                        Badge Name: {registration.call_name}
-                    </p>
-                    <p className="mt-1 text-slate-600">
-                        {registration.address_line}, {registration.city},{' '}
-                        {registration.state} {registration.postal_code},{' '}
-                        {registration.country}
-                    </p>
-                    <p className="mt-1 text-slate-600">
-                        Emergency: {registration.emergency_contact_name} (
-                        {registration.emergency_contact_phone})
-                    </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 text-xs">
-                    <p className="font-bold uppercase tracking-wider text-[#49328a]">
-                        Guests &amp; Sessions
-                    </p>
-                    <p className="mt-2 text-slate-700">
-                        Guests added:{' '}
-                        <strong>{(registration.guests || []).length}</strong>
-                    </p>
-                    <p className="mt-1 text-slate-700">
-                        Sessions selected:{' '}
-                        <strong>{(registration.sessions || []).length}</strong>
-                    </p>
-                    <p className="mt-1 text-slate-700">
-                        Payment Option:{' '}
-                        <strong className="uppercase">
-                            {registration.payment_option?.replace('_', ' ')}
-                        </strong>
-                    </p>
-                </div>
-            </div>
-
-            {!isFinalSubmitted && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
-                    Review your details carefully. After clicking{' '}
-                    <strong>Final Submit</strong>, your registration will be
-                    locked and no further changes will be allowed.
-                </div>
-            )}
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <Link
-                    href={route('dashboard')}
-                    className="rounded-xl bg-gradient-to-r from-[#2a1650] to-[#5b2d86] px-6 py-2.5 text-sm font-semibold text-white shadow-md transition hover:opacity-95"
-                >
-                    Go to Attendee Dashboard →
-                </Link>
-
-                {isFinalSubmitted ? (
-                    <div className="flex flex-wrap items-center gap-2.5">
-                        <a
-                            href={route('registration.confirmation-pdf')}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f2bd48] to-[#ffdc8a] px-4 py-2.5 text-xs font-bold text-[#081230] shadow-md transition hover:brightness-105"
-                        >
-                            <svg
-                                className="h-4 w-4"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.2"
-                            >
-                                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16" />
-                            </svg>
-                            <span>Download Registration PDF</span>
-                        </a>
-                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700">
-                            ✓ Final Submitted (Locked)
-                        </span>
-                    </div>
-                ) : (
-                    <button
-                        type="button"
-                        disabled={processing}
-                        onClick={handleFinalSubmit}
-                        className="rounded-xl bg-gradient-to-r from-[#f2bd48] to-[#ffdc8a] px-6 py-2.5 text-xs font-bold text-[#081230] shadow-md transition hover:brightness-105 disabled:opacity-60"
-                    >
-                        {processing ? 'Submitting...' : 'Final Submit ✓'}
-                    </button>
-                )}
-            </div>
-        </div>
-    );
-}
-
-export default function Index({
+export default function RegistrationIndex({
     registration,
-    conferenceSessions,
-    pricing = { base_fee: 795, guest_fee: 150, currency: 'USD' },
+    cloud9,
     activeStep,
     status,
 }) {
-    const { auth, countries = [] } = usePage().props;
+    const { auth } = usePage().props;
     const user = auth.user;
-    const countryOptions =
-        countries.length > 0
-            ? countries.map((c) => c.name)
-            : FALLBACK_COUNTRIES;
-
-    const isFinalSubmitted = Boolean(registration.final_submitted_at);
 
     const goToStep = (step) => {
-        if (isFinalSubmitted || step > registration.current_step) return;
+        if (step > registration.current_step) return;
         router.get(
             route('registration.index', { step }),
             {},
@@ -1647,32 +1188,19 @@ export default function Index({
         );
     };
 
-    const activeMenu =
-        activeStep === 5
-            ? 'payments'
-            : activeStep === 3
-              ? 'agenda'
-              : activeStep === 2
-                ? 'guests'
-                : 'registration';
-
     return (
         <>
-            <Head title="Conference Registration" />
+            <Head title="Conference Registration · Cloud 9" />
 
             <DelegateHubLayout
-                active={activeMenu}
-                title="Conference Registration"
-                subtitle="Complete all 6 steps to confirm your delegate pass."
-                registrationStep={registration.current_step}
+                active="registration"
+                title="Cloud 9 Registration"
+                subtitle="Rotary District Conference 2028 · 7–9 Jan 2028 · Birla Auditorium, Jaipur"
+                registrationStep={Math.min(4, registration.current_step)}
                 isConfirmed={registration.status !== 'draft'}
                 headerActions={
                     <span className="rounded-full border border-[#f2bd48]/40 bg-[#f2bd48]/15 px-3.5 py-1.5 text-xs font-bold text-[#f2bd48]">
-                        Total:{' '}
-                        {formatMoney(
-                            registration.total_amount,
-                            registration.currency,
-                        )}
+                        Total: {formatInrAmount(registration.total_amount)}
                     </span>
                 }
             >
@@ -1691,36 +1219,30 @@ export default function Index({
                         )}
 
                         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                            {/* 6-Step Glass Sidebar */}
+                            {/* 4-Step Sidebar */}
                             <div className="lg:col-span-3">
                                 <div
-                                    className={`grid grid-cols-2 gap-2 rounded-[20px] border p-3 backdrop-blur-xl sm:grid-cols-3 lg:grid-cols-1 ${
+                                    className={`grid grid-cols-2 gap-2 rounded-[20px] border p-3 backdrop-blur-xl sm:grid-cols-4 lg:grid-cols-1 ${
                                         isLight
                                             ? 'border-slate-200/90 bg-white/80 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
                                             : 'border-white/15 bg-white/[0.075] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
                                     }`}
                                 >
                                     {STEPS.map((step) => {
-                                        const unlocked = isFinalSubmitted
-                                            ? step.id === 6
-                                            : step.id <=
-                                              registration.current_step;
+                                        const unlocked = step.id <= registration.current_step;
                                         const active = step.id === activeStep;
                                         const completed =
-                                            step.id <
-                                                registration.current_step ||
-                                            (step.id === 6 &&
-                                                registration.status !==
-                                                    'draft');
+                                            step.id < registration.current_step ||
+                                            (step.id === 4 &&
+                                                registration.current_step >= 4 &&
+                                                registration.registration_type !== null);
 
                                         return (
                                             <button
                                                 key={step.id}
                                                 type="button"
                                                 disabled={!unlocked}
-                                                onClick={() =>
-                                                    goToStep(step.id)
-                                                }
+                                                onClick={() => goToStep(step.id)}
                                                 className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
                                                     active
                                                         ? isLight
@@ -1748,13 +1270,9 @@ export default function Index({
                                                                 : 'bg-white/10 text-white/70'
                                                     }`}
                                                 >
-                                                    {completed && !active
-                                                        ? '✓'
-                                                        : step.id}
+                                                    {completed && !active ? '✓' : step.id}
                                                 </span>
-                                                <span className="truncate">
-                                                    {step.title}
-                                                </span>
+                                                <span className="truncate">{step.title}</span>
                                             </button>
                                         );
                                     })}
@@ -1770,43 +1288,26 @@ export default function Index({
                                 }`}
                             >
                                 {activeStep === 1 && (
-                                    <StepPersonalInfo
-                                        registration={registration}
-                                        user={user}
-                                        countryOptions={countryOptions}
-                                    />
+                                    <StepPersonalDetails registration={registration} user={user} />
                                 )}
                                 {activeStep === 2 && (
-                                    <StepGuests
+                                    <StepAccompanying
                                         registration={registration}
-                                        guestFee={pricing?.guest_fee ?? 150}
                                         onGoToStep={goToStep}
                                     />
                                 )}
                                 {activeStep === 3 && (
-                                    <StepSessions
+                                    <StepPricing
                                         registration={registration}
-                                        conferenceSessions={conferenceSessions}
+                                        cloud9={cloud9}
                                         onGoToStep={goToStep}
                                     />
                                 )}
                                 {activeStep === 4 && (
-                                    <StepSummary
+                                    <StepSelectHotel
                                         registration={registration}
-                                        user={user}
+                                        cloud9={cloud9}
                                         onGoToStep={goToStep}
-                                    />
-                                )}
-                                {activeStep === 5 && (
-                                    <StepPayment
-                                        registration={registration}
-                                        onGoToStep={goToStep}
-                                    />
-                                )}
-                                {activeStep === 6 && (
-                                    <StepConfirmation
-                                        registration={registration}
-                                        user={user}
                                     />
                                 )}
                             </div>

@@ -1,4 +1,4 @@
-import AdminSidebar from '@/Components/AdminSidebar';
+import AdminHubLayout from '@/Layouts/AdminHubLayout';
 import { Head, Link } from '@inertiajs/react';
 
 export default function Show({ registration }) {
@@ -9,17 +9,23 @@ export default function Show({ registration }) {
     const payments = registration.payments || [];
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#23cdb0] via-[#5d47c8] to-[#b867d4] p-3 sm:p-6 lg:p-10">
-            <Head
-                title={`Registration ${registration.registration_code || `#${registration.id}`}`}
-            />
+        <AdminHubLayout
+            active="registrations"
+            title={user?.name || registration.call_name || 'Registration Detail'}
+            subtitle={`Registration ${registration.registration_code || `#${registration.id}`}`}
+        >
+            {({ isLight }) => (
+                <div
+                    className={`rounded-[20px] border bg-white p-5 text-slate-900 sm:p-7 ${
+                        isLight
+                            ? 'border-slate-200/90 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
+                            : 'border-white/15 shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
+                    }`}
+                >
+                    <Head
+                        title={`Registration ${registration.registration_code || `#${registration.id}`}`}
+                    />
 
-            <div className="relative mx-auto flex max-w-[1260px] flex-col overflow-visible rounded-[28px] bg-white shadow-[0_30px_80px_rgba(29,17,72,0.32)] lg:flex-row">
-                {/* Floating Purple Pill Sidebar */}
-                <AdminSidebar active="registrations" />
-
-                {/* Main Content */}
-                <main className="flex-1 p-5 sm:p-8 lg:p-10">
                     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
                         <div>
                             <div className="flex flex-wrap items-center gap-2.5">
@@ -341,8 +347,8 @@ export default function Show({ registration }) {
                             </div>
                         )}
                     </div>
-                </main>
-            </div>
-        </div>
+                </div>
+            )}
+        </AdminHubLayout>
     );
 }

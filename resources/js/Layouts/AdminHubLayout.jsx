@@ -1,0 +1,350 @@
+import TechnologyPartner from '@/Components/TechnologyPartner';
+import { Link, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+
+function getInitials(name = 'A') {
+    return (
+        name
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0].toUpperCase())
+            .join('') || 'A'
+    );
+}
+
+const ADMIN_NAV_ITEMS = [
+    {
+        id: 'overview',
+        label: 'Overview',
+        routeName: 'admin.dashboard',
+        icon: (
+            <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <rect x="3" y="3" width="7" height="9" rx="2" />
+                <rect x="14" y="3" width="7" height="5" rx="2" />
+                <rect x="14" y="12" width="7" height="9" rx="2" />
+                <rect x="3" y="16" width="7" height="5" rx="2" />
+            </svg>
+        ),
+    },
+    {
+        id: 'registrations',
+        label: 'Registrations',
+        routeName: 'admin.registrations.index',
+        icon: (
+            <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                <path d="M14 3v5h5M9 13h6M9 17h4" />
+            </svg>
+        ),
+    },
+    {
+        id: 'pricing',
+        label: 'Pricing',
+        routeName: 'admin.pricing.index',
+        icon: (
+            <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <rect x="3" y="5" width="18" height="14" rx="3" />
+                <path d="M3 10h18" />
+            </svg>
+        ),
+    },
+    {
+        id: 'hotels',
+        label: 'Hotels',
+        routeName: 'admin.hotels.index',
+        icon: (
+            <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M3 21h18" />
+                <path d="M5 21V7l7-4 7 4v14" />
+                <path d="M9 10h2M13 10h2M9 14h2M13 14h2" />
+            </svg>
+        ),
+    },
+];
+
+export default function AdminHubLayout({
+    active = 'overview',
+    title = 'Admin Dashboard',
+    subtitle = 'Rotary District Conference 2028 · Cloud 9',
+    headerActions = null,
+    onSelect = null,
+    children,
+}) {
+    const { auth } = usePage().props;
+    const admin = auth?.admin;
+
+    const [theme, setTheme] = useState(() => {
+        if (typeof window === 'undefined') return 'dark';
+        return localStorage.getItem('rotary_hub_theme') === 'light'
+            ? 'light'
+            : 'dark';
+    });
+
+    const isLight = theme === 'light';
+
+    const toggleTheme = () => {
+        setTheme((prev) => {
+            const next = prev === 'dark' ? 'light' : 'dark';
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('rotary_hub_theme', next);
+            }
+            return next;
+        });
+    };
+
+    const navItemClass = (id) => {
+        const isActive = active === id;
+        const base =
+            'relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-[10px] transition md:flex-none md:flex-row md:justify-start md:gap-2.5 md:px-3 md:py-2.5 md:text-[13px]';
+
+        if (isLight) {
+            return `${base} ${
+                isActive
+                    ? 'bg-[#3b5bff]/12 font-bold text-[#0f172a]'
+                    : 'font-medium text-slate-600 hover:bg-slate-900/5 hover:text-slate-900'
+            }`;
+        }
+
+        return `${base} ${
+            isActive
+                ? 'bg-[#f2bd48]/[0.16] font-bold text-white'
+                : 'font-medium text-[#dee6ff]/65 hover:bg-white/[0.07] hover:text-white'
+        }`;
+    };
+
+    const ActiveBar = ({ id }) =>
+        active === id ? (
+            <span
+                className={`absolute -left-3 bottom-2 top-2 hidden w-1 rounded-full md:block ${
+                    isLight ? 'bg-[#3b5bff]' : 'bg-[#f2bd48]'
+                }`}
+            />
+        ) : null;
+
+    return (
+        <div
+            className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
+                isLight
+                    ? 'bg-[#eef2ff] text-slate-900'
+                    : 'bg-[#081230] text-[#eef2ff]'
+            }`}
+        >
+            {/* Ambient Background matching DelegateHubLayout */}
+            <div
+                className={`pointer-events-none fixed inset-0 z-0 transition-colors duration-300 ${
+                    isLight
+                        ? 'bg-gradient-to-br from-[#eef2ff] via-[#f8fafc] to-[#e0f2fe]'
+                        : 'bg-gradient-to-br from-[#081230] via-[#0e2150] to-[#06102a]'
+                }`}
+            >
+                <div
+                    className={`absolute -top-36 left-[30%] h-[420px] w-[420px] rounded-full bg-[#2dd4bf] blur-[90px] ${
+                        isLight ? 'opacity-25' : 'opacity-20'
+                    }`}
+                />
+                <div
+                    className={`absolute -bottom-32 -left-16 h-[380px] w-[380px] rounded-full bg-[#f2bd48] blur-[90px] ${
+                        isLight ? 'opacity-25' : 'opacity-20'
+                    }`}
+                />
+                <div
+                    className={`absolute -right-40 top-[35%] h-[460px] w-[460px] rounded-full bg-[#3b5bff] blur-[95px] ${
+                        isLight ? 'opacity-15' : 'opacity-35'
+                    }`}
+                />
+            </div>
+
+            {/* Shell */}
+            <div className="relative z-10 mx-auto grid max-w-[1440px] grid-cols-1 gap-[18px] p-3 pb-24 md:grid-cols-[235px_1fr] md:p-[18px]">
+                {/* Left Glassmorphic Rail (Desktop) / Bottom Nav (Mobile) */}
+                <aside
+                    aria-label="Admin Navigation"
+                    className={`fixed bottom-2.5 left-2.5 right-2.5 z-30 flex items-center justify-around rounded-[20px] border p-1.5 backdrop-blur-xl transition-colors md:sticky md:top-[18px] md:bottom-auto md:left-auto md:right-auto md:h-[calc(100vh-36px)] md:flex-col md:items-stretch md:justify-start md:overflow-y-auto md:px-3 md:py-4 print:hidden ${
+                        isLight
+                            ? 'border-slate-200/90 bg-white/85 shadow-[0_8px_32px_rgba(15,23,42,0.08)] md:bg-white/80'
+                            : 'border-white/15 bg-[#0b183d]/85 shadow-[0_8px_32px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] md:bg-white/[0.075]'
+                    }`}
+                >
+                    {/* Brand (Desktop) */}
+                    <Link
+                        href={route('admin.dashboard')}
+                        className="hidden items-center gap-2.5 px-2 pb-3.5 md:flex"
+                    >
+                        <div className="flex h-12 shrink-0 items-center justify-center rounded-xl bg-white px-2.5 py-1 shadow-[0_4px_14px_rgba(242,189,72,0.28)] ring-1 ring-slate-200/70">
+                            <img
+                                src="/images/Cloud%209%20Logo.png"
+                                alt="Cloud 9 Logo"
+                                className="h-10 w-auto object-contain"
+                            />
+                        </div>
+                        <div className="min-w-0">
+                            <b
+                                className={`block text-sm font-semibold tracking-tight ${
+                                    isLight ? 'text-slate-900' : 'text-white'
+                                }`}
+                            >
+                                Admin Hub
+                            </b>
+                            <small
+                                className={`block text-[11px] ${
+                                    isLight ? 'text-slate-500' : 'text-[#dee6ff]/65'
+                                }`}
+                            >
+                                Cloud 9 · 2028
+                            </small>
+                        </div>
+                    </Link>
+
+                    <div
+                        className={`mx-2.5 mb-1 mt-2 hidden text-[11px] font-bold md:block ${
+                            isLight ? 'text-slate-400' : 'text-[#dee6ff]/60'
+                        }`}
+                    >
+                        Management
+                    </div>
+
+                    {ADMIN_NAV_ITEMS.map((item) => (
+                        <Link
+                            key={item.id}
+                            href={route(item.routeName)}
+                            onClick={() => onSelect && onSelect(item.id)}
+                            className={navItemClass(item.id)}
+                        >
+                            <ActiveBar id={item.id} />
+                            {item.icon}
+                            <span>{item.label}</span>
+                        </Link>
+                    ))}
+
+                    <Link
+                        href={route('admin.logout')}
+                        method="post"
+                        as="button"
+                        className={`hidden items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition md:flex ${
+                            isLight
+                                ? 'text-slate-600 hover:bg-rose-50 hover:text-rose-600'
+                                : 'text-[#dee6ff]/65 hover:bg-rose-500/15 hover:text-rose-200'
+                        }`}
+                    >
+                        <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        <span>Log Out</span>
+                    </Link>
+
+                    <div className="hidden flex-1 md:block" />
+
+                    {/* Quick Info Card (Desktop) */}
+                    <div
+                        className={`mt-2.5 hidden rounded-2xl border p-3.5 text-xs md:block ${
+                            isLight
+                                ? 'border-indigo-100 bg-gradient-to-br from-teal-50 to-indigo-50 text-slate-600'
+                                : 'border-white/15 bg-gradient-to-br from-[#2dd4bf]/20 to-[#3b5bff]/20 text-[#dee6ff]/70'
+                        }`}
+                    >
+                        <b
+                            className={`mb-1 block text-[13px] ${
+                                isLight ? 'text-slate-900' : 'text-white'
+                            }`}
+                        >
+                            Admin Portal
+                        </b>
+                        Manage delegates, pricing &amp; hotel inventory.
+                        <Link
+                            href={route('home')}
+                            className={`mt-1.5 block font-bold hover:underline ${
+                                isLight ? 'text-teal-700' : 'text-[#2dd4bf]'
+                            }`}
+                        >
+                            View Public Portal →
+                        </Link>
+                    </div>
+                </aside>
+
+                {/* Main Content */}
+                <main className="grid min-w-0 content-start gap-4">
+                    {/* Top Bar */}
+                    <header
+                        className={`flex flex-wrap items-center gap-3 rounded-[20px] border px-5 py-3.5 backdrop-blur-xl transition-colors print:hidden ${
+                            isLight
+                                ? 'border-slate-200/90 bg-white/80 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
+                                : 'border-white/15 bg-white/[0.075] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
+                        }`}
+                    >
+                        <div>
+                            <h1
+                                className={`text-xl font-bold tracking-tight sm:text-[22px] ${
+                                    isLight ? 'text-slate-900' : 'text-white'
+                                }`}
+                            >
+                                {title}
+                            </h1>
+                            <p
+                                className={`mt-0.5 text-xs ${
+                                    isLight ? 'text-slate-500' : 'text-[#dee6ff]/65'
+                                }`}
+                            >
+                                {subtitle}
+                            </p>
+                        </div>
+
+                        <div className="flex-1" />
+
+                        {headerActions}
+
+                        {/* Dark / Light Mode Toggle */}
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            aria-label={isLight ? 'Switch to Dark mode' : 'Switch to Light mode'}
+                            title={isLight ? 'Switch to Dark mode' : 'Switch to Light mode'}
+                            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                                isLight
+                                    ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
+                                    : 'border-white/15 bg-white/10 text-[#f2bd48] hover:bg-white/20'
+                            }`}
+                        >
+                            {isLight ? (
+                                <>
+                                    <svg className="h-4 w-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                    </svg>
+                                    <span>Dark</span>
+                                </>
+                            ) : (
+                                <>
+                                    <svg className="h-4 w-4 text-[#f2bd48]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <circle cx="12" cy="12" r="4" />
+                                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+                                    </svg>
+                                    <span>Light</span>
+                                </>
+                            )}
+                        </button>
+
+                        <div
+                            title={admin?.name || 'Admin'}
+                            className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2dd4bf] to-[#3b82f6] text-sm font-bold text-[#081230] ring-2 ring-white/20"
+                        >
+                            {getInitials(admin?.name)}
+                        </div>
+                    </header>
+
+                    {typeof children === 'function' ? children({ isLight }) : children}
+
+                    <footer
+                        className={`flex flex-wrap items-center justify-between gap-3 pt-2 text-[11px] print:hidden ${
+                            isLight ? 'text-slate-500' : 'text-[#dee6ff]/60'
+                        }`}
+                    >
+                        <span>Rotary Conference 2028 · Admin Hub</span>
+                        <TechnologyPartner variant={isLight ? 'light' : 'dark'} />
+                    </footer>
+                </main>
+            </div>
+        </div>
+    );
+}

@@ -1,4 +1,4 @@
-import AdminSidebar from '@/Components/AdminSidebar';
+import AdminHubLayout from '@/Layouts/AdminHubLayout';
 import InputError from '@/Components/InputError';
 import { toast } from '@/Components/Toaster';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -164,14 +164,22 @@ export default function Index({ settings, sessions = [], status }) {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#23cdb0] via-[#5d47c8] to-[#b867d4] p-3 sm:p-6 lg:p-10">
-            <Head title="Registration Pricing" />
+        <AdminHubLayout
+            active="pricing"
+            title="Registration Pricing"
+            subtitle="Configure registration fees, currency, and conference sessions."
+        >
+            {({ isLight }) => (
+                <div
+                    className={`rounded-[20px] border bg-white p-5 text-slate-900 sm:p-7 ${
+                        isLight
+                            ? 'border-slate-200/90 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
+                            : 'border-white/15 shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
+                    }`}
+                >
+                    <Head title="Registration Pricing" />
 
-            <div className="relative mx-auto flex max-w-[1260px] flex-col overflow-visible rounded-[28px] bg-white shadow-[0_30px_80px_rgba(29,17,72,0.32)] lg:flex-row">
-                <AdminSidebar active="pricing" />
-
-                <main className="flex-1 px-5 py-6 sm:px-9 sm:py-8">
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#efeaf9] pb-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
                         <div>
                             <h1 className="text-xl font-bold tracking-tight text-[#251c42] sm:text-2xl">
                                 Registration Pricing &amp; Sessions
@@ -415,8 +423,8 @@ export default function Index({ settings, sessions = [], status }) {
                             )}
                         </div>
                     </section>
-                </main>
-            </div>
-        </div>
+                </div>
+            )}
+        </AdminHubLayout>
     );
 }
