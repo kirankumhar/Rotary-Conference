@@ -42,15 +42,20 @@ export default function Login({ status, canResetPassword }) {
     };
 
     return (
-        <div className="relative flex min-h-screen flex-col justify-between bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
+        <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-[#e2e8ff] via-[#f4e8ff] to-[#fde4ee] px-4 py-6 text-[#251e45] sm:px-6 lg:px-8">
             <Head title="Log in" />
 
-            <JaipurScene />
+            {/* Ambient pastel orbs matching Dashboard */}
+            <div className="pointer-events-none fixed inset-0 overflow-hidden">
+                <div className="absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#c4b5fd]/50 blur-[100px]" />
+                <div className="absolute -bottom-24 -right-24 h-[440px] w-[440px] rounded-full bg-[#fbcfe8]/60 blur-[100px]" />
+                <div className="absolute right-[18%] top-[15%] h-[360px] w-[360px] rounded-full bg-[#fed7aa]/40 blur-[100px]" />
+            </div>
 
             {/* Top Floating Header */}
             <header className="relative z-10 mx-auto flex w-full max-w-[960px] items-center justify-between pb-5">
                 <Link href={route('home')} className="flex items-center gap-3">
-                    <div className="flex h-14 items-center justify-center rounded-2xl border border-white/25 bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur-md">
+                    <div className="flex h-14 items-center justify-center rounded-2xl border border-white/90 bg-white px-3 py-1.5 shadow-[0_10px_28px_rgba(124,58,237,0.12)]">
                         <img
                             src="/images/Cloud%209%20Logo.png"
                             alt="Cloud 9 Logo"
@@ -58,10 +63,10 @@ export default function Login({ status, canResetPassword }) {
                         />
                     </div>
                     <div>
-                        <p className="text-sm font-bold tracking-tight text-white">
+                        <p className="text-sm font-bold tracking-tight text-[#251e45]">
                             Rotary Conference
                         </p>
-                        <p className="text-[11px] text-white/75">
+                        <p className="text-[11px] font-medium text-[#6c648f]">
                             Delegate Portal
                         </p>
                     </div>
@@ -69,10 +74,10 @@ export default function Login({ status, canResetPassword }) {
 
                 <Link
                     href={route('home')}
-                    className="glass-gradient-btn group relative inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-medium text-white shadow-[0_8px_24px_rgba(18,7,48,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-[0_12px_30px_rgba(255,216,107,0.32)]"
+                    className="group relative inline-flex items-center gap-2 rounded-full border border-white/95 bg-white/85 px-4 py-2 text-xs font-medium text-[#6c648f] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
                 >
-                    <span className="text-white/85">New delegate?</span>
-                    <span className="font-semibold text-[#ffd86b]">
+                    <span>New delegate?</span>
+                    <span className="font-bold text-[#7c3aed]">
                         Register{' '}
                         <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
                             →
@@ -83,18 +88,10 @@ export default function Login({ status, canResetPassword }) {
 
             {/* Main Split Glass Card */}
             <main className="relative z-10 mx-auto my-auto w-full max-w-[960px]">
-                <div
-                    className="overflow-hidden rounded-[28px] border border-white/30 p-3 shadow-[0_32px_90px_rgba(18,7,48,0.65)]"
-                    style={{
-                        background:
-                            'linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05)), rgba(28,12,64,0.42)',
-                        backdropFilter: 'blur(22px) saturate(150%)',
-                        WebkitBackdropFilter: 'blur(22px) saturate(150%)',
-                    }}
-                >
+                <div className="overflow-hidden rounded-[28px] border border-white/95 bg-white/85 p-3 shadow-[0_24px_64px_rgba(124,58,237,0.14)] backdrop-blur-xl">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
                         {/* Left Editorial Panel */}
-                        <div className="hidden flex-col justify-between rounded-[22px] border border-white/15 bg-[#1b0d3e]/55 p-8 md:col-span-5 md:flex">
+                        <div className="hidden flex-col justify-between rounded-[22px] bg-gradient-to-br from-[#2d1b69] via-[#6d28d9] to-[#c026d3] p-8 text-white shadow-[0_14px_34px_rgba(109,40,217,0.24)] md:col-span-5 md:flex">
                             <div>
                                 <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#ffd86b]">
                                     <span className="h-2 w-2 animate-pulse rounded-full bg-[#9af0d0]" />
@@ -161,17 +158,17 @@ export default function Login({ status, canResetPassword }) {
                         </div>
 
                         {/* Right Form Panel */}
-                        <div className="flex flex-col justify-center rounded-[22px] border border-white/15 bg-white/[0.08] p-6 sm:p-9 md:col-span-7">
+                        <div className="flex flex-col justify-center rounded-[22px] bg-white p-6 text-[#251e45] sm:p-9 md:col-span-7">
                             <div className="mx-auto w-full max-w-[380px]">
                                 {/* Segmented Mode Switcher */}
-                                <div className="mb-6 grid grid-cols-2 rounded-xl border border-white/15 bg-[#1b0d3e]/50 p-1">
+                                <div className="mb-6 grid grid-cols-2 rounded-xl border border-[#e4dcf7] bg-[#f5f1ff] p-1">
                                     <button
                                         type="button"
                                         onClick={() => switchMode('otp')}
                                         className={`rounded-lg py-2 text-xs font-semibold transition ${
                                             loginMode === 'otp'
-                                                ? 'bg-white text-[#2a1650] shadow-sm'
-                                                : 'text-white/75 hover:text-white'
+                                                ? 'bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white shadow-sm'
+                                                : 'text-[#6c648f] hover:text-[#251e45]'
                                         }`}
                                     >
                                         Email OTP
@@ -181,27 +178,27 @@ export default function Login({ status, canResetPassword }) {
                                         onClick={() => switchMode('password')}
                                         className={`rounded-lg py-2 text-xs font-semibold transition ${
                                             loginMode === 'password'
-                                                ? 'bg-white text-[#2a1650] shadow-sm'
-                                                : 'text-white/75 hover:text-white'
+                                                ? 'bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white shadow-sm'
+                                                : 'text-[#6c648f] hover:text-[#251e45]'
                                         }`}
                                     >
                                         Password
                                     </button>
                                 </div>
 
-                                <h1 className="text-2xl font-bold tracking-tight text-white sm:text-[26px]">
+                                <h1 className="text-2xl font-bold tracking-tight text-[#251e45] sm:text-[26px]">
                                     {loginMode === 'otp'
                                         ? 'Sign in with OTP'
                                         : 'Sign in with Password'}
                                 </h1>
-                                <p className="mt-1 text-xs text-white/75">
+                                <p className="mt-1 text-xs text-[#6c648f]">
                                     {loginMode === 'otp'
                                         ? 'Enter your registered email to continue.'
                                         : 'Enter your email and password to access your account.'}
                                 </p>
 
                                 {status && (
-                                    <div className="mt-4 rounded-xl border border-emerald-300/35 bg-emerald-400/15 px-3.5 py-2.5 text-xs font-medium text-[#9af0d0]">
+                                    <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
                                         {status}
                                     </div>
                                 )}
@@ -214,13 +211,13 @@ export default function Login({ status, canResetPassword }) {
                                         <div>
                                             <label
                                                 htmlFor="email"
-                                                className="mb-1.5 block text-xs font-medium text-white/90"
+                                                className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                             >
                                                 Email Address
                                             </label>
                                             <div className="relative">
                                                 <svg
-                                                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
                                                     viewBox="0 0 24 24"
                                                     fill="none"
                                                     stroke="currentColor"
@@ -250,15 +247,15 @@ export default function Login({ status, canResetPassword }) {
                                                         );
                                                         clearErrors('email');
                                                     }}
-                                                    className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-3.5 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                    className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
                                                         errors.email
-                                                            ? 'border-[#ffe39a]'
-                                                            : 'border-white/25'
+                                                            ? 'border-rose-400'
+                                                            : 'border-[#e4dcf7]'
                                                     }`}
                                                 />
                                             </div>
                                             {errors.email && (
-                                                <p className="mt-1.5 text-xs font-medium text-[#ffe39a]">
+                                                <p className="mt-1.5 text-xs font-medium text-rose-600">
                                                     {errors.email}
                                                 </p>
                                             )}
@@ -277,7 +274,7 @@ export default function Login({ status, canResetPassword }) {
                                                 onClick={() =>
                                                     switchMode('password')
                                                 }
-                                                className="text-xs font-semibold text-white/90 underline-offset-4 transition hover:text-[#ffd86b] hover:underline"
+                                                className="text-xs font-semibold text-[#6d28d9] underline-offset-4 transition hover:text-[#c026d3] hover:underline"
                                             >
                                                 Login with password
                                             </button>
@@ -291,13 +288,13 @@ export default function Login({ status, canResetPassword }) {
                                         <div>
                                             <label
                                                 htmlFor="email"
-                                                className="mb-1.5 block text-xs font-medium text-white/90"
+                                                className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                             >
                                                 Email Address
                                             </label>
                                             <div className="relative">
                                                 <svg
-                                                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
                                                     viewBox="0 0 24 24"
                                                     fill="none"
                                                     stroke="currentColor"
@@ -327,15 +324,15 @@ export default function Login({ status, canResetPassword }) {
                                                         );
                                                         clearErrors('email');
                                                     }}
-                                                    className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-3.5 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                    className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
                                                         errors.email
-                                                            ? 'border-[#ffe39a]'
-                                                            : 'border-white/25'
+                                                            ? 'border-rose-400'
+                                                            : 'border-[#e4dcf7]'
                                                     }`}
                                                 />
                                             </div>
                                             {errors.email && (
-                                                <p className="mt-1.5 text-xs font-medium text-[#ffe39a]">
+                                                <p className="mt-1.5 text-xs font-medium text-rose-600">
                                                     {errors.email}
                                                 </p>
                                             )}
@@ -344,13 +341,13 @@ export default function Login({ status, canResetPassword }) {
                                         <div>
                                             <label
                                                 htmlFor="password"
-                                                className="mb-1.5 block text-xs font-medium text-white/90"
+                                                className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                             >
                                                 Password
                                             </label>
                                             <div className="relative">
                                                 <svg
-                                                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
                                                     viewBox="0 0 24 24"
                                                     fill="none"
                                                     stroke="currentColor"
@@ -383,10 +380,10 @@ export default function Login({ status, canResetPassword }) {
                                                         );
                                                         clearErrors('password');
                                                     }}
-                                                    className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-14 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                    className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-14 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
                                                         errors.password
-                                                            ? 'border-[#ffe39a]'
-                                                            : 'border-white/25'
+                                                            ? 'border-rose-400'
+                                                            : 'border-[#e4dcf7]'
                                                     }`}
                                                 />
                                                 <button
@@ -397,7 +394,7 @@ export default function Login({ status, canResetPassword }) {
                                                         )
                                                     }
                                                     aria-pressed={showPassword}
-                                                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-semibold text-white/90 transition hover:bg-white/15"
+                                                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-semibold text-[#6c648f] transition hover:bg-purple-100/70 hover:text-[#6d28d9]"
                                                 >
                                                     {showPassword
                                                         ? 'Hide'
@@ -405,7 +402,7 @@ export default function Login({ status, canResetPassword }) {
                                                 </button>
                                             </div>
                                             {errors.password && (
-                                                <p className="mt-1.5 text-xs font-medium text-[#ffe39a]">
+                                                <p className="mt-1.5 text-xs font-medium text-rose-600">
                                                     {errors.password}
                                                 </p>
                                             )}
@@ -423,9 +420,9 @@ export default function Login({ status, canResetPassword }) {
                                                             e.target.checked,
                                                         )
                                                     }
-                                                    className="h-3.5 w-3.5 rounded border-white/50 bg-white/10 accent-[#ffd86b] focus:ring-white"
+                                                    className="h-3.5 w-3.5 rounded border-[#d6cbf2] accent-[#7c3aed] focus:ring-[#7c3aed]"
                                                 />
-                                                <span className="text-white/85">
+                                                <span className="text-[#4c4270]">
                                                     Remember me
                                                 </span>
                                             </label>
@@ -435,7 +432,7 @@ export default function Login({ status, canResetPassword }) {
                                                     href={route(
                                                         'password.request',
                                                     )}
-                                                    className="text-white/85 transition hover:text-[#ffd86b] hover:underline hover:underline-offset-4"
+                                                    className="font-medium text-[#6d28d9] transition hover:text-[#c026d3] hover:underline hover:underline-offset-4"
                                                 >
                                                     Forgot password?
                                                 </Link>
@@ -455,7 +452,7 @@ export default function Login({ status, canResetPassword }) {
                                                 onClick={() =>
                                                     switchMode('otp')
                                                 }
-                                                className="text-xs font-semibold text-white/90 underline-offset-4 transition hover:text-[#ffd86b] hover:underline"
+                                                className="text-xs font-semibold text-[#6d28d9] underline-offset-4 transition hover:text-[#c026d3] hover:underline"
                                             >
                                                 Login with OTP instead
                                             </button>
@@ -463,11 +460,11 @@ export default function Login({ status, canResetPassword }) {
                                     </form>
                                 )}
 
-                                <p className="mt-6 border-t border-white/15 pt-4 text-center text-xs text-white/80">
+                                <p className="mt-6 border-t border-[#efe9fb] pt-4 text-center text-xs text-[#6c648f]">
                                     Don&apos;t have an account?{' '}
                                     <Link
                                         href={route('home')}
-                                        className="font-bold text-[#ffd86b] hover:underline hover:underline-offset-4"
+                                        className="font-bold text-[#7c3aed] hover:text-[#c026d3] hover:underline hover:underline-offset-4"
                                     >
                                         Register
                                     </Link>
@@ -478,9 +475,9 @@ export default function Login({ status, canResetPassword }) {
                 </div>
             </main>
 
-            <footer className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col items-center justify-between gap-2.5 pt-5 text-center text-[11px] text-white/65 sm:flex-row">
+            <footer className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col items-center justify-between gap-2.5 pt-5 text-center text-[11px] text-[#6c648f] sm:flex-row">
                 <span>Rotary Conference Delegate Portal</span>
-                <TechnologyPartner variant="dark" />
+                <TechnologyPartner variant="light" />
             </footer>
         </div>
     );
