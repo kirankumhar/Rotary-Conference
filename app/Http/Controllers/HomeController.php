@@ -85,11 +85,16 @@ class HomeController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'role' => ['nullable', 'string', 'in:delegate,club'],
+            'club_name' => ['required_if:role,club', 'nullable', 'string', 'max:150'],
+            'club_id' => ['nullable', 'string', 'max:60'],
             'country' => ['required', 'string', 'max:100'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'captcha' => ['required', 'string'],
+        ], [
+            'club_name.required_if' => 'Please enter your Rotary / Rotaract Club name.',
         ]);
 
         $expectedCaptcha = (string) $request->session()->get('registration_captcha_answer', '');
@@ -104,10 +109,17 @@ class HomeController extends Controller
 
         $this->otpService->ensureRecentlyVerified($validated['email']);
 
+        $role = ($validated['role'] ?? User::ROLE_DELEGATE) === User::ROLE_CLUB
+            ? User::ROLE_CLUB
+            : User::ROLE_DELEGATE;
+
         $user = User::create([
             'country' => $validated['country'],
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'role' => $role,
+            'club_name' => $role === User::ROLE_CLUB ? ($validated['club_name'] ?? null) : null,
+            'club_id' => $role === User::ROLE_CLUB ? ($validated['club_id'] ?? null) : null,
             'password' => $validated['password'],
         ]);
 

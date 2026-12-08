@@ -10,6 +10,9 @@ class AdminUser extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_SUB_ADMIN = 'sub_admin';
+
     /**
      * The table associated with the model.
      *
@@ -25,8 +28,19 @@ class AdminUser extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'role',
         'password',
     ];
+
+    public function isAdmin(): bool
+    {
+        return ($this->role ?? self::ROLE_ADMIN) === self::ROLE_ADMIN;
+    }
+
+    public function isSubAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUB_ADMIN;
+    }
 
     /**
      * The attributes that should be hidden for serialization.
