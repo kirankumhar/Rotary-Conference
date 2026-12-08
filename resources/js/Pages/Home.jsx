@@ -261,15 +261,20 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
     };
 
     return (
-        <div className="relative flex min-h-screen flex-col justify-between bg-[#2a1650] px-4 py-6 text-white sm:px-6 lg:px-8">
+        <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-[#e2e8ff] via-[#f4e8ff] to-[#fde4ee] px-4 py-6 text-[#251e45] sm:px-6 lg:px-8">
             <Head title="Conference Registration" />
 
-            <JaipurScene />
+            {/* Ambient pastel orbs matching Dashboard */}
+            <div className="pointer-events-none fixed inset-0 overflow-hidden">
+                <div className="absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#c4b5fd]/50 blur-[100px]" />
+                <div className="absolute -bottom-24 -right-24 h-[440px] w-[440px] rounded-full bg-[#fbcfe8]/60 blur-[100px]" />
+                <div className="absolute right-[18%] top-[15%] h-[360px] w-[360px] rounded-full bg-[#fed7aa]/40 blur-[100px]" />
+            </div>
 
             {/* Top Floating Header */}
             <header className="relative z-10 mx-auto flex w-full max-w-[1060px] items-center justify-between pb-5">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-14 items-center justify-center rounded-2xl border border-white/25 bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur-md">
+                    <div className="flex h-14 items-center justify-center rounded-2xl border border-white/90 bg-white px-3 py-1.5 shadow-[0_10px_28px_rgba(124,58,237,0.12)]">
                         <img
                             src="/images/Cloud%209%20Logo.png"
                             alt="Cloud 9 Logo"
@@ -277,10 +282,10 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                         />
                     </div>
                     <div>
-                        <p className="text-sm font-bold tracking-tight text-white">
+                        <p className="text-sm font-bold tracking-tight text-[#251e45]">
                             Rotary Conference
                         </p>
-                        <p className="text-[11px] text-white/75">
+                        <p className="text-[11px] font-medium text-[#6c648f]">
                             Delegate Registration Portal
                         </p>
                     </div>
@@ -290,7 +295,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                     {auth.user ? (
                         <Link
                             href={route('dashboard')}
-                            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white px-4 py-2 text-xs font-semibold text-[#2a1650] shadow-lg transition hover:-translate-y-0.5"
+                            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#6d28d9] to-[#c026d3] px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(124,58,237,0.28)] transition hover:-translate-y-0.5"
                         >
                             Go to Dashboard
                             <span>→</span>
@@ -299,12 +304,10 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                         canLogin && (
                             <Link
                                 href={route('login')}
-                                className="glass-gradient-btn group relative inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-medium text-white shadow-[0_8px_24px_rgba(18,7,48,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-[0_12px_30px_rgba(255,216,107,0.32)]"
+                                className="group relative inline-flex items-center gap-2 rounded-full border border-white/95 bg-white/85 px-4 py-2 text-xs font-medium text-[#6c648f] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
                             >
-                                <span className="text-white/85">
-                                    Already registered?
-                                </span>
-                                <span className="font-semibold text-[#ffd86b]">
+                                <span>Already registered?</span>
+                                <span className="font-bold text-[#7c3aed]">
                                     Log in{' '}
                                     <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
                                         →
@@ -318,18 +321,10 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
 
             {/* Main Split Glass Container */}
             <main className="relative z-10 mx-auto my-auto w-full max-w-[1060px]">
-                <div
-                    className="overflow-hidden rounded-[28px] border border-white/30 p-3 shadow-[0_32px_90px_rgba(18,7,48,0.65)]"
-                    style={{
-                        background:
-                            'linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05)), rgba(28,12,64,0.42)',
-                        backdropFilter: 'blur(22px) saturate(150%)',
-                        WebkitBackdropFilter: 'blur(22px) saturate(150%)',
-                    }}
-                >
+                <div className="overflow-hidden rounded-[28px] border border-white/95 bg-white/85 p-3 shadow-[0_24px_64px_rgba(124,58,237,0.14)] backdrop-blur-xl">
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
                         {/* Left Editorial & Live Progress Panel */}
-                        <div className="flex flex-col justify-between rounded-[22px] border border-white/15 bg-[#1b0d3e]/55 p-6 sm:p-8 lg:col-span-5">
+                        <div className="flex flex-col justify-between rounded-[22px] bg-gradient-to-br from-[#2d1b69] via-[#6d28d9] to-[#c026d3] p-6 text-white shadow-[0_14px_34px_rgba(109,40,217,0.24)] sm:p-8 lg:col-span-5">
                             <div>
                                 <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#ffd86b]">
                                     <span className="h-2 w-2 animate-pulse rounded-full bg-[#9af0d0]" />
@@ -437,24 +432,24 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                         </div>
 
                         {/* Right Registration Form Panel */}
-                        <div className="rounded-[22px] border border-white/15 bg-white/[0.08] p-5 sm:p-8 lg:col-span-7">
+                        <div className="rounded-[22px] bg-white p-5 text-[#251e45] sm:p-8 lg:col-span-7">
                             {/* Form Progress Bar */}
                             <div className="mb-6">
                                 <div className="flex items-center justify-between text-xs">
-                                    <span className="font-semibold text-white">
+                                    <span className="font-bold text-[#251e45]">
                                         {showPreview
                                             ? 'Review & Final Submit'
                                             : 'Conference Registration'}
                                     </span>
-                                    <span className="font-medium text-[#ffd86b]">
+                                    <span className="font-bold text-[#7c3aed]">
                                         {showPreview
                                             ? 'Step 2 of 2 · Preview'
                                             : `${completionPercent}% complete`}
                                     </span>
                                 </div>
-                                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#efe9fb]">
                                     <div
-                                        className="h-full rounded-full bg-gradient-to-r from-[#ffd86b] via-[#f3a79b] to-[#9af0d0] transition-all duration-500"
+                                        className="h-full rounded-full bg-gradient-to-r from-[#6d28d9] via-[#9333ea] to-[#ec4899] transition-all duration-500"
                                         style={{
                                             width: `${showPreview ? 100 : completionPercent}%`,
                                         }}
@@ -464,83 +459,64 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
 
                             {showPreview ? (
                                 <form onSubmit={submit} className="space-y-4">
-                                    <div className="rounded-2xl border border-[#ffd86b]/35 bg-[#1b0d3e]/65 p-5">
-                                        <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
+                                    <div className="rounded-2xl border border-[#e4dcf7] bg-[#faf8ff] p-5">
+                                        <div className="flex items-center justify-between gap-2 border-b border-[#e9e2f8] pb-3">
                                             <div>
-                                                <h2 className="text-base font-bold text-white">
+                                                <h2 className="text-base font-bold text-[#251e45]">
                                                     Preview Your Details
                                                 </h2>
-                                                <p className="mt-0.5 text-xs text-white/70">
+                                                <p className="mt-0.5 text-xs text-[#6c648f]">
                                                     Please review your
                                                     information before final
                                                     submission.
                                                 </p>
                                             </div>
-                                            <span className="rounded-full border border-emerald-300/40 bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold text-[#9af0d0]">
+                                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
                                                 Ready to Submit
                                             </span>
                                         </div>
 
                                         <dl className="mt-4 space-y-2.5 text-xs">
-                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
-                                                <dt className="text-white/65">
-                                                    Account Type
-                                                </dt>
-                                                <dd className="font-semibold uppercase text-[#ffd86b]">
-                                                    {data.role === 'club' ? 'Club' : 'Delegate'}
-                                                </dd>
-                                            </div>
-                                            {data.role === 'club' && (
-                                                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
-                                                    <dt className="text-white/65">
-                                                        Club Name
-                                                    </dt>
-                                                    <dd className="font-semibold text-white">
-                                                        {data.club_name}
-                                                        {data.club_id ? ` (${data.club_id})` : ''}
-                                                    </dd>
-                                                </div>
-                                            )}
-                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
-                                                <dt className="text-white/65">
+                                            <div className="flex items-center justify-between rounded-xl border border-[#e9e2f8] bg-white px-3.5 py-2.5">
+                                                <dt className="text-[#6c648f]">
                                                     Country
                                                 </dt>
-                                                <dd className="font-semibold text-white">
+                                                <dd className="font-semibold text-[#251e45]">
                                                     {data.country}
                                                 </dd>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
-                                                <dt className="text-white/65">
+                                            <div className="flex items-center justify-between rounded-xl border border-[#e9e2f8] bg-white px-3.5 py-2.5">
+                                                <dt className="text-[#6c648f]">
                                                     Full Name
                                                 </dt>
-                                                <dd className="font-semibold text-white">
+                                                <dd className="font-semibold text-[#251e45]">
                                                     {data.name}
                                                 </dd>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
-                                                <dt className="text-white/65">
+                                            <div className="flex items-center justify-between rounded-xl border border-[#e9e2f8] bg-white px-3.5 py-2.5">
+                                                <dt className="text-[#6c648f]">
                                                     Email Address
                                                 </dt>
-                                                <dd className="flex items-center gap-2 font-semibold text-white">
+                                                <dd className="flex items-center gap-2 font-semibold text-[#251e45]">
                                                     <span>{data.email}</span>
-                                                    <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-bold text-[#9af0d0]">
+                                                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                                                         Verified ✓
                                                     </span>
                                                 </dd>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
-                                                <dt className="text-white/65">
+                                            <div className="flex items-center justify-between rounded-xl border border-[#e9e2f8] bg-white px-3.5 py-2.5">
+                                                <dt className="text-[#6c648f]">
                                                     Password
                                                 </dt>
-                                                <dd className="font-mono text-white/85">
+                                                <dd className="font-mono text-[#4c4270]">
                                                     ••••••••
                                                 </dd>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
-                                                <dt className="text-white/65">
+                                            <div className="flex items-center justify-between rounded-xl border border-[#e9e2f8] bg-white px-3.5 py-2.5">
+                                                <dt className="text-[#6c648f]">
                                                     Security Captcha
                                                 </dt>
-                                                <dd className="font-mono font-semibold text-[#ffd86b]">
+                                                <dd className="font-mono font-semibold text-[#7c3aed]">
                                                     {data.captcha}
                                                 </dd>
                                             </div>
@@ -554,7 +530,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 setShowPreview(false)
                                             }
                                             disabled={processing}
-                                            className="flex h-12 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 px-6 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+                                            className="flex h-12 shrink-0 items-center justify-center rounded-full border border-[#dfd6f5] bg-[#faf8ff] px-6 text-xs font-semibold text-[#4c1d95] transition hover:bg-purple-50 disabled:opacity-50"
                                         >
                                             ← Edit Details
                                         </button>
@@ -650,7 +626,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     <div>
                                         <label
                                             htmlFor="country"
-                                            className="mb-1.5 block text-xs font-medium text-white/90"
+                                            className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                         >
                                             Country
                                         </label>
@@ -661,11 +637,11 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 setData('country', val)
                                             }
                                             hasError={Boolean(errors.country)}
-                                            variant="glass"
+                                            variant="light"
                                             gradientBorder
                                         />
                                         {errors.country && (
-                                            <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                            <p className="mt-1 text-xs font-medium text-rose-600">
                                                 {errors.country}
                                             </p>
                                         )}
@@ -674,13 +650,13 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     <div>
                                         <label
                                             htmlFor="name"
-                                            className="mb-1.5 block text-xs font-medium text-white/90"
+                                            className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                         >
                                             Full Name
                                         </label>
                                         <div className="relative">
                                             <svg
-                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
                                                 viewBox="0 0 24 24"
                                                 fill="none"
                                                 stroke="currentColor"
@@ -703,15 +679,15 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                     );
                                                     clearErrors('name');
                                                 }}
-                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-3.5 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
                                                     errors.name
-                                                        ? 'border-[#ffe39a]'
-                                                        : 'border-white/25'
+                                                        ? 'border-rose-400'
+                                                        : 'border-[#e4dcf7]'
                                                 }`}
                                             />
                                         </div>
                                         {errors.name && (
-                                            <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                            <p className="mt-1 text-xs font-medium text-rose-600">
                                                 {errors.name}
                                             </p>
                                         )}
@@ -723,12 +699,12 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     <div className="mb-1.5 flex items-center justify-between">
                                         <label
                                             htmlFor="email"
-                                            className="block text-xs font-medium text-white/90"
+                                            className="block text-xs font-semibold text-[#4c4270]"
                                         >
                                             Email ID
                                         </label>
                                         {otpVerified && (
-                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#9af0d0]">
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                                                 ✓ Verified
                                             </span>
                                         )}
@@ -736,7 +712,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     <div className="flex gap-2">
                                         <div className="relative flex-1">
                                             <svg
-                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
                                                 viewBox="0 0 24 24"
                                                 fill="none"
                                                 stroke="currentColor"
@@ -764,11 +740,11 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-3.5 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 read-only:cursor-not-allowed read-only:opacity-75 ${
+                                                className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 read-only:cursor-not-allowed read-only:opacity-75 ${
                                                     emailOtpError ||
                                                     errors.email
-                                                        ? 'border-[#ffe39a]'
-                                                        : 'border-white/25'
+                                                        ? 'border-rose-400'
+                                                        : 'border-[#e4dcf7]'
                                                 }`}
                                             />
                                         </div>
@@ -780,7 +756,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 otpVerified ||
                                                 resendSeconds > 0
                                             }
-                                            className="h-11 shrink-0 rounded-xl border border-white/20 bg-[#1b0d3e] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#311b69] disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="h-11 shrink-0 rounded-xl bg-gradient-to-r from-[#6d28d9] to-[#c026d3] px-4 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {otpVerified
                                                 ? 'Verified'
@@ -794,7 +770,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                         </button>
                                     </div>
                                     {(emailOtpError || errors.email) && (
-                                        <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                        <p className="mt-1 text-xs font-medium text-rose-600">
                                             {emailOtpError || errors.email}
                                         </p>
                                     )}
@@ -802,8 +778,8 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                         <p
                                             className={`mt-1 text-xs font-medium ${
                                                 otpVerified
-                                                    ? 'text-[#9af0d0]'
-                                                    : 'text-white/85'
+                                                    ? 'text-emerald-700'
+                                                    : 'text-[#6c648f]'
                                             }`}
                                         >
                                             {otpMessage}
@@ -815,14 +791,14 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                 <div>
                                     <label
                                         htmlFor="otp"
-                                        className="mb-1.5 block text-xs font-medium text-white/90"
+                                        className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                     >
                                         OTP Verification Code
                                     </label>
                                     <div className="flex gap-2">
                                         <div className="relative flex-1">
                                             <svg
-                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
                                                 viewBox="0 0 24 24"
                                                 fill="none"
                                                 stroke="currentColor"
@@ -858,10 +834,10 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                     );
                                                     setOtpError('');
                                                 }}
-                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-3.5 text-sm tracking-[0.2em] text-white placeholder-white/60 placeholder:tracking-normal transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 disabled:cursor-not-allowed disabled:opacity-55 ${
+                                                className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm tracking-[0.2em] text-[#251e45] placeholder-[#9b93b8] placeholder:tracking-normal transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 disabled:cursor-not-allowed disabled:opacity-55 ${
                                                     otpError
-                                                        ? 'border-[#ffe39a]'
-                                                        : 'border-white/25'
+                                                        ? 'border-rose-400'
+                                                        : 'border-[#e4dcf7]'
                                                 }`}
                                             />
                                         </div>
@@ -873,7 +849,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 otpVerified ||
                                                 otpVerifying
                                             }
-                                            className="h-11 shrink-0 rounded-xl border border-white/30 bg-white/15 px-4 text-xs font-semibold text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="h-11 shrink-0 rounded-xl border border-[#dfd6f5] bg-[#f5f1ff] px-4 text-xs font-semibold text-[#5b21b6] transition hover:bg-[#ebe3ff] disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {otpVerified
                                                 ? 'Verified ✓'
@@ -883,7 +859,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                         </button>
                                     </div>
                                     {otpError && (
-                                        <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                        <p className="mt-1 text-xs font-medium text-rose-600">
                                             {otpError}
                                         </p>
                                     )}
@@ -894,13 +870,13 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     <div>
                                         <label
                                             htmlFor="password"
-                                            className="mb-1.5 block text-xs font-medium text-white/90"
+                                            className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                         >
                                             Password
                                         </label>
                                         <div className="relative">
                                             <svg
-                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
                                                 viewBox="0 0 24 24"
                                                 fill="none"
                                                 stroke="currentColor"
@@ -933,10 +909,10 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                     );
                                                     clearErrors('password');
                                                 }}
-                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-14 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-14 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
                                                     errors.password
-                                                        ? 'border-[#ffe39a]'
-                                                        : 'border-white/25'
+                                                        ? 'border-rose-400'
+                                                        : 'border-[#e4dcf7]'
                                                 }`}
                                             />
                                             <button
@@ -947,7 +923,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                     )
                                                 }
                                                 aria-pressed={showPassword}
-                                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-semibold text-white/90 transition hover:bg-white/15"
+                                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-semibold text-[#6c648f] transition hover:bg-purple-100/70 hover:text-[#6d28d9]"
                                             >
                                                 {showPassword ? 'Hide' : 'Show'}
                                             </button>
@@ -962,18 +938,18 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                                 strength.score >=
                                                                 bar
                                                                     ? strength.color
-                                                                    : 'bg-white/15'
+                                                                    : 'bg-slate-200'
                                                             }`}
                                                         />
                                                     ))}
                                                 </div>
-                                                <span className="text-[10px] font-medium text-white/75">
+                                                <span className="text-[10px] font-medium text-[#6c648f]">
                                                     {strength.label}
                                                 </span>
                                             </div>
                                         )}
                                         {errors.password && (
-                                            <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                            <p className="mt-1 text-xs font-medium text-rose-600">
                                                 {errors.password}
                                             </p>
                                         )}
@@ -982,13 +958,13 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     <div>
                                         <label
                                             htmlFor="password_confirmation"
-                                            className="mb-1.5 block text-xs font-medium text-white/90"
+                                            className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                         >
                                             Confirm Password
                                         </label>
                                         <div className="relative">
                                             <svg
-                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70"
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
                                                 viewBox="0 0 24 24"
                                                 fill="none"
                                                 stroke="currentColor"
@@ -1025,10 +1001,10 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                         'password_confirmation',
                                                     );
                                                 }}
-                                                className={`h-11 w-full rounded-xl border bg-white/[0.12] pl-10 pr-14 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                                className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-14 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
                                                     errors.password_confirmation
-                                                        ? 'border-[#ffe39a]'
-                                                        : 'border-white/25'
+                                                        ? 'border-rose-400'
+                                                        : 'border-[#e4dcf7]'
                                                 }`}
                                             />
                                             <button
@@ -1041,7 +1017,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 aria-pressed={
                                                     showConfirmPassword
                                                 }
-                                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-semibold text-white/90 transition hover:bg-white/15"
+                                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-semibold text-[#6c648f] transition hover:bg-purple-100/70 hover:text-[#6d28d9]"
                                             >
                                                 {showConfirmPassword
                                                     ? 'Hide'
@@ -1049,7 +1025,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                             </button>
                                         </div>
                                         {errors.password_confirmation && (
-                                            <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                            <p className="mt-1 text-xs font-medium text-rose-600">
                                                 {errors.password_confirmation}
                                             </p>
                                         )}
@@ -1061,16 +1037,16 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     <div className="mb-1.5 flex items-center justify-between">
                                         <label
                                             htmlFor="captcha"
-                                            className="block text-xs font-medium text-white/90"
+                                            className="block text-xs font-semibold text-[#4c4270]"
                                         >
                                             Security Captcha
                                         </label>
-                                        <span className="text-[11px] font-medium text-white/70">
+                                        <span className="text-[11px] font-medium text-[#6c648f]">
                                             Case-sensitive
                                         </span>
                                     </div>
                                     <div className="flex gap-2">
-                                        <div className="flex h-11 shrink-0 items-center gap-2.5 rounded-xl border border-white/20 bg-[#1b0d3e] px-3.5 text-sm font-bold text-[#ffd86b]">
+                                        <div className="flex h-11 shrink-0 items-center gap-2.5 rounded-xl border border-[#dfd6f5] bg-gradient-to-r from-[#2d1b69] to-[#6d28d9] px-3.5 text-sm font-bold text-[#fde68a]">
                                             <span className="select-none font-mono text-base tracking-[0.2em]">
                                                 {captchaQuestion}
                                             </span>
@@ -1109,15 +1085,15 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 );
                                                 clearErrors('captcha');
                                             }}
-                                            className={`h-11 w-full rounded-xl border bg-white/[0.12] px-3.5 text-sm text-white placeholder-white/60 transition focus:border-white focus:bg-white/[0.2] focus:outline-none focus:ring-4 focus:ring-white/15 ${
+                                            className={`h-11 w-full rounded-xl border bg-[#faf8ff] px-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
                                                 errors.captcha
-                                                    ? 'border-[#ffe39a]'
-                                                    : 'border-white/25'
+                                                    ? 'border-rose-400'
+                                                    : 'border-[#e4dcf7]'
                                             }`}
                                         />
                                     </div>
                                     {errors.captcha && (
-                                        <p className="mt-1 text-xs font-medium text-[#ffe39a]">
+                                        <p className="mt-1 text-xs font-medium text-rose-600">
                                             {errors.captcha}
                                         </p>
                                     )}
@@ -1126,7 +1102,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                 {/* 8. Preview Button */}
                                 <div className="pt-1.5">
                                     {previewError && (
-                                        <p className="mb-2 text-center text-xs font-medium text-[#ffe39a]">
+                                        <p className="mb-2 text-center text-xs font-medium text-rose-600">
                                             {previewError}
                                         </p>
                                     )}
@@ -1137,7 +1113,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     >
                                         Preview &amp; Continue
                                     </GlowButton>
-                                    <p className="mt-2.5 text-center text-[11px] text-white/75">
+                                    <p className="mt-2.5 text-center text-[11px] text-[#6c648f]">
                                         {otpVerified
                                             ? 'Review your details on the next step before final submit.'
                                             : 'Verify your email with OTP above to unlock Preview.'}
@@ -1150,9 +1126,9 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                 </div>
             </main>
 
-            <footer className="relative z-10 mx-auto flex w-full max-w-[1060px] flex-col items-center justify-between gap-2.5 pt-5 text-center text-[11px] text-white/65 sm:flex-row">
+            <footer className="relative z-10 mx-auto flex w-full max-w-[1060px] flex-col items-center justify-between gap-2.5 pt-5 text-center text-[11px] text-[#6c648f] sm:flex-row">
                 <span>Rotary Conference Delegate Portal</span>
-                <TechnologyPartner variant="dark" />
+                <TechnologyPartner variant="light" />
             </footer>
         </div>
     );
