@@ -315,7 +315,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                     )}
                 </div>
             </header>
-
+            <p>Hello World</p>
             {/* Main Split Glass Container */}
             <main className="relative z-10 mx-auto my-auto w-full max-w-[1060px]">
                 <div className="overflow-hidden rounded-[28px] border border-white/95 bg-white/85 p-3 shadow-[0_24px_64px_rgba(124,58,237,0.14)] backdrop-blur-xl">
