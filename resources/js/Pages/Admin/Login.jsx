@@ -60,30 +60,31 @@ export default function Login({ status }) {
     };
 
     return (
-        <div className="relative flex min-h-screen flex-col justify-between bg-gradient-to-br from-[#23cdb0] via-[#5d47c8] to-[#b867d4] px-4 py-4 sm:px-6 lg:px-8">
+        <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-[#e2e8ff] via-[#f4e8ff] to-[#fde4ee] px-4 py-4 text-[#251e45] sm:px-6 lg:px-8">
             <Head title="Admin Log in" />
 
-            {/* Subtle ambient glow accents matching Admin Dashboard */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#23cdb0]/35 blur-3xl" />
-                <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#b867d4]/40 blur-3xl" />
+            {/* Ambient pastel orbs matching Dashboard */}
+            <div className="pointer-events-none fixed inset-0 overflow-hidden">
+                <div className="absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#c4b5fd]/50 blur-[100px]" />
+                <div className="absolute -bottom-24 -right-24 h-[440px] w-[440px] rounded-full bg-[#fbcfe8]/60 blur-[100px]" />
+                <div className="absolute right-[18%] top-[15%] h-[360px] w-[360px] rounded-full bg-[#fed7aa]/40 blur-[100px]" />
             </div>
 
             {/* Top Floating Header */}
             <header className="relative z-10 mx-auto flex w-full max-w-[1000px] items-center justify-between pb-5">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-14 items-center justify-center rounded-2xl bg-white/95 px-3 py-1.5 shadow-lg ring-1 ring-white/25">
+                    <div className="flex h-14 items-center justify-center rounded-2xl border border-white/90 bg-white px-3 py-1.5 shadow-[0_10px_28px_rgba(124,58,237,0.12)]">
                         <img
                             src="/images/Cloud%209%20Logo.png"
                             alt="Cloud 9 Logo"
                             className="h-11 w-auto object-contain"
                         />
                     </div>
-                    <div className="text-white">
-                        <p className="text-sm font-bold tracking-tight">
+                    <div>
+                        <p className="text-sm font-bold tracking-tight text-[#251e45]">
                             Rotary Conference
                         </p>
-                        <p className="text-[11px] text-white/80">
+                        <p className="text-[11px] font-medium text-[#6c648f]">
                             Administration Portal
                         </p>
                     </div>
@@ -91,9 +92,9 @@ export default function Login({ status }) {
 
                 <Link
                     href={route('home')}
-                    className="glass-gradient-btn group relative inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(29,17,72,0.28),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-[0_12px_30px_rgba(35,205,176,0.38)]"
+                    className="group relative inline-flex items-center gap-2 rounded-full border border-white/95 bg-white/85 px-4 py-2 text-xs font-semibold text-[#4c1d95] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
                 >
-                    <span className="inline-block text-[#23cdb0] transition-transform duration-300 group-hover:-translate-x-1">
+                    <span className="inline-block text-[#9333ea] transition-transform duration-300 group-hover:-translate-x-1">
                         ←
                     </span>
                     <span>Back to Conference Site</span>
@@ -102,7 +103,7 @@ export default function Login({ status }) {
 
             {/* Main Floating Split Window */}
             <main className="relative z-10 mx-auto my-auto w-full max-w-[1000px]">
-                <div className="rounded-[28px] bg-white/95 p-3 shadow-[0_32px_90px_rgba(29,17,72,0.36)] backdrop-blur-xl">
+                <div className="rounded-[28px] border border-white/95 bg-white/85 p-3 shadow-[0_24px_64px_rgba(124,58,237,0.14)] backdrop-blur-xl">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
                         {/* Left Panel: Purple Editorial Slider */}
                         <div
@@ -190,7 +191,7 @@ export default function Login({ status }) {
 
                             {/* Bottom Glassmorphic Caption + Slide Dots */}
                             <div className="absolute bottom-5 left-5 right-5 space-y-3">
-                                <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#1d1148]/65 px-4 py-3.5 text-white backdrop-blur-md">
+                                <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-gradient-to-r from-[#2d1b69]/85 via-[#5b21b6]/80 to-[#9333ea]/75 px-4 py-3.5 text-white backdrop-blur-md">
                                     <div className="flex h-12 shrink-0 items-center justify-center rounded-xl bg-white/95 px-2.5 py-1 shadow-sm">
                                         <img
                                             src="/images/Cloud%209%20Logo.png"
@@ -219,7 +220,7 @@ export default function Login({ status }) {
                                             aria-label={`Go to slide ${index + 1}`}
                                             className={`h-1.5 rounded-full transition-all duration-300 ${
                                                 activeSlide === index
-                                                    ? 'w-6 bg-[#23cdb0]'
+                                                    ? 'w-6 bg-[#f472b6]'
                                                     : 'w-1.5 bg-white/40 hover:bg-white/75'
                                             }`}
                                         />
@@ -232,14 +233,14 @@ export default function Login({ status }) {
                         <div className="flex min-h-[480px] flex-col justify-between rounded-[22px] bg-white px-6 py-7 sm:px-12 sm:py-8 md:col-span-7 md:min-h-[520px]">
                             {/* Top Status Row */}
                             <div className="flex items-center justify-between">
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#49328a]/10 px-3 py-1 text-[11px] font-semibold text-[#49328a]">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-[#6c4ed9]" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-100/80 px-3 py-1 text-[11px] font-semibold text-[#6d28d9]">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#c026d3]" />
                                     Administrator Access
                                 </span>
 
-                                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6c648f]">
                                     <svg
-                                        className="h-3.5 w-3.5 text-[#23cdb0]"
+                                        className="h-3.5 w-3.5 text-[#9333ea]"
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
