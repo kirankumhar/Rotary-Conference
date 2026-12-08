@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\HotelController as AdminHotelController;
 use App\Http\Controllers\Admin\PricingController as AdminPricingController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\HomeController;
@@ -52,6 +53,9 @@ Route::get('/id-card', function (\Illuminate\Http\Request $request) {
 Route::middleware(['auth', 'verified'])->prefix('registration')->name('registration.')->group(function () {
     Route::get('/', [RegistrationController::class, 'index'])->name('index');
     Route::post('/personal-info', [RegistrationController::class, 'savePersonalInfo'])->name('personal-info');
+    Route::post('/accompanying', [RegistrationController::class, 'saveAccompanying'])->name('accompanying');
+    Route::post('/pricing', [RegistrationController::class, 'savePricing'])->name('pricing');
+    Route::post('/hotel', [RegistrationController::class, 'saveHotel'])->name('hotel');
     Route::post('/guests', [RegistrationController::class, 'storeGuest'])->name('guests.store');
     Route::delete('/guests/{guest}', [RegistrationController::class, 'destroyGuest'])->name('guests.destroy');
     Route::post('/guests/continue', [RegistrationController::class, 'continueGuests'])->name('guests.continue');
@@ -151,6 +155,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/pricing/settings', [AdminPricingController::class, 'updateSettings'])->name('pricing.settings.update');
         Route::post('/pricing/sessions', [AdminPricingController::class, 'storeSession'])->name('pricing.sessions.store');
         Route::put('/pricing/sessions/{session}', [AdminPricingController::class, 'updateSession'])->name('pricing.sessions.update');
+
+        Route::get('/hotels', [AdminHotelController::class, 'index'])->name('hotels.index');
+        Route::post('/hotels', [AdminHotelController::class, 'store'])->name('hotels.store');
+        Route::put('/hotels/{hotel}', [AdminHotelController::class, 'update'])->name('hotels.update');
+        Route::delete('/hotels/{hotel}', [AdminHotelController::class, 'destroy'])->name('hotels.destroy');
 
         Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
     });

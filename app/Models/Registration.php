@@ -22,17 +22,28 @@ class Registration extends Model
         'postal_code',
         'country',
         'call_name',
+        'club',
+        'designation_2027_28',
         'phone',
+        'whatsapp',
+        'alternate_contact',
         'emergency_contact_name',
         'emergency_contact_phone',
         'classification',
         'dietary_restriction',
+        'first_district_conference',
         'special_needs',
         'volunteer_sergeant_at_arms',
         'opt_out_personal_info_sharing',
         'accepted_policies_at',
         'currency',
         'base_fee',
+        'pricing_phase',
+        'registration_type',
+        'registration_charge',
+        'hotel_option',
+        'hotel_rooms',
+        'hotel_amount',
         'total_amount',
         'payment_option',
         'payment_status',
@@ -46,10 +57,13 @@ class Registration extends Model
         return [
             'volunteer_sergeant_at_arms' => 'boolean',
             'opt_out_personal_info_sharing' => 'boolean',
+            'first_district_conference' => 'boolean',
             'accepted_policies_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'final_submitted_at' => 'datetime',
             'base_fee' => 'decimal:2',
+            'registration_charge' => 'decimal:2',
+            'hotel_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
         ];
     }
@@ -82,10 +96,19 @@ class Registration extends Model
     }
 
     /**
-     * Recalculate total amount from base fee, guests, and selected sessions.
+     * Recalculate total amount from Cloud 9 registration charges, hotel, or legacy fees.
      */
     public function recalculateTotal(): void
     {
+        if ($this->registration_type !== null) {
+            $total = (float) $this->registration_charge + (float) $this->hotel_amount;
+            $this->update([
+                'total_amount' => round($total, 2),
+            ]);
+
+            return;
+        }
+
         $guestsTotal = (float) $this->guests()->sum('fee');
         $sessionsTotal = (float) $this->sessions()->sum('registration_sessions.price_at_booking');
 

@@ -137,11 +137,11 @@ export default function DelegateHubLayout({
                             href={route('dashboard')}
                             className="hidden items-center gap-2.5 px-2 pb-3.5 md:flex"
                         >
-                            <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-[0_4px_14px_rgba(242,189,72,0.28)] ring-1 ring-slate-200/70">
+                            <div className="flex h-12 shrink-0 items-center justify-center rounded-xl bg-white px-2.5 py-1 shadow-[0_4px_14px_rgba(242,189,72,0.28)] ring-1 ring-slate-200/70">
                                 <img
-                                    src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
-                                    alt="Rotary Logo"
-                                    className="h-full w-full object-contain"
+                                    src="/images/Cloud%209%20Logo.png"
+                                    alt="Cloud 9 Logo"
+                                    className="h-10 w-auto object-contain"
                                 />
                             </div>
                             <div className="min-w-0">

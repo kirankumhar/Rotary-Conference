@@ -60,11 +60,11 @@ export default function UserPortalLayout({ activeMenu = 'dashboard', children, r
                             href={route('dashboard')}
                             className="flex items-center gap-2.5 px-2 py-1"
                         >
-                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/95 p-1 shadow-sm">
+                            <div className="flex h-11 shrink-0 items-center justify-center rounded-xl bg-white/95 px-2.5 py-1 shadow-sm">
                                 <img
-                                    src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
-                                    alt="Rotary Logo"
-                                    className="h-full w-full object-contain"
+                                    src="/images/Cloud%209%20Logo.png"
+                                    alt="Cloud 9 Logo"
+                                    className="h-9 w-auto object-contain"
                                 />
                             </div>
                             <span className="text-base font-bold tracking-tight text-white">

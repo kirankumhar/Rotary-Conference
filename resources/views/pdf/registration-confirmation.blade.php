@@ -142,19 +142,11 @@
         $isPaid = $registration->payment_status === 'paid';
         $currency = $registration->currency ?? 'USD';
         $logoDataUri = null;
-        $webpLogoPath = public_path('images/Rotary_International_Logo.svg.webp');
-        if (file_exists($webpLogoPath) && function_exists('imagecreatefromwebp')) {
-            $gdImg = @imagecreatefromwebp($webpLogoPath);
-            if ($gdImg !== false) {
-                imagealphablending($gdImg, false);
-                imagesavealpha($gdImg, true);
-                ob_start();
-                imagepng($gdImg);
-                $pngData = ob_get_clean();
-                imagedestroy($gdImg);
-                if ($pngData !== false) {
-                    $logoDataUri = 'data:image/png;base64,'.base64_encode($pngData);
-                }
+        $pngLogoPath = public_path('images/Cloud 9 Logo.png');
+        if (file_exists($pngLogoPath)) {
+            $pngData = @file_get_contents($pngLogoPath);
+            if ($pngData !== false) {
+                $logoDataUri = 'data:image/png;base64,'.base64_encode($pngData);
             }
         }
     @endphp

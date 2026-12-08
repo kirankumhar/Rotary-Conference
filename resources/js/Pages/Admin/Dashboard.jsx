@@ -1,4 +1,4 @@
-import AdminSidebar from '@/Components/AdminSidebar';
+import AdminHubLayout from '@/Layouts/AdminHubLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
@@ -78,16 +78,24 @@ export default function Dashboard({
     }, [recentDelegates, searchQuery]);
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#23cdb0] via-[#5d47c8] to-[#b867d4] p-3 sm:p-6 lg:p-10">
-            <Head title="Admin Dashboard" />
+        <AdminHubLayout
+            active={activeNav}
+            onSelect={setActiveNav}
+            title="Admin Dashboard"
+            subtitle="Rotary District Conference 2028 · Overview"
+        >
+            {({ isLight }) => (
+                <div
+                    className={`flex flex-col overflow-hidden rounded-[20px] border bg-white text-slate-900 lg:flex-row ${
+                        isLight
+                            ? 'border-slate-200/90 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
+                            : 'border-white/15 shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
+                    }`}
+                >
+                    <Head title="Admin Dashboard" />
 
-            {/* Main Floating Window */}
-            <div className="relative mx-auto flex max-w-[1260px] flex-col overflow-visible rounded-[28px] bg-white shadow-[0_30px_80px_rgba(29,17,72,0.32)] lg:flex-row">
-                {/* Floating Purple Pill Sidebar (Desktop) */}
-                <AdminSidebar active={activeNav} onSelect={setActiveNav} />
-
-                {/* Center Workspace */}
-                <main className="relative flex-1 overflow-hidden px-5 py-6 sm:px-9 sm:py-8 lg:rounded-l-[28px]">
+                    {/* Center Workspace */}
+                    <div className="relative flex-1 overflow-hidden px-5 py-6 sm:px-8 sm:py-7">
                     {/* Subtle organic wave backdrop */}
                     <svg
                         className="pointer-events-none absolute inset-0 h-full w-full opacity-40"
@@ -569,7 +577,7 @@ export default function Dashboard({
                         </>
                         )}
                     </div>
-                </main>
+                </div>
 
                 {/* Right Lavender Sidebar (Delegates / Contacts + Reminder) */}
                 <aside className="flex w-full shrink-0 flex-col justify-between rounded-b-[28px] bg-[#f4f1fb] p-6 lg:w-[300px] lg:rounded-r-[28px] lg:rounded-bl-none">
@@ -730,7 +738,8 @@ export default function Dashboard({
                         </div>
                     </div>
                 </aside>
-            </div>
-        </div>
+                </div>
+            )}
+        </AdminHubLayout>
     );
 }

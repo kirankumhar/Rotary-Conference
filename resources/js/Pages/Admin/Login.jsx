@@ -72,11 +72,11 @@ export default function Login({ status }) {
             {/* Top Floating Header */}
             <header className="relative z-10 mx-auto flex w-full max-w-[1000px] items-center justify-between pb-5">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-lg ring-1 ring-white/25">
+                    <div className="flex h-14 items-center justify-center rounded-2xl bg-white/95 px-3 py-1.5 shadow-lg ring-1 ring-white/25">
                         <img
-                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
-                            alt="Rotary Logo"
-                            className="h-full w-full object-contain"
+                            src="/images/Cloud%209%20Logo.png"
+                            alt="Cloud 9 Logo"
+                            className="h-11 w-auto object-contain"
                         />
                     </div>
                     <div className="text-white">
@@ -191,11 +191,11 @@ export default function Login({ status }) {
                             {/* Bottom Glassmorphic Caption + Slide Dots */}
                             <div className="absolute bottom-5 left-5 right-5 space-y-3">
                                 <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#1d1148]/65 px-4 py-3.5 text-white backdrop-blur-md">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1 shadow-sm">
+                                    <div className="flex h-12 shrink-0 items-center justify-center rounded-xl bg-white/95 px-2.5 py-1 shadow-sm">
                                         <img
-                                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
-                                            alt="Rotary Logo"
-                                            className="h-full w-full object-contain"
+                                            src="/images/Cloud%209%20Logo.png"
+                                            alt="Cloud 9 Logo"
+                                            className="h-9 w-auto object-contain"
                                         />
                                     </div>
                                     <div className="text-xs leading-snug text-white/90">

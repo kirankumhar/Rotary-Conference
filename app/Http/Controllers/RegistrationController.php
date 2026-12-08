@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\RegistrationFinalSubmittedMail;
 use App\Models\ConferenceSession;
+use App\Models\Hotel;
 use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\RegistrationDownloadLog;
@@ -35,47 +36,51 @@ class RegistrationController extends Controller
                 'country' => $user->country ?? 'India',
                 'call_name' => $user->name,
                 'phone' => $user->phone,
+                'whatsapp' => $user->phone,
                 'current_step' => 1,
                 'base_fee' => $settings->base_fee,
-                'total_amount' => $settings->base_fee,
-                'currency' => $settings->currency,
+                'total_amount' => 0,
+                'currency' => 'INR',
                 'payment_status' => 'unpaid',
                 'status' => 'draft',
             ]
         );
 
-        if (
-            $registration->status === 'draft' &&
-            $registration->payment_status === 'unpaid' &&
-            ((float) $registration->base_fee !== (float) $settings->base_fee ||
-                $registration->currency !== $settings->currency)
-        ) {
-            $registration->update([
-                'base_fee' => $settings->base_fee,
-                'currency' => $settings->currency,
-            ]);
-            $registration->recalculateTotal();
-        }
-
         $registration->load(['guests', 'sessions', 'payments']);
 
         $requestedStep = (int) $request->query('step', $registration->current_step);
-        $maxStep = $registration->current_step;
+        $maxStep = min(4, max(1, (int) $registration->current_step));
         $activeStep = $registration->final_submitted_at !== null
-            ? 6
+            ? 4
             : max(1, min($requestedStep, $maxStep));
 
         $conferenceSessions = ConferenceSession::where('is_active', true)
             ->orderBy('starts_at')
             ->get();
 
+        $cloud9 = config('cloud9');
+        $cloud9['hotels'] = Hotel::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Hotel $hotel) => [
+                'key' => $hotel->key,
+                'name' => $hotel->name,
+                'distance' => $hotel->distance,
+                'per_night_label' => $hotel->per_night_label,
+                'total_per_room' => (float) $hotel->total_per_room,
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('Registration/Index', [
             'registration' => $registration,
             'conferenceSessions' => $conferenceSessions,
+            'cloud9' => $cloud9,
             'pricing' => [
                 'base_fee' => (float) $settings->base_fee,
                 'guest_fee' => (float) $settings->guest_fee,
-                'currency' => $settings->currency,
+                'currency' => 'INR',
             ],
             'activeStep' => $activeStep,
             'status' => session('status'),
@@ -83,40 +88,217 @@ class RegistrationController extends Controller
     }
 
     /**
-     * Step 1: Save Personal Info.
+     * Step 1: Save Personal Details (Cloud 9 Form).
      */
     public function savePersonalInfo(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'address_line' => ['required', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:100'],
-            'state' => ['required', 'string', 'max:100'],
-            'postal_code' => ['required', 'string', 'max:30'],
-            'country' => ['required', 'string', 'max:100'],
+            'full_name' => ['required', 'string', 'max:255'],
             'call_name' => ['required', 'string', 'max:120'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'club' => ['required', 'string', 'max:150'],
+            'designation_2027_28' => ['nullable', 'string', 'max:150'],
+            'whatsapp' => ['required', 'string', 'max:30'],
+            'alternate_contact' => ['nullable', 'string', 'max:30'],
+            'dietary_restriction' => ['required', 'string', 'in:Veg,Non-veg,Jain'],
+            'first_district_conference' => ['required', 'boolean'],
             'emergency_contact_name' => ['required', 'string', 'max:150'],
             'emergency_contact_phone' => ['required', 'string', 'max:30'],
-            'classification' => ['required', 'string', 'max:150'],
-            'dietary_restriction' => ['required', 'string', 'in:Vegetarian,Non-Vegetarian'],
-            'special_needs' => ['nullable', 'string', 'max:1000'],
-            'volunteer_sergeant_at_arms' => ['boolean'],
-            'opt_out_personal_info_sharing' => ['boolean'],
         ]);
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
 
+        if ($request->user()->name !== $validated['full_name']) {
+            $request->user()->update([
+                'name' => $validated['full_name'],
+            ]);
+        }
+
         $registration->update([
-            ...$validated,
-            'volunteer_sergeant_at_arms' => (bool) ($validated['volunteer_sergeant_at_arms'] ?? false),
-            'opt_out_personal_info_sharing' => (bool) ($validated['opt_out_personal_info_sharing'] ?? false),
+            'call_name' => $validated['call_name'],
+            'club' => $validated['club'],
+            'designation_2027_28' => $validated['designation_2027_28'] ?? null,
+            'phone' => $validated['whatsapp'],
+            'whatsapp' => $validated['whatsapp'],
+            'alternate_contact' => $validated['alternate_contact'] ?? null,
+            'dietary_restriction' => $validated['dietary_restriction'],
+            'first_district_conference' => (bool) $validated['first_district_conference'],
+            'emergency_contact_name' => $validated['emergency_contact_name'],
+            'emergency_contact_phone' => $validated['emergency_contact_phone'],
             'current_step' => max($registration->current_step, 2),
         ]);
 
         return redirect()
             ->route('registration.index', ['step' => 2])
-            ->with('status', 'Personal information saved.');
+            ->with('status', 'Personal details saved.');
+    }
+
+    /**
+     * Step 2: Save Accompanying Spouse and Children details.
+     */
+    public function saveAccompanying(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'has_spouse' => ['required', 'boolean'],
+            'spouse.full_name' => ['required_if:has_spouse,true', 'nullable', 'string', 'max:255'],
+            'spouse.call_name' => ['nullable', 'string', 'max:120'],
+            'spouse.club' => ['nullable', 'string', 'max:150'],
+            'spouse.designation_2027_28' => ['nullable', 'string', 'max:150'],
+            'spouse.whatsapp' => ['nullable', 'string', 'max:30'],
+            'spouse.alternate_contact' => ['nullable', 'string', 'max:30'],
+            'spouse.is_rotarian' => ['nullable', 'boolean'],
+            'spouse.dietary_restriction' => ['required_if:has_spouse,true', 'nullable', 'string', 'in:Veg,Non-veg,Jain'],
+            'children' => ['nullable', 'array', 'max:10'],
+            'children.*.full_name' => ['required', 'string', 'max:255'],
+            'children.*.date_of_birth' => ['required', 'date', 'before:today'],
+            'children.*.dietary_restriction' => ['required', 'string', 'in:Veg,Non-veg,Jain'],
+        ], [
+            'spouse.full_name.required_if' => 'Please enter your spouse name or uncheck spouse accompanying.',
+            'children.*.full_name.required' => 'Please enter each child’s full name.',
+            'children.*.date_of_birth.required' => 'Please enter each child’s date of birth.',
+        ]);
+
+        $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
+
+        $registration->guests()->delete();
+
+        if (! empty($validated['has_spouse']) && ! empty($validated['spouse']['full_name'])) {
+            $spouse = $validated['spouse'];
+            $isRotarian = (bool) ($spouse['is_rotarian'] ?? false);
+            $registration->guests()->create([
+                'guest_type' => 'spouse',
+                'full_name' => $spouse['full_name'],
+                'call_name' => $spouse['call_name'] ?? null,
+                'club' => $isRotarian ? ($spouse['club'] ?? null) : null,
+                'designation_2027_28' => $isRotarian ? ($spouse['designation_2027_28'] ?? null) : null,
+                'whatsapp' => $spouse['whatsapp'] ?? null,
+                'alternate_contact' => $spouse['alternate_contact'] ?? null,
+                'is_rotarian' => $isRotarian,
+                'relationship' => 'Spouse',
+                'is_adult' => true,
+                'dietary_restriction' => $spouse['dietary_restriction'] ?? 'Veg',
+                'fee' => 0,
+            ]);
+        }
+
+        foreach ($validated['children'] ?? [] as $child) {
+            $registration->guests()->create([
+                'guest_type' => 'child',
+                'full_name' => $child['full_name'],
+                'date_of_birth' => $child['date_of_birth'],
+                'relationship' => 'Child',
+                'is_adult' => false,
+                'dietary_restriction' => $child['dietary_restriction'] ?? 'Veg',
+                'fee' => 0,
+            ]);
+        }
+
+        $registration->update([
+            'current_step' => max($registration->current_step, 3),
+        ]);
+
+        return redirect()
+            ->route('registration.index', ['step' => 3])
+            ->with('status', 'Accompanying details saved.');
+    }
+
+    /**
+     * Step 3: Save Registration Type & Pricing Phase.
+     */
+    public function savePricing(Request $request): RedirectResponse
+    {
+        $phases = collect(config('cloud9.phases'))->pluck('key')->all();
+        $types = collect(config('cloud9.registration_types'))->keyBy('key');
+
+        $validated = $request->validate([
+            'pricing_phase' => ['required', 'string', 'in:'.implode(',', $phases)],
+            'registration_type' => ['required', 'string', 'in:'.$types->keys()->implode(',')],
+        ]);
+
+        $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
+
+        $phase = $validated['pricing_phase'];
+        $typeKey = $validated['registration_type'];
+        $selectedType = $types->get($typeKey);
+        $primaryFee = (float) ($selectedType['prices'][$phase] ?? 0);
+
+        $child5To12Fee = (float) ($types->get('child_5_12')['prices'][$phase] ?? 0);
+        $rotarianFee = (float) ($types->get('rotarian')['prices'][$phase] ?? 0);
+        $childrenTotal = 0.0;
+
+        foreach ($registration->guests()->where('guest_type', 'child')->get() as $child) {
+            $childFee = 0.0;
+            if ($child->date_of_birth) {
+                $ageOnCutoff = \Carbon\Carbon::parse($child->date_of_birth)
+                    ->diffInYears(\Carbon\Carbon::create(2027, 12, 31));
+
+                if ($ageOnCutoff > 12) {
+                    $childFee = $rotarianFee;
+                } elseif ($ageOnCutoff >= 5) {
+                    $childFee = $child5To12Fee;
+                }
+            }
+            $child->update(['fee' => $childFee]);
+            $childrenTotal += $childFee;
+        }
+
+        $registration->update([
+            'currency' => 'INR',
+            'pricing_phase' => $phase,
+            'registration_type' => $typeKey,
+            'base_fee' => $primaryFee,
+            'registration_charge' => $primaryFee + $childrenTotal,
+            'current_step' => max($registration->current_step, 4),
+        ]);
+
+        $registration->recalculateTotal();
+
+        return redirect()
+            ->route('registration.index', ['step' => 4])
+            ->with('status', 'Registration pricing selected.');
+    }
+
+    /**
+     * Step 4: Save Optional Hotel Selection.
+     */
+    public function saveHotel(Request $request): RedirectResponse
+    {
+        $hotels = Hotel::where('is_active', true)->get()->keyBy('key');
+
+        $validated = $request->validate([
+            'hotel_option' => ['nullable', 'string', 'in:'.$hotels->keys()->implode(',')],
+            'hotel_rooms' => ['nullable', 'integer', 'min:0', 'max:20'],
+        ]);
+
+        $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
+
+        $hotelKey = $validated['hotel_option'] ?? null;
+        $rooms = (int) ($validated['hotel_rooms'] ?? 0);
+
+        if ($hotelKey) {
+            $rooms = max(1, $rooms);
+            $hotel = $hotels->get($hotelKey);
+            $hotelAmount = (float) $hotel->total_per_room * $rooms;
+        } else {
+            $rooms = 0;
+            $hotelAmount = 0.0;
+        }
+
+        $registration->update([
+            'hotel_option' => $hotelKey,
+            'hotel_rooms' => $rooms,
+            'hotel_amount' => $hotelAmount,
+            'current_step' => max($registration->current_step, 4),
+        ]);
+
+        $registration->recalculateTotal();
+
+        return redirect()
+            ->route('registration.index', ['step' => 4])
+            ->with('status', 'Hotel selection saved. All 4 steps are complete!');
     }
 
     /**

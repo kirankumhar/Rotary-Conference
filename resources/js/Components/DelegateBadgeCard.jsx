@@ -122,11 +122,11 @@ export default function DelegateBadgeCard({ user, registration }) {
                             <div className="relative z-20 flex flex-1 items-start justify-between px-4 pt-3">
                                 {/* Left Brand Mark */}
                                 <div className="flex flex-col items-center pt-3 text-center">
-                                    <div className="flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[#0b5ed7] bg-white p-1.5 shadow-sm">
+                                    <div className="flex h-14 items-center justify-center rounded-2xl border-[2px] border-[#0b5ed7] bg-white px-2.5 py-1.5 shadow-sm">
                                         <img
-                                            src="/images/328-3284714_rotary-logo-rotary-rotary-club-logo.png"
-                                            alt="Rotary Logo"
-                                            className="h-full w-full object-contain"
+                                            src="/images/Cloud%209%20Logo.png"
+                                            alt="Cloud 9 Logo"
+                                            className="h-full w-auto object-contain"
                                         />
                                     </div>
                                     <p className="mt-2 text-[10px] font-extrabold uppercase tracking-wider text-[#0b3d91]">
