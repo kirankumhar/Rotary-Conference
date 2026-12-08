@@ -55,6 +55,9 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
 
     const { data, setData, post, processing, errors, reset, clearErrors } =
         useForm({
+            role: 'delegate',
+            club_name: '',
+            club_id: '',
             country: 'India',
             name: '',
             email: '',
@@ -481,6 +484,25 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                         <dl className="mt-4 space-y-2.5 text-xs">
                                             <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
                                                 <dt className="text-white/65">
+                                                    Account Type
+                                                </dt>
+                                                <dd className="font-semibold uppercase text-[#ffd86b]">
+                                                    {data.role === 'club' ? 'Club' : 'Delegate'}
+                                                </dd>
+                                            </div>
+                                            {data.role === 'club' && (
+                                                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
+                                                    <dt className="text-white/65">
+                                                        Club Name
+                                                    </dt>
+                                                    <dd className="font-semibold text-white">
+                                                        {data.club_name}
+                                                        {data.club_id ? ` (${data.club_id})` : ''}
+                                                    </dd>
+                                                </div>
+                                            )}
+                                            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
+                                                <dt className="text-white/65">
                                                     Country
                                                 </dt>
                                                 <dd className="font-semibold text-white">
@@ -549,6 +571,80 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     onSubmit={handleOpenPreview}
                                     className="space-y-4"
                                 >
+                                {/* Account Type: Delegate vs Club */}
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-[#4c4270]">
+                                        Register As
+                                    </label>
+                                    <div className="grid grid-cols-2 rounded-xl border border-[#e4dcf7] bg-[#f5f1ff] p-1">
+                                        {[
+                                            { key: 'delegate', label: 'Delegate' },
+                                            { key: 'club', label: 'Club' },
+                                        ].map((item) => (
+                                            <button
+                                                key={item.key}
+                                                type="button"
+                                                onClick={() => {
+                                                    setData('role', item.key);
+                                                    clearErrors('club_name');
+                                                }}
+                                                className={`rounded-lg py-2 text-xs font-semibold transition ${
+                                                    data.role === item.key
+                                                        ? 'bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white shadow-sm'
+                                                        : 'text-[#6c648f] hover:text-[#251e45]'
+                                                }`}
+                                            >
+                                                {item.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {data.role === 'club' && (
+                                    <div className="grid grid-cols-1 gap-3.5 rounded-2xl border border-[#e4dcf7] bg-[#faf8ff] p-3.5 sm:grid-cols-2">
+                                        <div>
+                                            <label
+                                                htmlFor="club_name"
+                                                className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
+                                            >
+                                                Rotary / Rotaract Club Name <span className="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                id="club_name"
+                                                type="text"
+                                                value={data.club_name}
+                                                onChange={(e) => {
+                                                    setData('club_name', e.target.value);
+                                                    clearErrors('club_name');
+                                                }}
+                                                placeholder="Enter Club name"
+                                                className="h-11 w-full rounded-xl border border-[#e4dcf7] bg-white px-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] focus:border-[#7c3aed] focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15"
+                                            />
+                                            {errors.club_name && (
+                                                <p className="mt-1 text-xs font-medium text-rose-600">
+                                                    {errors.club_name}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <label
+                                                htmlFor="club_id"
+                                                className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
+                                            >
+                                                Rotary Club ID
+                                            </label>
+                                            <input
+                                                id="club_id"
+                                                type="text"
+                                                value={data.club_id}
+                                                onChange={(e) => setData('club_id', e.target.value)}
+                                                placeholder="Optional Club ID"
+                                                className="h-11 w-full rounded-xl border border-[#e4dcf7] bg-white px-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] focus:border-[#7c3aed] focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+
                                 {/* 1 & 2. Country & Full Name */}
                                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                     <div>

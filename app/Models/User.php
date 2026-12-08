@@ -17,6 +17,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
+    public const ROLE_DELEGATE = 'delegate';
+    public const ROLE_CLUB = 'club';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -29,8 +32,21 @@ class User extends Authenticatable
         'profile_photo_path',
         'status',
         'email',
+        'role',
+        'club_name',
+        'club_id',
         'password',
     ];
+
+    public function isClub(): bool
+    {
+        return $this->role === self::ROLE_CLUB;
+    }
+
+    public function isDelegate(): bool
+    {
+        return ($this->role ?? self::ROLE_DELEGATE) === self::ROLE_DELEGATE;
+    }
 
     /**
      * The accessors to append to the model's array form.

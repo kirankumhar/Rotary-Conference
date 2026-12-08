@@ -184,14 +184,14 @@ export default function AdminHubLayout({
                                     isLight ? 'text-slate-900' : 'text-white'
                                 }`}
                             >
-                                Admin Hub
+                                {admin?.role === 'sub_admin' ? 'Sub Admin Hub' : 'Admin Hub'}
                             </b>
                             <small
                                 className={`block text-[11px] ${
                                     isLight ? 'text-slate-500' : 'text-[#dee6ff]/65'
                                 }`}
                             >
-                                Cloud 9 · 2028
+                                {admin?.role === 'sub_admin' ? 'Sub Admin' : 'Admin'} · Cloud 9
                             </small>
                         </div>
                     </Link>

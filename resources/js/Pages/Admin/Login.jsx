@@ -234,7 +234,7 @@ export default function Login({ status }) {
                             <div className="flex items-center justify-between">
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#49328a]/10 px-3 py-1 text-[11px] font-semibold text-[#49328a]">
                                     <span className="h-1.5 w-1.5 rounded-full bg-[#6c4ed9]" />
-                                    Administrator Access
+                                    Admin &amp; Sub Admin Access
                                 </span>
 
                                 <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">

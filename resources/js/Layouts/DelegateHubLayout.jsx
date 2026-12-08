@@ -150,7 +150,7 @@ export default function DelegateHubLayout({
                                         isLight ? 'text-slate-900' : 'text-white'
                                     }`}
                                 >
-                                    Delegate Hub
+                                    {user?.role === 'club' ? 'Club Hub' : 'Delegate Hub'}
                                 </b>
                                 <small
                                     className={`block text-[11px] ${
@@ -159,7 +159,7 @@ export default function DelegateHubLayout({
                                             : 'text-[#dee6ff]/65'
                                     }`}
                                 >
-                                    Rotary Conference 2027
+                                    {user?.role === 'club' ? 'Club Account' : 'Delegate'} · Cloud 9
                                 </small>
                             </div>
                         </Link>
