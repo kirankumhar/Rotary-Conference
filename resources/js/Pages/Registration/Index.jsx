@@ -99,7 +99,7 @@ function StepPersonalDetails({ registration, user }) {
                         id="full_name"
                         type="text"
                         value={data.full_name}
-                        onChange={(e) => setData('full_name', e.target.value)}
+                        onChange={(e) => setData('full_name', e.target.value.replace(/[0-9]/g, ''))}
                         placeholder="Enter full name"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
@@ -117,7 +117,7 @@ function StepPersonalDetails({ registration, user }) {
                         id="call_name"
                         type="text"
                         value={data.call_name}
-                        onChange={(e) => setData('call_name', e.target.value)}
+                        onChange={(e) => setData('call_name', e.target.value.replace(/[0-9]/g, ''))}
                         placeholder="Name as on badge"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
@@ -272,7 +272,7 @@ function StepPersonalDetails({ registration, user }) {
                         id="emergency_contact_name"
                         type="text"
                         value={data.emergency_contact_name}
-                        onChange={(e) => setData('emergency_contact_name', e.target.value)}
+                        onChange={(e) => setData('emergency_contact_name', e.target.value.replace(/[0-9]/g, ''))}
                         placeholder="Emergency contact person"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
@@ -458,7 +458,7 @@ function StepAccompanying({ registration, onGoToStep }) {
                                     type="text"
                                     value={data.spouse.full_name}
                                     onChange={(e) =>
-                                        setData('spouse', { ...data.spouse, full_name: e.target.value })
+                                        setData('spouse', { ...data.spouse, full_name: e.target.value.replace(/[0-9]/g, '') })
                                     }
                                     placeholder="Full name of spouse"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -474,7 +474,7 @@ function StepAccompanying({ registration, onGoToStep }) {
                                     type="text"
                                     value={data.spouse.call_name}
                                     onChange={(e) =>
-                                        setData('spouse', { ...data.spouse, call_name: e.target.value })
+                                        setData('spouse', { ...data.spouse, call_name: e.target.value.replace(/[0-9]/g, '') })
                                     }
                                     placeholder="Name on badge"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -656,7 +656,7 @@ function StepAccompanying({ registration, onGoToStep }) {
                                                 type="text"
                                                 value={child.full_name}
                                                 onChange={(e) =>
-                                                    updateChild(idx, 'full_name', e.target.value)
+                                                    updateChild(idx, 'full_name', e.target.value.replace(/[0-9]/g, ''))
                                                 }
                                                 placeholder="Child full name"
                                                 className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"

@@ -93,16 +93,20 @@ class RegistrationController extends Controller
     public function savePersonalInfo(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:255'],
-            'call_name' => ['required', 'string', 'max:120'],
+            'full_name' => ['required', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
+            'call_name' => ['required', 'string', 'max:120', 'regex:/^[^0-9]+$/'],
             'club' => ['required', 'string', 'max:150'],
             'designation_2027_28' => ['nullable', 'string', 'max:150'],
             'whatsapp' => ['required', 'string', 'max:30'],
             'alternate_contact' => ['nullable', 'string', 'max:30'],
             'dietary_restriction' => ['required', 'string', 'in:Veg,Non-veg,Jain'],
             'first_district_conference' => ['required', 'boolean'],
-            'emergency_contact_name' => ['required', 'string', 'max:150'],
+            'emergency_contact_name' => ['required', 'string', 'max:150', 'regex:/^[^0-9]+$/'],
             'emergency_contact_phone' => ['required', 'string', 'max:30'],
+        ], [
+            'full_name.regex' => 'Numbers are not allowed in Full Name.',
+            'call_name.regex' => 'Numbers are not allowed in Call Name.',
+            'emergency_contact_name.regex' => 'Numbers are not allowed in Emergency Contact Name.',
         ]);
 
         $registration = $this->getUserRegistration($request);
@@ -140,8 +144,8 @@ class RegistrationController extends Controller
     {
         $validated = $request->validate([
             'has_spouse' => ['required', 'boolean'],
-            'spouse.full_name' => ['required_if:has_spouse,true', 'nullable', 'string', 'max:255'],
-            'spouse.call_name' => ['nullable', 'string', 'max:120'],
+            'spouse.full_name' => ['required_if:has_spouse,true', 'nullable', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
+            'spouse.call_name' => ['nullable', 'string', 'max:120', 'regex:/^[^0-9]+$/'],
             'spouse.club' => ['nullable', 'string', 'max:150'],
             'spouse.designation_2027_28' => ['nullable', 'string', 'max:150'],
             'spouse.whatsapp' => ['nullable', 'string', 'max:30'],
@@ -149,12 +153,15 @@ class RegistrationController extends Controller
             'spouse.is_rotarian' => ['nullable', 'boolean'],
             'spouse.dietary_restriction' => ['required_if:has_spouse,true', 'nullable', 'string', 'in:Veg,Non-veg,Jain'],
             'children' => ['nullable', 'array', 'max:10'],
-            'children.*.full_name' => ['required', 'string', 'max:255'],
+            'children.*.full_name' => ['required', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
             'children.*.date_of_birth' => ['required', 'date', 'before:today'],
             'children.*.dietary_restriction' => ['required', 'string', 'in:Veg,Non-veg,Jain'],
         ], [
             'spouse.full_name.required_if' => 'Please enter your spouse name or uncheck spouse accompanying.',
+            'spouse.full_name.regex' => 'Numbers are not allowed in Spouse Name.',
+            'spouse.call_name.regex' => 'Numbers are not allowed in Spouse Call Name.',
             'children.*.full_name.required' => 'Please enter each child’s full name.',
+            'children.*.full_name.regex' => 'Numbers are not allowed in Child Name.',
             'children.*.date_of_birth.required' => 'Please enter each child’s date of birth.',
         ]);
 
