@@ -10,6 +10,7 @@ use App\Models\Registration;
 use App\Models\RegistrationDownloadLog;
 use App\Models\RegistrationGuest;
 use App\Models\RegistrationSetting;
+use App\Support\Cloud9Validation;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -92,25 +93,100 @@ class RegistrationController extends Controller
      */
     public function savePersonalInfo(Request $request): RedirectResponse
     {
+        $request->merge([
+            'full_name' => Cloud9Validation::clean($request->input('full_name')),
+            'call_name' => Cloud9Validation::clean($request->input('call_name')),
+            'club' => Cloud9Validation::clean($request->input('club')),
+            'designation_2027_28' => Cloud9Validation::clean($request->input('designation_2027_28')),
+            'whatsapp' => Cloud9Validation::normalizePhone($request->input('whatsapp')),
+            'alternate_contact' => $request->filled('alternate_contact')
+                ? Cloud9Validation::normalizePhone($request->input('alternate_contact'))
+                : null,
+            'emergency_contact_name' => Cloud9Validation::clean($request->input('emergency_contact_name')),
+            'emergency_contact_phone' => Cloud9Validation::normalizePhone($request->input('emergency_contact_phone')),
+        ]);
+
+        $noXss = ['not_regex:'.Cloud9Validation::UNSAFE_REGEX];
+        $nameRule = ['regex:'.Cloud9Validation::NAME_REGEX];
+        $orgRule = ['regex:'.Cloud9Validation::ORG_REGEX];
+        $desgRule = ['regex:'.Cloud9Validation::DESIGNATION_REGEX];
+        $phoneRule = ['regex:'.Cloud9Validation::PHONE_REGEX];
+
         $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
-            'call_name' => ['required', 'string', 'max:120', 'regex:/^[^0-9]+$/'],
-            'club' => ['required', 'string', 'max:150'],
-            'designation_2027_28' => ['nullable', 'string', 'max:150'],
-            'whatsapp' => ['required', 'string', 'max:30'],
-            'alternate_contact' => ['nullable', 'string', 'max:30'],
+            'full_name' => array_merge(['required', 'string', 'min:2', 'max:80'], $nameRule, $noXss),
+            'call_name' => array_merge(['required', 'string', 'min:2', 'max:40'], $nameRule, $noXss),
+            'club' => array_merge(['required', 'string', 'min:3', 'max:100'], $orgRule, $noXss),
+            'designation_2027_28' => array_merge(['required', 'string', 'min:2', 'max:60'], $desgRule, $noXss),
+            'whatsapp' => array_merge(['required'], $phoneRule),
+            'alternate_contact' => array_merge(['nullable', 'different:whatsapp'], $phoneRule),
             'dietary_restriction' => ['required', 'string', 'in:Veg,Non-veg,Jain'],
             'first_district_conference' => ['required', 'boolean'],
-            'emergency_contact_name' => ['required', 'string', 'max:150', 'regex:/^[^0-9]+$/'],
-            'emergency_contact_phone' => ['required', 'string', 'max:30'],
+            'emergency_contact_name' => array_merge(['required', 'string', 'min:2', 'max:80'], $nameRule, $noXss),
+            'emergency_contact_phone' => array_merge(['required', 'different:whatsapp', 'different:alternate_contact'], $phoneRule),
         ], [
-            'full_name.regex' => 'Numbers are not allowed in Full Name.',
-            'call_name.regex' => 'Numbers are not allowed in Call Name.',
-            'emergency_contact_name.regex' => 'Numbers are not allowed in Emergency Contact Name.',
+            'full_name.required' => 'Full Name is required.',
+            'full_name.min' => 'Full Name must be at least 2 characters.',
+            'full_name.max' => 'Full Name must not exceed 80 characters.',
+            'full_name.regex' => 'Full Name can contain only letters, spaces and dots.',
+            'full_name.not_regex' => 'Invalid characters are not allowed.',
+            'call_name.required' => 'Call Name is required.',
+            'call_name.min' => 'Call Name must be at least 2 characters.',
+            'call_name.max' => 'Call Name must not exceed 40 characters.',
+            'call_name.regex' => 'Call Name can contain only letters, spaces and dots.',
+            'call_name.not_regex' => 'Invalid characters are not allowed.',
+            'club.required' => 'Club is required.',
+            'club.min' => 'Club must be at least 3 characters.',
+            'club.max' => 'Club must not exceed 100 characters.',
+            'club.regex' => 'Club contains invalid symbols.',
+            'club.not_regex' => 'Invalid characters are not allowed.',
+            'designation_2027_28.required' => 'Designation 2027-28 is required.',
+            'designation_2027_28.min' => 'Designation 2027-28 must be at least 2 characters.',
+            'designation_2027_28.max' => 'Designation 2027-28 must not exceed 60 characters.',
+            'designation_2027_28.regex' => 'Designation 2027-28 contains invalid symbols.',
+            'designation_2027_28.not_regex' => 'Invalid characters are not allowed.',
+            'whatsapp.required' => 'WhatsApp is required.',
+            'whatsapp.regex' => 'Enter a valid 10-digit mobile number.',
+            'alternate_contact.regex' => 'Enter a valid 10-digit mobile number.',
+            'alternate_contact.different' => 'Alternate contact must be different from your WhatsApp number.',
+            'dietary_restriction.required' => 'Please select one option.',
+            'emergency_contact_name.required' => 'Emergency contact name is required.',
+            'emergency_contact_name.min' => 'Emergency contact name must be at least 2 characters.',
+            'emergency_contact_name.max' => 'Emergency contact name must not exceed 80 characters.',
+            'emergency_contact_name.regex' => 'Emergency contact name can contain only letters, spaces and dots.',
+            'emergency_contact_name.not_regex' => 'Invalid characters are not allowed.',
+            'emergency_contact_phone.required' => 'Emergency Phone is required.',
+            'emergency_contact_phone.regex' => 'Enter a valid 10-digit mobile number.',
+            'emergency_contact_phone.different' => 'Emergency number must be different from your own number.',
         ]);
+
+        $crossErrors = [];
+        if (Cloud9Validation::isDegenerateName($validated['full_name'])) {
+            $crossErrors['full_name'] = 'Full Name can contain only letters, spaces and dots.';
+        }
+        if (Cloud9Validation::isDegenerateName($validated['call_name'])) {
+            $crossErrors['call_name'] = 'Call Name can contain only letters, spaces and dots.';
+        }
+        if (Cloud9Validation::isDegenerateName($validated['emergency_contact_name'])) {
+            $crossErrors['emergency_contact_name'] = 'Emergency contact name can contain only letters, spaces and dots.';
+        }
+        if (mb_strtolower($validated['emergency_contact_name']) === mb_strtolower($validated['full_name'])) {
+            $crossErrors['emergency_contact_name'] = 'Emergency contact name should not be the same as your Full Name.';
+        }
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+
+        $duplicateWhatsapp = Registration::where('whatsapp', $validated['whatsapp'])
+            ->where('id', '!=', $registration->id)
+            ->exists();
+
+        if ($duplicateWhatsapp) {
+            $crossErrors['whatsapp'] = 'This email or mobile number is already registered.';
+        }
+
+        if ($crossErrors !== []) {
+            throw ValidationException::withMessages($crossErrors);
+        }
 
         if ($request->user()->name !== $validated['full_name']) {
             $request->user()->update([
@@ -121,7 +197,7 @@ class RegistrationController extends Controller
         $registration->update([
             'call_name' => $validated['call_name'],
             'club' => $validated['club'],
-            'designation_2027_28' => $validated['designation_2027_28'] ?? null,
+            'designation_2027_28' => $validated['designation_2027_28'],
             'phone' => $validated['whatsapp'],
             'whatsapp' => $validated['whatsapp'],
             'alternate_contact' => $validated['alternate_contact'] ?? null,
@@ -142,28 +218,131 @@ class RegistrationController extends Controller
      */
     public function saveAccompanying(Request $request): RedirectResponse
     {
+        $hasSpouse = filter_var($request->input('has_spouse'), FILTER_VALIDATE_BOOLEAN);
+        $spouseInput = (array) $request->input('spouse', []);
+        $spouseIsRotarian = filter_var($spouseInput['is_rotarian'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        $cleanedSpouse = $hasSpouse ? [
+            'full_name' => Cloud9Validation::clean($spouseInput['full_name'] ?? null),
+            'call_name' => Cloud9Validation::clean($spouseInput['call_name'] ?? null),
+            'is_rotarian' => $spouseIsRotarian,
+            'club' => $spouseIsRotarian ? Cloud9Validation::clean($spouseInput['club'] ?? null) : null,
+            'designation_2027_28' => $spouseIsRotarian ? Cloud9Validation::clean($spouseInput['designation_2027_28'] ?? null) : null,
+            'whatsapp' => Cloud9Validation::normalizePhone($spouseInput['whatsapp'] ?? null),
+            'alternate_contact' => ! empty($spouseInput['alternate_contact'])
+                ? Cloud9Validation::normalizePhone($spouseInput['alternate_contact'])
+                : null,
+            'dietary_restriction' => $spouseInput['dietary_restriction'] ?? null,
+        ] : [];
+
+        $cleanedChildren = collect((array) $request->input('children', []))
+            ->map(function ($child) {
+                $child = (array) $child;
+
+                return [
+                    'full_name' => Cloud9Validation::clean($child['full_name'] ?? null),
+                    'date_of_birth' => trim((string) ($child['date_of_birth'] ?? '')),
+                    'dietary_restriction' => $child['dietary_restriction'] ?? null,
+                ];
+            })
+            ->filter(fn (array $c) => $c['full_name'] !== '' || $c['date_of_birth'] !== '')
+            ->values()
+            ->all();
+
+        $request->merge([
+            'has_spouse' => $hasSpouse,
+            'spouse' => $cleanedSpouse,
+            'children' => $cleanedChildren,
+        ]);
+
+        $noXss = ['not_regex:'.Cloud9Validation::UNSAFE_REGEX];
+        $nameRule = ['regex:'.Cloud9Validation::NAME_REGEX];
+        $orgRule = ['regex:'.Cloud9Validation::ORG_REGEX];
+        $desgRule = ['regex:'.Cloud9Validation::DESIGNATION_REGEX];
+        $phoneRule = ['regex:'.Cloud9Validation::PHONE_REGEX];
+
         $validated = $request->validate([
             'has_spouse' => ['required', 'boolean'],
-            'spouse.full_name' => ['required_if:has_spouse,true', 'nullable', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
-            'spouse.call_name' => ['nullable', 'string', 'max:120', 'regex:/^[^0-9]+$/'],
-            'spouse.club' => ['nullable', 'string', 'max:150'],
-            'spouse.designation_2027_28' => ['nullable', 'string', 'max:150'],
-            'spouse.whatsapp' => ['nullable', 'string', 'max:30'],
-            'spouse.alternate_contact' => ['nullable', 'string', 'max:30'],
-            'spouse.is_rotarian' => ['nullable', 'boolean'],
+            'spouse.full_name' => array_merge(['required_if:has_spouse,true', 'nullable', 'string', 'min:2', 'max:80'], $nameRule, $noXss),
+            'spouse.call_name' => array_merge(['required_if:has_spouse,true', 'nullable', 'string', 'min:2', 'max:40'], $nameRule, $noXss),
+            'spouse.is_rotarian' => ['required_if:has_spouse,true', 'nullable', 'boolean'],
+            'spouse.club' => $hasSpouse && $spouseIsRotarian
+                ? array_merge(['required', 'string', 'min:3', 'max:100'], $orgRule, $noXss)
+                : ['nullable', 'string', 'max:100'],
+            'spouse.designation_2027_28' => $hasSpouse && $spouseIsRotarian
+                ? array_merge(['required', 'string', 'min:2', 'max:60'], $desgRule, $noXss)
+                : ['nullable', 'string', 'max:60'],
+            'spouse.whatsapp' => array_merge(['required_if:has_spouse,true', 'nullable'], $phoneRule),
+            'spouse.alternate_contact' => array_merge(['nullable', 'different:spouse.whatsapp'], $phoneRule),
             'spouse.dietary_restriction' => ['required_if:has_spouse,true', 'nullable', 'string', 'in:Veg,Non-veg,Jain'],
-            'children' => ['nullable', 'array', 'max:10'],
-            'children.*.full_name' => ['required', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
-            'children.*.date_of_birth' => ['required', 'date', 'before:today'],
+            'children' => ['nullable', 'array', 'max:2'],
+            'children.*.full_name' => array_merge(['required', 'string', 'min:2', 'max:60'], $nameRule, $noXss),
+            'children.*.date_of_birth' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:today'],
             'children.*.dietary_restriction' => ['required', 'string', 'in:Veg,Non-veg,Jain'],
         ], [
-            'spouse.full_name.required_if' => 'Please enter your spouse name or uncheck spouse accompanying.',
-            'spouse.full_name.regex' => 'Numbers are not allowed in Spouse Name.',
-            'spouse.call_name.regex' => 'Numbers are not allowed in Spouse Call Name.',
-            'children.*.full_name.required' => 'Please enter each child’s full name.',
-            'children.*.full_name.regex' => 'Numbers are not allowed in Child Name.',
-            'children.*.date_of_birth.required' => 'Please enter each child’s date of birth.',
+            'spouse.full_name.required_if' => 'Spouse Name is required.',
+            'spouse.full_name.min' => 'Spouse Name must be at least 2 characters.',
+            'spouse.full_name.max' => 'Spouse Name must not exceed 80 characters.',
+            'spouse.full_name.regex' => 'Spouse Name can contain only letters, spaces and dots.',
+            'spouse.full_name.not_regex' => 'Invalid characters are not allowed.',
+            'spouse.call_name.required_if' => 'Spouse Call Name is required.',
+            'spouse.call_name.min' => 'Spouse Call Name must be at least 2 characters.',
+            'spouse.call_name.max' => 'Spouse Call Name must not exceed 40 characters.',
+            'spouse.call_name.regex' => 'Spouse Call Name can contain only letters, spaces and dots.',
+            'spouse.call_name.not_regex' => 'Invalid characters are not allowed.',
+            'spouse.club.required' => 'Spouse Club is required.',
+            'spouse.club.min' => 'Spouse Club must be at least 3 characters.',
+            'spouse.club.max' => 'Spouse Club must not exceed 100 characters.',
+            'spouse.club.regex' => 'Spouse Club contains invalid symbols.',
+            'spouse.club.not_regex' => 'Invalid characters are not allowed.',
+            'spouse.designation_2027_28.required' => 'Spouse Designation is required.',
+            'spouse.designation_2027_28.min' => 'Spouse Designation must be at least 2 characters.',
+            'spouse.designation_2027_28.max' => 'Spouse Designation must not exceed 60 characters.',
+            'spouse.designation_2027_28.regex' => 'Spouse Designation contains invalid symbols.',
+            'spouse.designation_2027_28.not_regex' => 'Invalid characters are not allowed.',
+            'spouse.whatsapp.required_if' => 'Spouse WhatsApp is required.',
+            'spouse.whatsapp.regex' => 'Enter a valid 10-digit mobile number.',
+            'spouse.alternate_contact.regex' => 'Enter a valid 10-digit mobile number.',
+            'spouse.alternate_contact.different' => 'Alternate contact must be different from WhatsApp number.',
+            'spouse.dietary_restriction.required_if' => 'Please select one option.',
+            'children.max' => 'You can add up to 2 children.',
+            'children.*.full_name.required' => 'Child Name is required.',
+            'children.*.full_name.min' => 'Child Name must be at least 2 characters.',
+            'children.*.full_name.max' => 'Child Name must not exceed 60 characters.',
+            'children.*.full_name.regex' => 'Child Name can contain only letters, spaces and dots.',
+            'children.*.full_name.not_regex' => 'Invalid characters are not allowed.',
+            'children.*.date_of_birth.required' => 'Date of birth is required.',
+            'children.*.date_of_birth.date_format' => 'Enter a valid date of birth (DD/MM/YYYY).',
+            'children.*.date_of_birth.after_or_equal' => 'Enter a valid date of birth (DD/MM/YYYY).',
+            'children.*.date_of_birth.before_or_equal' => 'Date of birth cannot be in the future.',
+            'children.*.dietary_restriction.required' => 'Please select one option.',
         ]);
+
+        $crossErrors = [];
+        if ($hasSpouse) {
+            if (Cloud9Validation::isDegenerateName($validated['spouse']['full_name'])) {
+                $crossErrors['spouse.full_name'] = 'Spouse Name can contain only letters, spaces and dots.';
+            }
+            if (Cloud9Validation::isDegenerateName($validated['spouse']['call_name'])) {
+                $crossErrors['spouse.call_name'] = 'Spouse Call Name can contain only letters, spaces and dots.';
+            }
+            if (mb_strtolower($validated['spouse']['full_name']) === mb_strtolower($request->user()->name)) {
+                $crossErrors['spouse.full_name'] = 'Spouse Name must not be the same as your Full Name.';
+            }
+        }
+
+        foreach ($validated['children'] ?? [] as $idx => $child) {
+            if (Cloud9Validation::isDegenerateName($child['full_name'])) {
+                $crossErrors["children.{$idx}.full_name"] = 'Child Name can contain only letters, spaces and dots.';
+            }
+            if (Cloud9Validation::ageOnCutoff($child['date_of_birth']) > 12) {
+                $crossErrors["children.{$idx}.date_of_birth"] = 'Children above 12 must register as Rotarian.';
+            }
+        }
+
+        if ($crossErrors !== []) {
+            throw ValidationException::withMessages($crossErrors);
+        }
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
@@ -273,10 +452,16 @@ class RegistrationController extends Controller
     public function saveHotel(Request $request): RedirectResponse
     {
         $hotels = Hotel::where('is_active', true)->get()->keyBy('key');
+        $maxRooms = (int) config('cloud9.max_rooms', 5);
 
         $validated = $request->validate([
             'hotel_option' => ['nullable', 'string', 'in:'.$hotels->keys()->implode(',')],
-            'hotel_rooms' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'hotel_rooms' => ['required_with:hotel_option', 'nullable', 'integer', 'min:0', 'max:'.$maxRooms],
+        ], [
+            'hotel_rooms.required_with' => "Enter a number of rooms between 1 and {$maxRooms}.",
+            'hotel_rooms.min' => "Enter a number of rooms between 1 and {$maxRooms}.",
+            'hotel_rooms.max' => "Enter a number of rooms between 1 and {$maxRooms}.",
+            'hotel_rooms.integer' => "Enter a number of rooms between 1 and {$maxRooms}.",
         ]);
 
         $registration = $this->getUserRegistration($request);
@@ -286,10 +471,26 @@ class RegistrationController extends Controller
         $rooms = (int) ($validated['hotel_rooms'] ?? 0);
 
         if ($hotelKey) {
-            $rooms = max(1, $rooms);
+            if (in_array($registration->registration_type, ['child_5_12', 'child_up_to_5'], true)) {
+                throw ValidationException::withMessages([
+                    'hotel_option' => 'Hotel booking is not allowed for a standalone child registration.',
+                ]);
+            }
+
+            if ($rooms < 1 || $rooms > $maxRooms) {
+                throw ValidationException::withMessages([
+                    'hotel_rooms' => "Enter a number of rooms between 1 and {$maxRooms}.",
+                ]);
+            }
+
             $hotel = $hotels->get($hotelKey);
             $hotelAmount = (float) $hotel->total_per_room * $rooms;
         } else {
+            if ($rooms > 0) {
+                throw ValidationException::withMessages([
+                    'hotel_option' => 'Please select a hotel or set rooms to 0.',
+                ]);
+            }
             $rooms = 0;
             $hotelAmount = 0.0;
         }
