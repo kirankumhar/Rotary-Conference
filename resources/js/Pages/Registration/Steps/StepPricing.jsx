@@ -3,7 +3,7 @@ import { ageOnCutoff, formatInr, formatInrAmount } from '@/Utils/cloud9Validatio
 import { useForm } from '@inertiajs/react';
 import { useMemo } from 'react';
 
-export default function StepPricing({ registration, cloud9, onGoToStep }) {
+export default function StepPricing({ registration, cloud9, isLight = true, onGoToStep }) {
     const phases = cloud9?.phases || [];
     const types = cloud9?.registration_types || [];
     const guests = registration.guests || [];
@@ -60,14 +60,14 @@ export default function StepPricing({ registration, cloud9, onGoToStep }) {
 
     return (
         <form onSubmit={submit} className="space-y-5">
-            <div className="border-b border-slate-100 pb-3">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#b45309]">
-                    Step 3 of 4 · Registration Charges
-                </p>
-                <h2 className="mt-1 text-xl font-bold text-[#1c1548]">
-                    4. Registration Charges
+            <div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#e8a817]">
+                    Step 3 of 4
+                </div>
+                <h2 className="mt-1.5 text-[22px] font-bold tracking-tight">
+                    Pricing summary
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className={`mt-1 text-sm ${isLight ? 'text-[#6b6f93]' : 'text-[#a4abd0]'}`}>
                     Select your registration phase and category below.
                 </p>
             </div>
@@ -222,20 +222,32 @@ export default function StepPricing({ registration, cloud9, onGoToStep }) {
                 </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div
+                className={`flex flex-wrap items-center justify-between gap-3 border-t pt-5 ${
+                    isLight ? 'border-[#786ec8]/20' : 'border-white/15'
+                }`}
+            >
                 <button
                     type="button"
                     onClick={() => onGoToStep(2)}
-                    className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className={`inline-flex items-center justify-center rounded-xl border px-4 py-2.5 text-[13px] font-bold transition ${
+                        isLight
+                            ? 'border-[#786ec8]/20 bg-white/85 text-[#14163a] hover:bg-white'
+                            : 'border-white/15 bg-white/[0.07] text-[#eef2ff] hover:bg-white/15'
+                    }`}
                 >
                     ← Back
                 </button>
                 <button
                     type="submit"
                     disabled={processing}
-                    className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#5b2d86] to-[#1c1548] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
+                    className={`inline-flex items-center justify-center rounded-xl px-6 py-3 text-[13px] font-bold shadow-lg transition hover:brightness-105 disabled:opacity-50 ${
+                        isLight
+                            ? 'bg-gradient-to-br from-[#4c46e5] to-[#7c3aed] text-white shadow-[0_8px_22px_rgba(76,70,229,0.3)]'
+                            : 'bg-gradient-to-br from-[#f2bd48] to-[#2dd4bf] text-[#081230] shadow-[0_8px_22px_rgba(242,189,72,0.3)]'
+                    }`}
                 >
-                    {processing ? 'Saving...' : 'Save & Continue to Select Hotel →'}
+                    {processing ? 'Saving...' : 'Confirm & choose hotel →'}
                 </button>
             </div>
         </form>

@@ -3,7 +3,7 @@ import { MEAL_OPTIONS, RX, cleanText, filterLiveName, filterLivePhone, normPhone
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
-export default function StepPersonalDetails({ registration, user }) {
+export default function StepPersonalDetails({ registration, user, isLight = true }) {
     const [clientErrors, setClientErrors] = useState({});
     const { data, setData, post, processing, errors } = useForm({
         full_name: user?.name || '',
@@ -136,13 +136,16 @@ export default function StepPersonalDetails({ registration, user }) {
 
     return (
         <form onSubmit={submit} className="space-y-5">
-            <div className="border-b border-slate-100 pb-3">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#b45309]">
-                    Step 1 of 4 · Cloud 9 Registration Form
-                </p>
-                <h2 className="mt-1 text-xl font-bold text-[#1c1548]">
-                    1. Personal Information
+            <div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#e8a817]">
+                    Step 1 of 4
+                </div>
+                <h2 className="mt-1.5 text-[22px] font-bold tracking-tight">
+                    Personal information
                 </h2>
+                <p className={`mt-1 text-sm ${isLight ? 'text-[#6b6f93]' : 'text-[#a4abd0]'}`}>
+                    Tell us who is attending. Fields marked <span className="text-[#e11d48]">*</span> are required.
+                </p>
             </div>
 
             {errorList.length > 0 && (
@@ -417,13 +420,21 @@ export default function StepPersonalDetails({ registration, user }) {
                 </div>
             </div>
 
-            <div className="flex justify-end pt-2">
+            <div
+                className={`flex justify-end border-t pt-5 ${
+                    isLight ? 'border-[#786ec8]/20' : 'border-white/15'
+                }`}
+            >
                 <button
                     type="submit"
                     disabled={processing}
-                    className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#5b2d86] to-[#1c1548] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
+                    className={`inline-flex items-center justify-center rounded-xl px-6 py-3 text-[13px] font-bold shadow-lg transition hover:brightness-105 disabled:opacity-50 ${
+                        isLight
+                            ? 'bg-gradient-to-br from-[#4c46e5] to-[#7c3aed] text-white shadow-[0_8px_22px_rgba(76,70,229,0.3)]'
+                            : 'bg-gradient-to-br from-[#f2bd48] to-[#2dd4bf] text-[#081230] shadow-[0_8px_22px_rgba(242,189,72,0.3)]'
+                    }`}
                 >
-                    {processing ? 'Saving...' : 'Save & Continue to Accompanying →'}
+                    {processing ? 'Saving...' : 'Save & continue →'}
                 </button>
             </div>
         </form>
