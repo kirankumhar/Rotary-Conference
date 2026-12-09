@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ConferenceSession;
+use App\Models\RegistrationPricingTier;
 use App\Models\RegistrationSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,8 +22,77 @@ class PricingController extends Controller
         return Inertia::render('Admin/Pricing/Index', [
             'settings' => RegistrationSetting::current(),
             'sessions' => ConferenceSession::orderBy('starts_at')->orderBy('id')->get(),
+            'pricingTiers' => RegistrationPricingTier::orderBy('sort_order')->orderBy('id')->get(),
+            'phases' => config('cloud9.phases', []),
             'status' => session('status'),
         ]);
+    }
+
+    /**
+     * Store a new Cloud 9 registration pricing tier.
+     */
+    public function storeTier(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'label' => ['required', 'string', 'max:120'],
+            'goa_launch_price' => ['required', 'numeric', 'min:0', 'max:9999999.99'],
+            'early_bird_price' => ['required', 'numeric', 'min:0', 'max:9999999.99'],
+            'regular_price' => ['required', 'numeric', 'min:0', 'max:9999999.99'],
+            'last_call_price' => ['required', 'numeric', 'min:0', 'max:9999999.99'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $baseKey = Str::slug($validated['label'], '_');
+        $baseKey = substr($baseKey ?: 'tier', 0, 50);
+        $key = $baseKey;
+        $counter = 1;
+        while (RegistrationPricingTier::where('key', $key)->exists()) {
+            $key = substr($baseKey, 0, 45).'_'.$counter;
+            $counter++;
+        }
+
+        RegistrationPricingTier::create([
+            'key' => $key,
+            'label' => $validated['label'],
+            'goa_launch_price' => round((float) $validated['goa_launch_price'], 2),
+            'early_bird_price' => round((float) $validated['early_bird_price'], 2),
+            'regular_price' => round((float) $validated['regular_price'], 2),
+            'last_call_price' => round((float) $validated['last_call_price'], 2),
+            'sort_order' => (int) RegistrationPricingTier::max('sort_order') + 1,
+            'is_active' => (bool) ($validated['is_active'] ?? true),
+        ]);
+
+        return redirect()
+            ->route('admin.pricing.index')
+            ->with('status', 'Cloud 9 pricing category added.');
+    }
+
+    /**
+     * Update an existing Cloud 9 registration pricing tier.
+     */
+    public function updateTier(Request $request, RegistrationPricingTier $tier): RedirectResponse
+    {
+        $validated = $request->validate([
+            'label' => ['required', 'string', 'max:120'],
+            'goa_launch_price' => ['required', 'numeric', 'min:0', 'max:9999999.99'],
+            'early_bird_price' => ['required', 'numeric', 'min:0', 'max:9999999.99'],
+            'regular_price' => ['required', 'numeric', 'min:0', 'max:9999999.99'],
+            'last_call_price' => ['required', 'numeric', 'min:0', 'max:9999999.99'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $tier->update([
+            'label' => $validated['label'],
+            'goa_launch_price' => round((float) $validated['goa_launch_price'], 2),
+            'early_bird_price' => round((float) $validated['early_bird_price'], 2),
+            'regular_price' => round((float) $validated['regular_price'], 2),
+            'last_call_price' => round((float) $validated['last_call_price'], 2),
+            'is_active' => (bool) ($validated['is_active'] ?? true),
+        ]);
+
+        return redirect()
+            ->route('admin.pricing.index')
+            ->with('status', "\"{$tier->label}\" pricing updated.");
     }
 
     /**
