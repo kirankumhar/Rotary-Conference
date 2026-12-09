@@ -33,7 +33,7 @@ export default function RegistrationIndex({
 
     return (
         <>
-            <Head title="Conference Registration · Cloud 9" />
+            <Head title="Cloud 9 Registration · Delegate Hub" />
 
             <DelegateHubLayout
                 active="registration"
@@ -42,7 +42,7 @@ export default function RegistrationIndex({
                 registrationStep={Math.min(4, registration.current_step)}
                 isConfirmed={registration.status !== 'draft'}
                 headerActions={
-                    <span className="rounded-full border border-[#f2bd48]/40 bg-[#f2bd48]/15 px-3.5 py-1.5 text-xs font-bold text-[#f2bd48]">
+                    <span className="rounded-full border border-[#e8a817]/40 bg-[#e8a817]/15 px-3.5 py-1.5 text-xs font-bold text-[#b45309] dark:text-[#f2bd48]">
                         Total: {formatInrAmount(registration.total_amount)}
                     </span>
                 }
@@ -53,7 +53,7 @@ export default function RegistrationIndex({
                             <div
                                 className={`rounded-[16px] border px-4 py-3 text-xs font-semibold backdrop-blur-xl ${
                                     isLight
-                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                        ? 'border-emerald-200 bg-emerald-50/90 text-emerald-700'
                                         : 'border-[#34d399]/35 bg-[#34d399]/15 text-[#34d399]'
                                 }`}
                             >
@@ -61,101 +61,108 @@ export default function RegistrationIndex({
                             </div>
                         )}
 
-                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                            {/* 4-Step Sidebar */}
-                            <div className="lg:col-span-3">
-                                <div
-                                    className={`grid grid-cols-2 gap-2 rounded-[20px] border p-3 backdrop-blur-xl sm:grid-cols-4 lg:grid-cols-1 ${
-                                        isLight
-                                            ? 'border-slate-200/90 bg-white/80 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
-                                            : 'border-white/15 bg-white/[0.075] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
-                                    }`}
-                                >
-                                    {STEPS.map((step) => {
-                                        const unlocked = step.id <= registration.current_step;
-                                        const active = step.id === activeStep;
-                                        const completed =
-                                            step.id < registration.current_step ||
-                                            (step.id === 4 &&
-                                                registration.current_step >= 4 &&
-                                                registration.registration_type !== null);
+                        {/* Horizontal 4-Step Glassmorphic Stepper */}
+                        <ol
+                            aria-label="Registration steps"
+                            className={`grid grid-cols-4 gap-1.5 rounded-[20px] border p-2.5 backdrop-blur-xl sm:gap-2.5 sm:p-3.5 ${
+                                isLight
+                                    ? 'border-white/90 bg-white/65 shadow-[0_10px_40px_rgba(80,60,160,0.12)]'
+                                    : 'border-white/15 bg-white/[0.07] shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
+                            }`}
+                        >
+                            {STEPS.map((step) => {
+                                const unlocked = step.id <= registration.current_step;
+                                const active = step.id === activeStep;
+                                const completed =
+                                    step.id < registration.current_step ||
+                                    (step.id === 4 &&
+                                        registration.current_step >= 4 &&
+                                        registration.registration_type !== null);
 
-                                        return (
-                                            <button
-                                                key={step.id}
-                                                type="button"
-                                                disabled={!unlocked}
-                                                onClick={() => goToStep(step.id)}
-                                                className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                                return (
+                                    <li key={step.id} className="list-none">
+                                        <button
+                                            type="button"
+                                            disabled={!unlocked}
+                                            onClick={() => goToStep(step.id)}
+                                            className={`flex w-full flex-col items-center gap-1.5 rounded-[14px] border px-2 py-2.5 text-center text-[11px] font-semibold transition sm:flex-row sm:gap-2.5 sm:px-3 sm:text-left sm:text-[13px] ${
+                                                active
+                                                    ? isLight
+                                                        ? 'border-[#4c46e5] bg-white/90 text-[#14163a] shadow-sm'
+                                                        : 'border-[#f2bd48] bg-white/[0.12] text-[#eef2ff] shadow-sm'
+                                                    : unlocked
+                                                      ? isLight
+                                                          ? 'border-transparent text-[#14163a] hover:bg-white/60'
+                                                          : 'border-transparent text-[#eef2ff] hover:bg-white/[0.08]'
+                                                      : isLight
+                                                        ? 'cursor-not-allowed border-transparent text-[#6b6f93]/70'
+                                                        : 'cursor-not-allowed border-transparent text-[#a4abd0]/50'
+                                            }`}
+                                        >
+                                            <span
+                                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                                                     active
                                                         ? isLight
-                                                            ? 'border-[#3b5bff]/40 bg-[#3b5bff]/10 text-slate-900 shadow-sm'
-                                                            : 'border-[#f2bd48]/60 bg-[#f2bd48]/[0.18] text-white shadow-sm'
-                                                        : unlocked
+                                                            ? 'bg-[#4c46e5] text-white'
+                                                            : 'bg-[#f2bd48] text-[#081230]'
+                                                        : completed
                                                           ? isLight
-                                                              ? 'border-slate-200 bg-white text-slate-700 hover:border-[#3b5bff]/40'
-                                                              : 'border-white/10 bg-white/[0.05] text-[#dee6ff]/85 hover:border-white/25 hover:bg-white/[0.1] hover:text-white'
+                                                              ? 'bg-[#059669] text-white'
+                                                              : 'bg-[#34d399] text-[#081230]'
                                                           : isLight
-                                                            ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-400'
-                                                            : 'cursor-not-allowed border-transparent bg-white/[0.02] text-[#dee6ff]/35'
+                                                            ? 'bg-[#7f7fc8]/15 text-[#6b6f93]'
+                                                            : 'bg-white/15 text-[#a4abd0]'
                                                 }`}
                                             >
-                                                <span
-                                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
-                                                        active
-                                                            ? isLight
-                                                                ? 'bg-[#3b5bff] text-white'
-                                                                : 'bg-[#f2bd48] text-[#081230]'
-                                                            : completed
-                                                              ? 'bg-[#34d399] text-[#042f22]'
-                                                              : isLight
-                                                                ? 'bg-slate-200 text-slate-600'
-                                                                : 'bg-white/10 text-white/70'
-                                                    }`}
-                                                >
-                                                    {completed && !active ? '✓' : step.id}
-                                                </span>
-                                                <span className="truncate">{step.title}</span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
+                                                {completed && !active ? '✓' : step.id}
+                                            </span>
+                                            <span className="truncate">{step.title}</span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ol>
 
-                            {/* Active Step Form */}
-                            <div
-                                className={`rounded-[20px] border bg-white p-5 text-slate-900 sm:p-7 lg:col-span-9 ${
-                                    isLight
-                                        ? 'border-slate-200/90 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
-                                        : 'border-white/15 shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
-                                }`}
-                            >
-                                {activeStep === 1 && (
-                                    <StepPersonalDetails registration={registration} user={user} />
-                                )}
-                                {activeStep === 2 && (
-                                    <StepAccompanying
-                                        registration={registration}
-                                        user={user}
-                                        onGoToStep={goToStep}
-                                    />
-                                )}
-                                {activeStep === 3 && (
-                                    <StepPricing
-                                        registration={registration}
-                                        cloud9={cloud9}
-                                        onGoToStep={goToStep}
-                                    />
-                                )}
-                                {activeStep === 4 && (
-                                    <StepSelectHotel
-                                        registration={registration}
-                                        cloud9={cloud9}
-                                        onGoToStep={goToStep}
-                                    />
-                                )}
-                            </div>
-                        </div>
+                        {/* Active Step Glassmorphic Card */}
+                        <section
+                            className={`rounded-[20px] border p-5 backdrop-blur-xl sm:p-7 ${
+                                isLight
+                                    ? 'border-white/90 bg-white/80 text-[#14163a] shadow-[0_10px_40px_rgba(80,60,160,0.14)]'
+                                    : 'border-white/15 bg-white/[0.07] text-[#eef2ff] shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
+                            }`}
+                        >
+                            {activeStep === 1 && (
+                                <StepPersonalDetails
+                                    registration={registration}
+                                    user={user}
+                                    isLight={isLight}
+                                />
+                            )}
+                            {activeStep === 2 && (
+                                <StepAccompanying
+                                    registration={registration}
+                                    user={user}
+                                    isLight={isLight}
+                                    onGoToStep={goToStep}
+                                />
+                            )}
+                            {activeStep === 3 && (
+                                <StepPricing
+                                    registration={registration}
+                                    cloud9={cloud9}
+                                    isLight={isLight}
+                                    onGoToStep={goToStep}
+                                />
+                            )}
+                            {activeStep === 4 && (
+                                <StepSelectHotel
+                                    registration={registration}
+                                    cloud9={cloud9}
+                                    isLight={isLight}
+                                    onGoToStep={goToStep}
+                                />
+                            )}
+                        </section>
                     </>
                 )}
             </DelegateHubLayout>
