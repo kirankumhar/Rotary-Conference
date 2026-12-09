@@ -674,7 +674,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 onChange={(e) => {
                                                     setData(
                                                         'name',
-                                                        e.target.value,
+                                                        e.target.value.replace(/[0-9]/g, ''),
                                                     );
                                                     clearErrors('name');
                                                 }}
