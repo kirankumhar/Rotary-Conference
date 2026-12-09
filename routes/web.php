@@ -111,12 +111,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
             $recentDelegates = User::with('registration')
                 ->latest()
                 ->take(6)
-                ->get(['id', 'name', 'email', 'country', 'email_verified_at', 'created_at'])
+                ->get(['id', 'name', 'email', 'country', 'profile_photo_path', 'email_verified_at', 'created_at'])
                 ->map(fn (User $user) => [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
                     'country' => $user->country ?? 'India',
+                    'profile_photo_url' => $user->profile_photo_url,
                     'verified' => $user->email_verified_at !== null,
                     'joined_at' => $user->created_at?->diffForHumans() ?? 'Just now',
                     'registration_id' => $user->registration?->id,

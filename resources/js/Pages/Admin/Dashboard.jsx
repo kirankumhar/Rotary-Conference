@@ -646,93 +646,91 @@ export default function Dashboard({
                         )}
 
                         {/* Delegates List */}
-                        <div className="mt-5 space-y-3.5">
+                        <div className="mt-5 space-y-2.5">
                             {filteredDelegates.length === 0 ? (
                                 <p className="py-4 text-center text-xs text-[#8f88a8]">
                                     No matching delegates.
                                 </p>
                             ) : (
-                                filteredDelegates.map((delegate, idx) => (
-                                    <div
-                                        key={delegate.id}
-                                        className="flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-white/70"
-                                    >
-                                        <div
-                                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold text-white shadow-sm ${
-                                                AVATAR_COLORS[idx % AVATAR_COLORS.length]
-                                            }`}
-                                        >
-                                            {getInitials(delegate.name)}
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate text-xs font-semibold text-[#251c42]">
-                                                {delegate.name}
-                                            </p>
-                                            <p className="truncate text-[11px] text-[#8f88a8]">
-                                                {delegate.country}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                        {/* Recent PDF Downloads */}
-                        <div className="mt-6 border-t border-[#e5def5] pt-5">
-                            <p className="text-xs font-bold text-[#251c42]">
-                                Recent PDF Downloads ({stats.pdfDownloadsCount ?? 0})
-                            </p>
-                            {recentDownloads.length === 0 ? (
-                                <p className="mt-2 text-[11px] text-[#8f88a8]">
-                                    No PDF downloads yet.
-                                </p>
-                            ) : (
-                                <div className="mt-2.5 space-y-2">
-                                    {recentDownloads.map((log) => (
-                                        <Link
-                                            key={log.id}
-                                            href={route(
-                                                'admin.registrations.show',
-                                                log.registration_id,
-                                            )}
-                                            className="flex items-center justify-between gap-2 rounded-xl bg-white/80 px-3 py-2 text-[11px] transition hover:bg-white"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="truncate font-semibold text-[#251c42]">
-                                                    {log.user_name}
+                                filteredDelegates.map((delegate, idx) => {
+                                    const cardContent = (
+                                        <>
+                                            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-[#f3e8ff]">
+                                                {delegate.profile_photo_url ? (
+                                                    <img
+                                                        src={delegate.profile_photo_url}
+                                                        alt={delegate.name}
+                                                        className="h-full w-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <div
+                                                        className={`flex h-full w-full items-center justify-center bg-gradient-to-br text-xs font-bold text-white ${
+                                                            AVATAR_COLORS[idx % AVATAR_COLORS.length]
+                                                        }`}
+                                                    >
+                                                        {getInitials(delegate.name)}
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-[13px] font-bold text-[#251e45]">
+                                                    {delegate.name}
                                                 </p>
-                                                <p className="text-[10px] text-[#8f88a8]">
-                                                    {log.registration_code} · {log.downloaded_at}
+                                                <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-[#8f88a8]">
+                                                    <svg className="h-3 w-3 shrink-0 text-[#a78bfa]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                                        <circle cx="12" cy="10" r="3" />
+                                                    </svg>
+                                                    <span className="truncate">{delegate.country}</span>
                                                 </p>
                                             </div>
-                                            <span className="text-[#49328a]">→</span>
+                                        </>
+                                    );
+
+                                    const cardClass =
+                                        'flex items-center gap-3 rounded-2xl border border-white bg-white px-3.5 py-2.5 shadow-[0_8px_24px_rgba(124,58,237,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(124,58,237,0.14)]';
+
+                                    return delegate.registration_id ? (
+                                        <Link
+                                            key={delegate.id}
+                                            href={route('admin.registrations.show', delegate.registration_id)}
+                                            className={cardClass}
+                                        >
+                                            {cardContent}
                                         </Link>
-                                    ))}
-                                </div>
+                                    ) : (
+                                        <div key={delegate.id} className={cardClass}>
+                                            {cardContent}
+                                        </div>
+                                    );
+                                })
                             )}
                         </div>
                     </div>
 
-                    {/* Bottom Reminder Card */}
-                    <div className="relative mt-8 overflow-hidden rounded-2xl bg-[#ebe4f9] p-4">
+                    {/* Bottom Promo Card */}
+                    <div className="relative mt-6 overflow-hidden rounded-2xl bg-gradient-to-br from-[#8b5cf6] via-[#a855f7] to-[#ec4899] p-4 text-white shadow-[0_14px_30px_rgba(168,85,247,0.28)]">
+                        <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/15 blur-xl" />
                         <div className="relative z-10">
-                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#e05d73] shadow-sm">
-                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                                </svg>
-                            </span>
-                            <p className="mt-3 text-xs font-bold leading-snug text-[#251c42]">
-                                Rotary Conference 2026
+                            <p className="text-sm font-bold leading-snug text-white">
+                                Cloud 9 · Rotary 2028
                             </p>
-                            <div className="mt-1 flex items-center justify-between gap-2">
-                                <p className="text-[11px] text-[#524675]">
-                                    {stats.totalDelegates} delegates registered so far
-                                </p>
+                            <p className="mt-1 text-[11px] text-white/85">
+                                {stats.totalDelegates} delegates registered so far
+                            </p>
+                            <div className="mt-3 flex items-center justify-between">
+                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm">
+                                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                    </svg>
+                                </span>
                                 <Link
-                                    href={route('home')}
-                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#49328a] text-xs text-white transition hover:bg-[#3a2575]"
+                                    href={route('admin.registrations.index')}
+                                    aria-label="View all registrations"
+                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs text-white transition hover:bg-white/30"
                                 >
-                                    →
+                                    ↘
                                 </Link>
                             </div>
                         </div>
