@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\RegistrationDownloadLog;
 use App\Models\RegistrationGuest;
+use App\Models\RegistrationPricingTier;
 use App\Models\RegistrationSetting;
 use App\Support\Cloud9Validation;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -60,6 +61,16 @@ class RegistrationController extends Controller
             ->get();
 
         $cloud9 = config('cloud9');
+        $dbTiers = RegistrationPricingTier::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        if ($dbTiers->isNotEmpty()) {
+            $cloud9['registration_types'] = $dbTiers
+                ->map(fn (RegistrationPricingTier $tier) => $tier->toCloud9Array())
+                ->values()
+                ->all();
+        }
         $cloud9['hotels'] = Hotel::where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('id')
@@ -395,7 +406,13 @@ class RegistrationController extends Controller
     public function savePricing(Request $request): RedirectResponse
     {
         $phases = collect(config('cloud9.phases'))->pluck('key')->all();
-        $types = collect(config('cloud9.registration_types'))->keyBy('key');
+        $dbTiers = RegistrationPricingTier::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        $types = $dbTiers->isNotEmpty()
+            ? $dbTiers->map(fn (RegistrationPricingTier $tier) => $tier->toCloud9Array())->keyBy('key')
+            : collect(config('cloud9.registration_types'))->keyBy('key');
 
         $validated = $request->validate([
             'pricing_phase' => ['required', 'string', 'in:'.implode(',', $phases)],

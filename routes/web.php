@@ -152,6 +152,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/registrations/{registration}', [AdminRegistrationController::class, 'show'])->name('registrations.show');
 
         Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
+        Route::post('/pricing/tiers', [AdminPricingController::class, 'storeTier'])->name('pricing.tiers.store');
+        Route::put('/pricing/tiers/{tier}', [AdminPricingController::class, 'updateTier'])->name('pricing.tiers.update');
         Route::put('/pricing/settings', [AdminPricingController::class, 'updateSettings'])->name('pricing.settings.update');
         Route::post('/pricing/sessions', [AdminPricingController::class, 'storeSession'])->name('pricing.sessions.store');
         Route::put('/pricing/sessions/{session}', [AdminPricingController::class, 'updateSession'])->name('pricing.sessions.update');
