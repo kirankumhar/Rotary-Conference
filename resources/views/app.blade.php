@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ config('app.name', 'Cloud 9 · Rotary Conference') }}</title>
 
         <!-- Favicon -->
         <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('favicon.png') }}">
