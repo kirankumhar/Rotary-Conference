@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'max_rooms' => 5,
+    'free_child_max_age_exclusive' => 5,
+
     'phases' => [
         [
             'key' => 'goa_launch',

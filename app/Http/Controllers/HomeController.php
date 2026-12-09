@@ -89,12 +89,13 @@ class HomeController extends Controller
             'club_name' => ['required_if:role,club', 'nullable', 'string', 'max:150'],
             'club_id' => ['nullable', 'string', 'max:60'],
             'country' => ['required', 'string', 'max:100'],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'captcha' => ['required', 'string'],
         ], [
             'club_name.required_if' => 'Please enter your Rotary / Rotaract Club name.',
+            'name.regex' => 'Numbers are not allowed in the name field.',
         ]);
 
         $expectedCaptcha = (string) $request->session()->get('registration_captcha_answer', '');

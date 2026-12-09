@@ -1,7 +1,17 @@
 import InputError from '@/Components/InputError';
 import DelegateHubLayout from '@/Layouts/DelegateHubLayout';
+import {
+    RX,
+    ageOnCutoff,
+    cleanText,
+    filterLiveName,
+    filterLivePhone,
+    normPhone,
+    validatePhoneField,
+    validateTextField,
+} from '@/Utils/cloud9Validation';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 const STEPS = [
     { id: 1, title: 'Personal Details' },
@@ -37,6 +47,7 @@ function computeAgeOnCutoff(dob) {
 }
 
 function StepPersonalDetails({ registration, user }) {
+    const [clientErrors, setClientErrors] = useState({});
     const { data, setData, post, processing, errors } = useForm({
         full_name: user?.name || '',
         call_name: registration.call_name || user?.name || '',
@@ -56,14 +67,115 @@ function StepPersonalDetails({ registration, user }) {
         emergency_contact_phone: registration.emergency_contact_phone || '',
     });
 
+    const mergedErrors = { ...errors, ...clientErrors };
+
+    const validateStep1 = (values = data) => {
+        const next = {};
+        const eFull = validateTextField(values.full_name, {
+            required: true,
+            rx: RX.name,
+            min: 2,
+            max: 80,
+            label: 'Full Name',
+            isName: true,
+        });
+        if (eFull) next.full_name = eFull;
+
+        const eCall = validateTextField(values.call_name, {
+            required: true,
+            rx: RX.name,
+            min: 2,
+            max: 40,
+            label: 'Call Name',
+            isName: true,
+        });
+        if (eCall) next.call_name = eCall;
+
+        const eClub = validateTextField(values.club, {
+            required: true,
+            rx: RX.org,
+            min: 3,
+            max: 100,
+            label: 'Club',
+            patternMsg: 'Club contains invalid symbols.',
+        });
+        if (eClub) next.club = eClub;
+
+        const eDesg = validateTextField(values.designation_2027_28, {
+            required: true,
+            rx: RX.desg,
+            min: 2,
+            max: 60,
+            label: 'Designation 2027-28',
+            patternMsg: 'Designation 2027-28 contains invalid symbols.',
+        });
+        if (eDesg) next.designation_2027_28 = eDesg;
+
+        const eWa = validatePhoneField(values.whatsapp, { required: true, label: 'WhatsApp' });
+        if (eWa) next.whatsapp = eWa;
+
+        const eAlt = validatePhoneField(values.alternate_contact, {
+            required: false,
+            label: 'Alternate contact',
+        });
+        if (eAlt) next.alternate_contact = eAlt;
+        else if (
+            cleanText(values.alternate_contact) &&
+            normPhone(values.alternate_contact) === normPhone(values.whatsapp)
+        ) {
+            next.alternate_contact = 'Alternate contact must be different from your WhatsApp number.';
+        }
+
+        const eEmName = validateTextField(values.emergency_contact_name, {
+            required: true,
+            rx: RX.name,
+            min: 2,
+            max: 80,
+            label: 'Emergency contact name',
+            isName: true,
+        });
+        if (eEmName) next.emergency_contact_name = eEmName;
+        else if (
+            cleanText(values.emergency_contact_name).toLowerCase() ===
+            cleanText(values.full_name).toLowerCase()
+        ) {
+            next.emergency_contact_name = 'Emergency contact name should not be the same as your Full Name.';
+        }
+
+        const eEmPhone = validatePhoneField(values.emergency_contact_phone, {
+            required: true,
+            label: 'Emergency Phone',
+        });
+        if (eEmPhone) next.emergency_contact_phone = eEmPhone;
+        else {
+            const em = normPhone(values.emergency_contact_phone);
+            if (
+                em === normPhone(values.whatsapp) ||
+                (cleanText(values.alternate_contact) && em === normPhone(values.alternate_contact))
+            ) {
+                next.emergency_contact_phone = 'Emergency number must be different from your own number.';
+            }
+        }
+
+        return next;
+    };
+
     const submit = (e) => {
         e.preventDefault();
+        const nextErrors = validateStep1();
+        setClientErrors(nextErrors);
+        if (Object.keys(nextErrors).length > 0) {
+            const firstKey = Object.keys(nextErrors)[0];
+            document.getElementById(firstKey)?.focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
         post(route('registration.personal-info'), {
             onError: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
         });
     };
 
-    const errorList = Object.values(errors);
+    const errorList = Object.values(mergedErrors);
 
     return (
         <form onSubmit={submit} className="space-y-5">
@@ -98,12 +210,18 @@ function StepPersonalDetails({ registration, user }) {
                     <input
                         id="full_name"
                         type="text"
+                        maxLength={80}
+                        aria-required="true"
+                        aria-describedby={mergedErrors.full_name ? 'full_name_err' : undefined}
                         value={data.full_name}
-                        onChange={(e) => setData('full_name', e.target.value)}
+                        onChange={(e) => {
+                            setData('full_name', filterLiveName(e.target.value));
+                            setClientErrors((p) => ({ ...p, full_name: '' }));
+                        }}
                         placeholder="Enter full name"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError message={errors.full_name} className="mt-1" />
+                    <InputError id="full_name_err" message={mergedErrors.full_name} className="mt-1" />
                 </div>
 
                 <div>
@@ -116,12 +234,18 @@ function StepPersonalDetails({ registration, user }) {
                     <input
                         id="call_name"
                         type="text"
+                        maxLength={40}
+                        aria-required="true"
+                        aria-describedby={mergedErrors.call_name ? 'call_name_err' : undefined}
                         value={data.call_name}
-                        onChange={(e) => setData('call_name', e.target.value)}
+                        onChange={(e) => {
+                            setData('call_name', filterLiveName(e.target.value));
+                            setClientErrors((p) => ({ ...p, call_name: '' }));
+                        }}
                         placeholder="Name as on badge"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError message={errors.call_name} className="mt-1" />
+                    <InputError id="call_name_err" message={mergedErrors.call_name} className="mt-1" />
                 </div>
 
                 <div>
@@ -134,12 +258,18 @@ function StepPersonalDetails({ registration, user }) {
                     <input
                         id="club"
                         type="text"
+                        maxLength={100}
+                        aria-required="true"
+                        aria-describedby={mergedErrors.club ? 'club_err' : undefined}
                         value={data.club}
-                        onChange={(e) => setData('club', e.target.value)}
+                        onChange={(e) => {
+                            setData('club', e.target.value);
+                            setClientErrors((p) => ({ ...p, club: '' }));
+                        }}
                         placeholder="Rotary Club name"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError message={errors.club} className="mt-1" />
+                    <InputError id="club_err" message={mergedErrors.club} className="mt-1" />
                 </div>
 
                 <div>
@@ -147,17 +277,23 @@ function StepPersonalDetails({ registration, user }) {
                         htmlFor="designation_2027_28"
                         className="mb-1 block text-xs font-semibold text-slate-700"
                     >
-                        Designation 2027-28
+                        Designation 2027-28 <span className="text-rose-500">*</span>
                     </label>
                     <input
                         id="designation_2027_28"
                         type="text"
+                        maxLength={60}
+                        aria-required="true"
+                        aria-describedby={mergedErrors.designation_2027_28 ? 'designation_err' : undefined}
                         value={data.designation_2027_28}
-                        onChange={(e) => setData('designation_2027_28', e.target.value)}
+                        onChange={(e) => {
+                            setData('designation_2027_28', e.target.value);
+                            setClientErrors((p) => ({ ...p, designation_2027_28: '' }));
+                        }}
                         placeholder="e.g. President, Secretary, Member"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError message={errors.designation_2027_28} className="mt-1" />
+                    <InputError id="designation_err" message={mergedErrors.designation_2027_28} className="mt-1" />
                 </div>
 
                 <div>
@@ -169,13 +305,20 @@ function StepPersonalDetails({ registration, user }) {
                     </label>
                     <input
                         id="whatsapp"
-                        type="text"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        aria-required="true"
+                        aria-describedby={mergedErrors.whatsapp ? 'whatsapp_err' : undefined}
                         value={data.whatsapp}
-                        onChange={(e) => setData('whatsapp', e.target.value)}
-                        placeholder="+91 98765 43210"
+                        onChange={(e) => {
+                            setData('whatsapp', filterLivePhone(e.target.value));
+                            setClientErrors((p) => ({ ...p, whatsapp: '' }));
+                        }}
+                        placeholder="10-digit mobile number"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError message={errors.whatsapp} className="mt-1" />
+                    <InputError id="whatsapp_err" message={mergedErrors.whatsapp} className="mt-1" />
                 </div>
 
                 <div>
@@ -187,13 +330,19 @@ function StepPersonalDetails({ registration, user }) {
                     </label>
                     <input
                         id="alternate_contact"
-                        type="text"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        aria-describedby={mergedErrors.alternate_contact ? 'alt_err' : undefined}
                         value={data.alternate_contact}
-                        onChange={(e) => setData('alternate_contact', e.target.value)}
-                        placeholder="Optional alternate phone"
+                        onChange={(e) => {
+                            setData('alternate_contact', filterLivePhone(e.target.value));
+                            setClientErrors((p) => ({ ...p, alternate_contact: '' }));
+                        }}
+                        placeholder="Optional 10-digit mobile"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError message={errors.alternate_contact} className="mt-1" />
+                    <InputError id="alt_err" message={mergedErrors.alternate_contact} className="mt-1" />
                 </div>
 
                 <div className="sm:col-span-2">
@@ -271,12 +420,18 @@ function StepPersonalDetails({ registration, user }) {
                     <input
                         id="emergency_contact_name"
                         type="text"
+                        maxLength={80}
+                        aria-required="true"
+                        aria-describedby={mergedErrors.emergency_contact_name ? 'em_name_err' : undefined}
                         value={data.emergency_contact_name}
-                        onChange={(e) => setData('emergency_contact_name', e.target.value)}
+                        onChange={(e) => {
+                            setData('emergency_contact_name', filterLiveName(e.target.value));
+                            setClientErrors((p) => ({ ...p, emergency_contact_name: '' }));
+                        }}
                         placeholder="Emergency contact person"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError message={errors.emergency_contact_name} className="mt-1" />
+                    <InputError id="em_name_err" message={mergedErrors.emergency_contact_name} className="mt-1" />
                 </div>
 
                 <div>
@@ -288,13 +443,20 @@ function StepPersonalDetails({ registration, user }) {
                     </label>
                     <input
                         id="emergency_contact_phone"
-                        type="text"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        aria-required="true"
+                        aria-describedby={mergedErrors.emergency_contact_phone ? 'em_phone_err' : undefined}
                         value={data.emergency_contact_phone}
-                        onChange={(e) => setData('emergency_contact_phone', e.target.value)}
-                        placeholder="Emergency contact phone"
+                        onChange={(e) => {
+                            setData('emergency_contact_phone', filterLivePhone(e.target.value));
+                            setClientErrors((p) => ({ ...p, emergency_contact_phone: '' }));
+                        }}
+                        placeholder="10-digit emergency phone"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                     />
-                    <InputError message={errors.emergency_contact_phone} className="mt-1" />
+                    <InputError id="em_phone_err" message={mergedErrors.emergency_contact_phone} className="mt-1" />
                 </div>
             </div>
 
@@ -311,7 +473,8 @@ function StepPersonalDetails({ registration, user }) {
     );
 }
 
-function StepAccompanying({ registration, onGoToStep }) {
+function StepAccompanying({ registration, user, onGoToStep }) {
+    const [clientErrors, setClientErrors] = useState({});
     const guests = registration.guests || [];
     const existingSpouse = guests.find((g) => g.guest_type === 'spouse' || g.relationship === 'Spouse');
     const existingChildren = guests.filter((g) => g.guest_type === 'child' || g.relationship === 'Child');
@@ -340,7 +503,7 @@ function StepAccompanying({ registration, onGoToStep }) {
     });
 
     const addChild = () => {
-        if (data.children.length >= 10) return;
+        if (data.children.length >= 2) return;
         setData('children', [
             ...data.children,
             { full_name: '', date_of_birth: '', dietary_restriction: 'Veg' },
@@ -352,6 +515,7 @@ function StepAccompanying({ registration, onGoToStep }) {
             'children',
             data.children.filter((_, i) => i !== index),
         );
+        setClientErrors({});
     };
 
     const updateChild = (index, field, value) => {
@@ -361,14 +525,121 @@ function StepAccompanying({ registration, onGoToStep }) {
         );
     };
 
+    const mergedErrors = { ...errors, ...clientErrors };
+
+    const validateStep2 = () => {
+        const next = {};
+        if (data.has_spouse) {
+            const eName = validateTextField(data.spouse.full_name, {
+                required: true,
+                rx: RX.name,
+                min: 2,
+                max: 80,
+                label: 'Spouse Name',
+                isName: true,
+            });
+            if (eName) next['spouse.full_name'] = eName;
+            else if (
+                cleanText(data.spouse.full_name).toLowerCase() ===
+                cleanText(user?.name || '').toLowerCase()
+            ) {
+                next['spouse.full_name'] = 'Spouse Name must not be the same as your Full Name.';
+            }
+
+            const eCall = validateTextField(data.spouse.call_name, {
+                required: true,
+                rx: RX.name,
+                min: 2,
+                max: 40,
+                label: 'Spouse Call Name',
+                isName: true,
+            });
+            if (eCall) next['spouse.call_name'] = eCall;
+
+            if (data.spouse.is_rotarian) {
+                const eClub = validateTextField(data.spouse.club, {
+                    required: true,
+                    rx: RX.org,
+                    min: 3,
+                    max: 100,
+                    label: 'Spouse Club',
+                    patternMsg: 'Spouse Club contains invalid symbols.',
+                });
+                if (eClub) next['spouse.club'] = eClub;
+
+                const eDesg = validateTextField(data.spouse.designation_2027_28, {
+                    required: true,
+                    rx: RX.desg,
+                    min: 2,
+                    max: 60,
+                    label: 'Spouse Designation',
+                    patternMsg: 'Spouse Designation contains invalid symbols.',
+                });
+                if (eDesg) next['spouse.designation_2027_28'] = eDesg;
+            }
+
+            const eWa = validatePhoneField(data.spouse.whatsapp, {
+                required: true,
+                label: 'Spouse WhatsApp',
+            });
+            if (eWa) next['spouse.whatsapp'] = eWa;
+
+            const eAlt = validatePhoneField(data.spouse.alternate_contact, {
+                required: false,
+                label: 'Spouse Alternate contact',
+            });
+            if (eAlt) next['spouse.alternate_contact'] = eAlt;
+            else if (
+                cleanText(data.spouse.alternate_contact) &&
+                normPhone(data.spouse.alternate_contact) === normPhone(data.spouse.whatsapp)
+            ) {
+                next['spouse.alternate_contact'] = 'Alternate contact must be different from WhatsApp number.';
+            }
+        }
+
+        const todayISO = new Date().toISOString().slice(0, 10);
+        data.children.forEach((child, idx) => {
+            const eChildName = validateTextField(child.full_name, {
+                required: true,
+                rx: RX.name,
+                min: 2,
+                max: 60,
+                label: 'Child Name',
+                isName: true,
+            });
+            if (eChildName) next[`children.${idx}.full_name`] = eChildName;
+
+            if (!child.date_of_birth) {
+                next[`children.${idx}.date_of_birth`] = 'Date of birth is required.';
+            } else if (child.date_of_birth > todayISO) {
+                next[`children.${idx}.date_of_birth`] = 'Date of birth cannot be in the future.';
+            } else if (child.date_of_birth < '2000-01-01') {
+                next[`children.${idx}.date_of_birth`] = 'Enter a valid date of birth (DD/MM/YYYY).';
+            } else {
+                const age = ageOnCutoff(child.date_of_birth);
+                if (age !== null && age > 12) {
+                    next[`children.${idx}.date_of_birth`] = 'Children above 12 must register as Rotarian.';
+                }
+            }
+        });
+
+        return next;
+    };
+
     const submit = (e) => {
         e.preventDefault();
+        const nextErrors = validateStep2();
+        setClientErrors(nextErrors);
+        if (Object.keys(nextErrors).length > 0) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
         post(route('registration.accompanying'), {
             onError: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
         });
     };
 
-    const errorList = Object.values(errors);
+    const errorList = Object.values(mergedErrors);
 
     return (
         <form onSubmit={submit} className="space-y-6">
@@ -456,84 +727,101 @@ function StepAccompanying({ registration, onGoToStep }) {
                                 </label>
                                 <input
                                     type="text"
+                                    maxLength={80}
+                                    aria-required="true"
                                     value={data.spouse.full_name}
-                                    onChange={(e) =>
-                                        setData('spouse', { ...data.spouse, full_name: e.target.value })
-                                    }
+                                    onChange={(e) => {
+                                        setData('spouse', { ...data.spouse, full_name: filterLiveName(e.target.value) });
+                                        setClientErrors((p) => ({ ...p, 'spouse.full_name': '' }));
+                                    }}
                                     placeholder="Full name of spouse"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                 />
-                                <InputError message={errors['spouse.full_name']} className="mt-1" />
+                                <InputError message={mergedErrors['spouse.full_name']} className="mt-1" />
                             </div>
 
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                    Call Name
+                                    Call Name <span className="text-rose-500">*</span>
                                 </label>
                                 <input
                                     type="text"
+                                    maxLength={40}
+                                    aria-required="true"
                                     value={data.spouse.call_name}
-                                    onChange={(e) =>
-                                        setData('spouse', { ...data.spouse, call_name: e.target.value })
-                                    }
+                                    onChange={(e) => {
+                                        setData('spouse', { ...data.spouse, call_name: filterLiveName(e.target.value) });
+                                        setClientErrors((p) => ({ ...p, 'spouse.call_name': '' }));
+                                    }}
                                     placeholder="Name on badge"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                 />
+                                <InputError message={mergedErrors['spouse.call_name']} className="mt-1" />
                             </div>
 
                             {data.spouse.is_rotarian && (
                                 <>
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                            Club
+                                            Club <span className="text-rose-500">*</span>
                                         </label>
                                         <input
                                             type="text"
+                                            maxLength={100}
                                             value={data.spouse.club}
-                                            onChange={(e) =>
+                                            onChange={(e) => {
                                                 setData('spouse', {
                                                     ...data.spouse,
                                                     club: e.target.value,
-                                                })
-                                            }
+                                                });
+                                                setClientErrors((p) => ({ ...p, 'spouse.club': '' }));
+                                            }}
                                             placeholder="Rotary Club name"
                                             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                         />
+                                        <InputError message={mergedErrors['spouse.club']} className="mt-1" />
                                     </div>
 
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                            Designation 2027-28
+                                            Designation 2027-28 <span className="text-rose-500">*</span>
                                         </label>
                                         <input
                                             type="text"
+                                            maxLength={60}
                                             value={data.spouse.designation_2027_28}
-                                            onChange={(e) =>
+                                            onChange={(e) => {
                                                 setData('spouse', {
                                                     ...data.spouse,
                                                     designation_2027_28: e.target.value,
-                                                })
-                                            }
-                                            placeholder="Optional"
+                                                });
+                                                setClientErrors((p) => ({ ...p, 'spouse.designation_2027_28': '' }));
+                                            }}
+                                            placeholder="e.g. Member"
                                             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                         />
+                                        <InputError message={mergedErrors['spouse.designation_2027_28']} className="mt-1" />
                                     </div>
                                 </>
                             )}
 
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-slate-700">
-                                    WhatsApp
+                                    WhatsApp <span className="text-rose-500">*</span>
                                 </label>
                                 <input
-                                    type="text"
+                                    type="tel"
+                                    inputMode="numeric"
+                                    maxLength={10}
                                     value={data.spouse.whatsapp}
-                                    onChange={(e) =>
-                                        setData('spouse', { ...data.spouse, whatsapp: e.target.value })
-                                    }
-                                    placeholder="WhatsApp number"
+                                    onChange={(e) => {
+                                        setData('spouse', { ...data.spouse, whatsapp: filterLivePhone(e.target.value) });
+                                        setClientErrors((p) => ({ ...p, 'spouse.whatsapp': '' }));
+                                    }}
+                                    placeholder="10-digit WhatsApp number"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                 />
+                                <InputError message={mergedErrors['spouse.whatsapp']} className="mt-1" />
                             </div>
 
                             <div>
@@ -541,17 +829,21 @@ function StepAccompanying({ registration, onGoToStep }) {
                                     Alternate contact
                                 </label>
                                 <input
-                                    type="text"
+                                    type="tel"
+                                    inputMode="numeric"
+                                    maxLength={10}
                                     value={data.spouse.alternate_contact}
-                                    onChange={(e) =>
+                                    onChange={(e) => {
                                         setData('spouse', {
                                             ...data.spouse,
-                                            alternate_contact: e.target.value,
-                                        })
-                                    }
-                                    placeholder="Alternate contact"
+                                            alternate_contact: filterLivePhone(e.target.value),
+                                        });
+                                        setClientErrors((p) => ({ ...p, 'spouse.alternate_contact': '' }));
+                                    }}
+                                    placeholder="Optional 10-digit mobile"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                 />
+                                <InputError message={mergedErrors['spouse.alternate_contact']} className="mt-1" />
                             </div>
                         </div>
 
@@ -593,16 +885,18 @@ function StepAccompanying({ registration, onGoToStep }) {
                             3. Children Details <span className="font-normal text-slate-500">(if accompanying)</span>
                         </h3>
                         <p className="mt-0.5 text-[11px] text-slate-500">
-                            Age is counted as on 31 December 2027 (Up to 5: Free · 5 to 12: Child fee · Above 12: Rotarian fee).
+                            Max 2 children. Age counted as on 31 December 2027 (Up to 5: Free · 5 to 12: Child fee · Above 12: Rotarian). Aadhaar with date of birth is required as proof.
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={addChild}
-                        className="rounded-xl border border-[#5b2d86]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#5b2d86] shadow-sm transition hover:bg-[#5b2d86]/5"
-                    >
-                        + Add Child
-                    </button>
+                    {data.children.length < 2 && (
+                        <button
+                            type="button"
+                            onClick={addChild}
+                            className="rounded-xl border border-[#5b2d86]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#5b2d86] shadow-sm transition hover:bg-[#5b2d86]/5"
+                        >
+                            + Add Child
+                        </button>
+                    )}
                 </div>
 
                 {data.children.length === 0 ? (
@@ -654,15 +948,17 @@ function StepAccompanying({ registration, onGoToStep }) {
                                             </label>
                                             <input
                                                 type="text"
+                                                maxLength={60}
                                                 value={child.full_name}
-                                                onChange={(e) =>
-                                                    updateChild(idx, 'full_name', e.target.value)
-                                                }
+                                                onChange={(e) => {
+                                                    updateChild(idx, 'full_name', filterLiveName(e.target.value));
+                                                    setClientErrors((p) => ({ ...p, [`children.${idx}.full_name`]: '' }));
+                                                }}
                                                 placeholder="Child full name"
                                                 className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                             />
                                             <InputError
-                                                message={errors[`children.${idx}.full_name`]}
+                                                message={mergedErrors[`children.${idx}.full_name`]}
                                                 className="mt-1"
                                             />
                                         </div>
@@ -673,14 +969,17 @@ function StepAccompanying({ registration, onGoToStep }) {
                                             </label>
                                             <input
                                                 type="date"
+                                                min="2000-01-01"
+                                                max={new Date().toISOString().slice(0, 10)}
                                                 value={child.date_of_birth}
-                                                onChange={(e) =>
-                                                    updateChild(idx, 'date_of_birth', e.target.value)
-                                                }
+                                                onChange={(e) => {
+                                                    updateChild(idx, 'date_of_birth', e.target.value);
+                                                    setClientErrors((p) => ({ ...p, [`children.${idx}.date_of_birth`]: '' }));
+                                                }}
                                                 className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                             />
                                             <InputError
-                                                message={errors[`children.${idx}.date_of_birth`]}
+                                                message={mergedErrors[`children.${idx}.date_of_birth`]}
                                                 className="mt-1"
                                             />
                                         </div>
@@ -981,6 +1280,7 @@ function StepPricing({ registration, cloud9, onGoToStep }) {
 
 function StepSelectHotel({ registration, cloud9, onGoToStep }) {
     const hotels = cloud9?.hotels || [];
+    const maxRooms = Number(cloud9?.max_rooms ?? 5);
 
     const { data, setData, post, processing, errors } = useForm({
         hotel_option: registration.hotel_option || '',
@@ -1084,12 +1384,12 @@ function StepSelectHotel({ registration, cloud9, onGoToStep }) {
                                             <input
                                                 type="number"
                                                 min={1}
-                                                max={20}
+                                                max={maxRooms}
                                                 value={roomsCount}
                                                 onChange={(e) =>
                                                     setData(
                                                         'hotel_rooms',
-                                                        Math.max(1, Number(e.target.value || 1)),
+                                                        Math.min(maxRooms, Math.max(1, Number(e.target.value || 1))),
                                                     )
                                                 }
                                                 className="h-9 w-20 rounded-lg border border-rose-300 bg-white px-2 text-center text-sm font-bold text-slate-900 focus:border-[#9f1239] focus:ring-2 focus:ring-[#9f1239]/20"
@@ -1293,6 +1593,7 @@ export default function RegistrationIndex({
                                 {activeStep === 2 && (
                                     <StepAccompanying
                                         registration={registration}
+                                        user={user}
                                         onGoToStep={goToStep}
                                     />
                                 )}
