@@ -1,3 +1,16 @@
+export const MEAL_OPTIONS = ['Veg', 'Non-veg', 'Jain'];
+
+export function formatInr(amount) {
+    const value = Number(amount || 0);
+    if (value === 0) return 'Free';
+    return `Rs ${value.toLocaleString('en-IN')}`;
+}
+
+export function formatInrAmount(amount) {
+    const value = Number(amount || 0);
+    return `Rs ${value.toLocaleString('en-IN')}`;
+}
+
 export const RX = {
     name: /^[\p{L}\p{M}]+(?:[ .][\p{L}\p{M}]+)*\.?$/u,
     org: /^[\p{L}\p{M}0-9]+(?:[ .&\-][\p{L}\p{M}0-9]+)*$/u,
