@@ -205,6 +205,7 @@ export default function Login({ status, canResetPassword }) {
 
                                 {loginMode === 'otp' ? (
                                     <form
+                                        method="post"
                                         onSubmit={submitOtp}
                                         className="mt-6 space-y-4"
                                     >
@@ -282,6 +283,7 @@ export default function Login({ status, canResetPassword }) {
                                     </form>
                                 ) : (
                                     <form
+                                        method="post"
                                         onSubmit={submitPassword}
                                         className="mt-6 space-y-4"
                                     >
