@@ -17,7 +17,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -676,6 +675,12 @@ class RegistrationController extends Controller
             'payment_option' => ['required', 'in:pay_now,pay_later'],
             'card_type' => ['required_if:payment_option,pay_now', 'nullable', 'string', 'max:50'],
         ]);
+
+        if ($validated['payment_option'] === 'pay_now') {
+            throw ValidationException::withMessages([
+                'payment_option' => 'Online payment is not currently available. Please choose Pay Later.',
+            ]);
+        }
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
