@@ -114,45 +114,6 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                         </button>
                     );
                 })}
-
-                {/* Arrange Own / Skip Hotel Card */}
-                <button
-                    type="button"
-                    aria-pressed={!data.hotel_option}
-                    onClick={() => selectHotel('')}
-                    className={`overflow-hidden rounded-[18px] border-2 text-left transition ${
-                        !data.hotel_option
-                            ? isLight
-                                ? 'border-[#4c46e5] bg-white shadow-[0_0_0_4px_rgba(124,58,237,0.14)]'
-                                : 'border-[#f2bd48] bg-white/[0.1] shadow-[0_0_0_4px_rgba(242,189,72,0.18)]'
-                            : isLight
-                              ? 'border-[#786ec8]/20 bg-white/85 hover:border-[#4c46e5]/50'
-                              : 'border-white/15 bg-white/[0.06] hover:border-white/30'
-                    }`}
-                >
-                    <div
-                        className={`grid h-[84px] place-items-center text-3xl ${
-                            isLight
-                                ? 'bg-gradient-to-br from-[#4c46e5]/15 to-[#ec4899]/15'
-                                : 'bg-gradient-to-br from-white/10 to-white/5'
-                        }`}
-                    >
-                        🧳
-                    </div>
-                    <div className="grid gap-1 px-4 py-3">
-                        <b className="text-sm font-bold leading-snug">I will arrange my own</b>
-                        <small className={isLight ? 'text-xs text-[#6b6f93]' : 'text-xs text-[#a4abd0]'}>
-                            No hotel booking needed
-                        </small>
-                        <em
-                            className={`mt-1 text-sm font-bold not-italic ${
-                                isLight ? 'text-[#4c46e5]' : 'text-[#f2bd48]'
-                            }`}
-                        >
-                            —
-                        </em>
-                    </div>
-                </button>
             </div>
 
             {selectedHotel && (
