@@ -138,6 +138,34 @@ export default function Dashboard({ registration = null }) {
         });
     };
 
+    const [expandedAnnouncement, setExpandedAnnouncement] = useState(0);
+    const hasHotelBooking = Boolean(
+        registration?.hotel_id ||
+            registration?.hotel_name ||
+            registration?.hotel,
+    );
+
+    const announcements = [
+        {
+            title: 'Early registration is open',
+            summary: 'Fee slabs change as the conference gets closer.',
+            detail: 'Complete your registration early to lock in the current fee slab before the next pricing phase begins.',
+            dot: 'bg-[#f2bd48] shadow-[0_0_10px_#f2bd48]',
+        },
+        {
+            title: 'Venue map published',
+            summary: 'Find halls, food courts and help desks.',
+            detail: 'The conference venue layout, session halls, dining zones, and help desk locations are now available.',
+            dot: 'bg-[#2dd4bf] shadow-[0_0_10px_#2dd4bf]',
+        },
+        {
+            title: 'Visa invitation letters',
+            summary: 'Available after payment confirmation.',
+            detail: 'International delegates can request official visa invitation letters from the organising committee once payment is confirmed.',
+            dot: 'bg-[#6d83ff] shadow-[0_0_10px_#6d83ff]',
+        },
+    ];
+
     return (
         <>
             <Head title="Delegate Hub · Dashboard" />
@@ -615,7 +643,8 @@ export default function Dashboard({ registration = null }) {
                                 </Link>
                             </article>
 
-                            {/* 5. My Agenda Card (7 cols) */}
+                            {/* 5. My Agenda Card (hidden for now) */}
+                            {false && (
                             <article
                                 className={`col-span-12 ${cardCls} lg:col-span-7`}
                             >
@@ -718,6 +747,8 @@ export default function Dashboard({ registration = null }) {
                                     ))}
                                 </div>
                             </article>
+
+                            )}
 
                             {/* 6. Guests Card (4 cols) */}
                             <article
@@ -840,161 +871,124 @@ export default function Dashboard({ registration = null }) {
                                 )}
                             </article>
 
-                            {/* 7. Travel & Stay Card (4 cols) */}
-                            <article
-                                className={`col-span-12 ${cardCls} md:col-span-6 lg:col-span-4`}
-                            >
-                                <h3 className={`text-base font-bold ${titleTxt}`}>
-                                    Travel &amp; stay
-                                </h3>
-                                <p className={`mt-0.5 mb-3 text-xs ${muteTxt}`}>
-                                    Arrival, hotel and local transport
-                                </p>
+                            {/* 6. Stay Information Card (4 cols - shown only when hotel booking is done) */}
+                            {hasHotelBooking && (
+                                <article
+                                    className={`col-span-12 ${cardCls} md:col-span-6 lg:col-span-4`}
+                                >
+                                    <h3 className={`text-base font-bold ${titleTxt}`}>
+                                        Stay information
+                                    </h3>
+                                    <p className={`mt-0.5 mb-3 text-xs ${muteTxt}`}>
+                                        Your confirmed hotel booking details
+                                    </p>
 
-                                <div className={`divide-y ${divCls}`}>
-                                    <div className="flex items-center gap-3 py-2.5">
-                                        <div
-                                            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm ${
-                                                isLight
-                                                    ? 'bg-slate-100'
-                                                    : 'bg-white/10'
-                                            }`}
-                                        >
-                                            ✈
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <b
-                                                className={`block text-[13px] ${titleTxt}`}
+                                    <div className={`divide-y ${divCls}`}>
+                                        <div className="flex items-center gap-3 py-2.5">
+                                            <div
+                                                className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm ${
+                                                    isLight
+                                                        ? 'bg-slate-100'
+                                                        : 'bg-white/10'
+                                                }`}
                                             >
-                                                Arrival details
-                                            </b>
-                                            <small
-                                                className={`text-xs ${muteTxt}`}
-                                            >
-                                                Not added yet
-                                            </small>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                toast.info(
-                                                    'Arrival form opening soon',
-                                                )
-                                            }
-                                            className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition ${softBtnCls}`}
-                                        >
-                                            Add
-                                        </button>
-                                    </div>
-                                    <div className="flex items-center gap-3 py-2.5">
-                                        <div
-                                            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm ${
-                                                isLight
-                                                    ? 'bg-slate-100'
-                                                    : 'bg-white/10'
-                                            }`}
-                                        >
-                                            🏨
-                                        </div>
-                                        <div>
-                                            <b
-                                                className={`block text-[13px] ${titleTxt}`}
-                                            >
-                                                Hotel
-                                            </b>
-                                            <small
-                                                className={`text-xs ${muteTxt}`}
-                                            >
-                                                Booking opens after payment
-                                            </small>
+                                                🏨
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <b
+                                                    className={`block text-[13px] ${titleTxt}`}
+                                                >
+                                                    {registration?.hotel_name ||
+                                                        registration?.hotel?.name ||
+                                                        'Hotel booked'}
+                                                </b>
+                                                <small
+                                                    className={`text-xs ${muteTxt}`}
+                                                >
+                                                    Booking confirmed
+                                                </small>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-3 py-2.5">
-                                        <div
-                                            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm ${
-                                                isLight
-                                                    ? 'bg-slate-100'
-                                                    : 'bg-white/10'
-                                            }`}
-                                        >
-                                            🚐
-                                        </div>
-                                        <div>
-                                            <b
-                                                className={`block text-[13px] ${titleTxt}`}
-                                            >
-                                                Airport pickup
-                                            </b>
-                                            <small
-                                                className={`text-xs ${muteTxt}`}
-                                            >
-                                                Request once arrival is added
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
-                            </article>
+                                </article>
+                            )}
 
-                            {/* 8. Announcements Card (4 cols) */}
+                            {/* 7. Interactive Announcements Card (4 cols) */}
                             <article
                                 className={`col-span-12 ${cardCls} lg:col-span-4`}
                             >
-                                <h3 className={`text-base font-bold ${titleTxt}`}>
-                                    Announcements
-                                </h3>
-                                <p className={`mt-0.5 mb-3 text-xs ${muteTxt}`}>
-                                    From the organising committee
-                                </p>
+                                <div className="flex items-center justify-between gap-2">
+                                    <div>
+                                        <h3 className={`text-base font-bold ${titleTxt}`}>
+                                            Announcements
+                                        </h3>
+                                        <p className={`mt-0.5 mb-3 text-xs ${muteTxt}`}>
+                                            Tap an item to view details
+                                        </p>
+                                    </div>
+                                    <span
+                                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                            isLight
+                                                ? 'bg-amber-100 text-amber-800'
+                                                : 'bg-[#f2bd48]/20 text-[#f2bd48]'
+                                        }`}
+                                    >
+                                        {announcements.length} updates
+                                    </span>
+                                </div>
 
                                 <div className={`divide-y ${divCls}`}>
-                                    <div className="flex items-center gap-3 py-2.5">
-                                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#f2bd48] shadow-[0_0_10px_#f2bd48]" />
-                                        <div>
-                                            <b
-                                                className={`block text-[13px] ${titleTxt}`}
+                                    {announcements.map((item, idx) => {
+                                        const isOpen = expandedAnnouncement === idx;
+                                        return (
+                                            <button
+                                                key={item.title}
+                                                type="button"
+                                                onClick={() =>
+                                                    setExpandedAnnouncement(
+                                                        isOpen ? null : idx,
+                                                    )
+                                                }
+                                                className="w-full py-2.5 text-left transition hover:opacity-90"
                                             >
-                                                Early registration is open
-                                            </b>
-                                            <small
-                                                className={`text-xs ${muteTxt}`}
-                                            >
-                                                Fee slabs change as the
-                                                conference gets closer.
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-3 py-2.5">
-                                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#2dd4bf] shadow-[0_0_10px_#2dd4bf]" />
-                                        <div>
-                                            <b
-                                                className={`block text-[13px] ${titleTxt}`}
-                                            >
-                                                Venue map published
-                                            </b>
-                                            <small
-                                                className={`text-xs ${muteTxt}`}
-                                            >
-                                                Find halls, food courts and help
-                                                desks.
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-3 py-2.5">
-                                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#6d83ff] shadow-[0_0_10px_#6d83ff]" />
-                                        <div>
-                                            <b
-                                                className={`block text-[13px] ${titleTxt}`}
-                                            >
-                                                Visa invitation letters
-                                            </b>
-                                            <small
-                                                className={`text-xs ${muteTxt}`}
-                                            >
-                                                Available after payment
-                                                confirmation.
-                                            </small>
-                                        </div>
-                                    </div>
+                                                <div className="flex items-start gap-3">
+                                                    <span
+                                                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${item.dot}`}
+                                                    />
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <b
+                                                                className={`block text-[13px] ${titleTxt}`}
+                                                            >
+                                                                {item.title}
+                                                            </b>
+                                                            <span
+                                                                className={`text-[10px] font-bold ${muteTxt}`}
+                                                            >
+                                                                {isOpen ? '▲' : '▼'}
+                                                            </span>
+                                                        </div>
+                                                        <small
+                                                            className={`block text-xs ${muteTxt}`}
+                                                        >
+                                                            {item.summary}
+                                                        </small>
+                                                        {isOpen && (
+                                                            <p
+                                                                className={`mt-2 rounded-lg p-2.5 text-xs leading-relaxed ${
+                                                                    isLight
+                                                                        ? 'bg-slate-50 text-slate-700'
+                                                                        : 'bg-white/5 text-[#cbd5f5]'
+                                                                }`}
+                                                            >
+                                                                {item.detail}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </article>
                         </section>
