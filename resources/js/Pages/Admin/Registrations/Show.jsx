@@ -36,10 +36,30 @@ export default function Show({ registration }) {
                                     {registration.registration_code ||
                                         `DRAFT #${registration.id}`}
                                 </span>
+                                <span
+                                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                                        registration.participant_type === 'non_rotarian'
+                                            ? 'bg-amber-100 text-amber-800'
+                                            : 'bg-indigo-100 text-indigo-800'
+                                    }`}
+                                >
+                                    {registration.participant_type === 'non_rotarian'
+                                        ? 'Non-Rotarian Guest'
+                                        : 'Rotarian'}
+                                </span>
+                                <span
+                                    className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase ${
+                                        registration.payment_status === 'paid'
+                                            ? 'bg-emerald-100 text-emerald-700'
+                                            : 'bg-rose-100 text-rose-700'
+                                    }`}
+                                >
+                                    {registration.payment_status || 'UNPAID'}
+                                </span>
                             </div>
-                            <p className="mt-1 text-xs text-slate-500">
-                                {user?.email} • Step {registration.current_step}{' '}
-                                of 6 • Status:{' '}
+                            <p className="mt-1.5 text-xs text-slate-500">
+                                {user?.email} • Step{' '}
+                                {Math.min(4, registration.current_step || 1)} of 4 • Status:{' '}
                                 <strong className="uppercase">
                                     {registration.status}
                                 </strong>
@@ -64,32 +84,52 @@ export default function Show({ registration }) {
                             <dl className="mt-4 space-y-2.5">
                                 <div className="flex justify-between gap-4">
                                     <dt className="text-slate-500">
+                                        Participant Type
+                                    </dt>
+                                    <dd className="font-semibold text-slate-900">
+                                        {registration.participant_type === 'non_rotarian'
+                                            ? 'Non-Rotarian Guest'
+                                            : 'Rotarian'}
+                                    </dd>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                    <dt className="text-slate-500">
                                         Call Name (Badge)
                                     </dt>
                                     <dd className="font-semibold text-slate-900">
                                         {registration.call_name || '—'}
                                     </dd>
                                 </div>
+                                {registration.participant_type !== 'non_rotarian' && (
+                                    <>
+                                        <div className="flex justify-between gap-4">
+                                            <dt className="text-slate-500">Club</dt>
+                                            <dd className="font-semibold text-slate-900">
+                                                {registration.club || '—'}
+                                            </dd>
+                                        </div>
+                                        <div className="flex justify-between gap-4">
+                                            <dt className="text-slate-500">
+                                                Designation 2027-28
+                                            </dt>
+                                            <dd className="font-medium text-slate-800">
+                                                {registration.designation_2027_28 || '—'}
+                                            </dd>
+                                        </div>
+                                    </>
+                                )}
                                 <div className="flex justify-between gap-4">
-                                    <dt className="text-slate-500">Phone</dt>
+                                    <dt className="text-slate-500">WhatsApp</dt>
                                     <dd className="font-semibold text-slate-900">
-                                        {registration.phone || '—'}
-                                    </dd>
-                                </div>
-                                <div className="flex justify-between gap-4">
-                                    <dt className="text-slate-500">Address</dt>
-                                    <dd className="text-right font-medium text-slate-800">
-                                        {registration.address_line
-                                            ? `${registration.address_line}, ${registration.city}, ${registration.state} ${registration.postal_code}, ${registration.country}`
-                                            : '—'}
+                                        {registration.whatsapp || registration.phone || '—'}
                                     </dd>
                                 </div>
                                 <div className="flex justify-between gap-4">
                                     <dt className="text-slate-500">
-                                        Classification
+                                        Alternate Contact
                                     </dt>
                                     <dd className="font-medium text-slate-800">
-                                        {registration.classification || '—'}
+                                        {registration.alternate_contact || '—'}
                                     </dd>
                                 </div>
                                 <div className="flex justify-between gap-4">
@@ -105,24 +145,15 @@ export default function Show({ registration }) {
                                 <div className="flex justify-between gap-4">
                                     <dt className="text-slate-500">Dietary</dt>
                                     <dd className="font-medium text-slate-800">
-                                        {registration.dietary_restriction ||
-                                            '—'}
+                                        {registration.dietary_restriction || '—'}
                                     </dd>
                                 </div>
                                 <div className="flex justify-between gap-4">
                                     <dt className="text-slate-500">
-                                        Special Needs
+                                        First District Conference
                                     </dt>
                                     <dd className="font-medium text-slate-800">
-                                        {registration.special_needs || 'None'}
-                                    </dd>
-                                </div>
-                                <div className="flex justify-between gap-4">
-                                    <dt className="text-slate-500">
-                                        Volunteer Sergeant-at-Arms
-                                    </dt>
-                                    <dd className="font-semibold text-slate-800">
-                                        {registration.volunteer_sergeant_at_arms
+                                        {registration.first_district_conference
                                             ? 'Yes'
                                             : 'No'}
                                     </dd>
