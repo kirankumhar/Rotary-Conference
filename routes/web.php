@@ -16,6 +16,8 @@ use Inertia\Inertia;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::get('/registration-guide', fn () => Inertia::render('Guide'))->name('guide');
+
 Route::middleware('guest')->group(function () {
     Route::get('/captcha/refresh', [HomeController::class, 'refreshCaptcha'])->name('home.captcha.refresh');
     Route::post('/otp/send', [HomeController::class, 'sendOtp'])->middleware('throttle:6,1')->name('home.otp.send');

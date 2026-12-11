@@ -72,18 +72,26 @@ export default function Login({ status, canResetPassword }) {
                     </div>
                 </Link>
 
-                <Link
-                    href={route('home')}
-                    className="group relative inline-flex items-center gap-2 rounded-full border border-white/95 bg-white/85 px-4 py-2 text-xs font-medium text-[#6c648f] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
-                >
-                    <span>New delegate?</span>
-                    <span className="font-bold text-[#7c3aed]">
-                        Register{' '}
-                        <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-                            →
+                <div className="flex items-center gap-2.5">
+                    <Link
+                        href={route('guide')}
+                        className="inline-flex items-center gap-2 rounded-full border border-white/95 bg-white/85 px-4 py-2 text-xs font-semibold text-[#4c1d95] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
+                    >
+                        Guide
+                    </Link>
+                    <Link
+                        href={route('home')}
+                        className="group relative inline-flex items-center gap-2 rounded-full border border-white/95 bg-white/85 px-4 py-2 text-xs font-medium text-[#6c648f] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
+                    >
+                        <span>New delegate?</span>
+                        <span className="font-bold text-[#7c3aed]">
+                            Register{' '}
+                            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
+                                →
+                            </span>
                         </span>
-                    </span>
-                </Link>
+                    </Link>
+                </div>
             </header>
 
             {/* Main Split Glass Card */}
