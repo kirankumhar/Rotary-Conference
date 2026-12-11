@@ -8,8 +8,9 @@ export default function StepAccompanying({ registration, user, isLight = true, o
     const guests = registration.guests || [];
     const existingSpouse = guests.find((g) => g.guest_type === 'spouse' || g.relationship === 'Spouse');
     const existingChildren = guests.filter((g) => g.guest_type === 'child' || g.relationship === 'Child');
+    const existingOtherGuests = guests.filter((g) => g.guest_type === 'rotaract' || g.guest_type === 'non_rotarian');
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, clearErrors } = useForm({
         has_spouse: Boolean(existingSpouse),
         spouse: {
             full_name: existingSpouse?.full_name || '',
@@ -28,6 +29,16 @@ export default function StepAccompanying({ registration, user, isLight = true, o
             date_of_birth: child.date_of_birth ? String(child.date_of_birth).slice(0, 10) : '',
             dietary_restriction: MEAL_OPTIONS.includes(child.dietary_restriction)
                 ? child.dietary_restriction
+                : 'Veg',
+        })),
+        other_guests: existingOtherGuests.map((guest) => ({
+            guest_type: guest.guest_type === 'rotaract' ? 'rotaract' : 'non_rotarian',
+            full_name: guest.full_name || '',
+            call_name: guest.call_name || '',
+            club: guest.club || '',
+            whatsapp: guest.whatsapp || '',
+            dietary_restriction: MEAL_OPTIONS.includes(guest.dietary_restriction)
+                ? guest.dietary_restriction
                 : 'Veg',
         })),
     });
@@ -55,7 +66,48 @@ export default function StepAccompanying({ registration, user, isLight = true, o
         );
     };
 
+    const addOtherGuest = (guestType = 'non_rotarian') => {
+        setData('other_guests', [
+            ...data.other_guests,
+            {
+                guest_type: guestType,
+                full_name: '',
+                call_name: '',
+                club: '',
+                whatsapp: '',
+                dietary_restriction: 'Veg',
+            },
+        ]);
+    };
+
+    const removeOtherGuest = (index) => {
+        setData(
+            'other_guests',
+            data.other_guests.filter((_, i) => i !== index),
+        );
+        setClientErrors({});
+    };
+
+    const updateOtherGuest = (index, field, value) => {
+        setData(
+            'other_guests',
+            data.other_guests.map((guest, i) => (i === index ? { ...guest, [field]: value } : guest)),
+        );
+    };
+
     const mergedErrors = { ...errors, ...clientErrors };
+
+    // Remove a field's error instead of storing an empty string, otherwise the
+    // error summary would render blank bullets for every touched field.
+    const clearFieldError = (field) => {
+        setClientErrors((prev) => {
+            if (!(field in prev)) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+        clearErrors(field);
+    };
 
     const validateStep2 = () => {
         const next = {};
@@ -169,7 +221,13 @@ export default function StepAccompanying({ registration, user, isLight = true, o
         });
     };
 
-    const errorList = Object.values(mergedErrors);
+    const errorList = Array.from(
+        new Set(
+            Object.values(mergedErrors).filter(
+                (msg) => typeof msg === 'string' && msg.trim() !== '',
+            ),
+        ),
+    );
 
     return (
         <form onSubmit={submit} className="space-y-6">
@@ -262,7 +320,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                     value={data.spouse.full_name}
                                     onChange={(e) => {
                                         setData('spouse', { ...data.spouse, full_name: filterLiveName(e.target.value) });
-                                        setClientErrors((p) => ({ ...p, 'spouse.full_name': '' }));
+                                        clearFieldError('spouse.full_name');
                                     }}
                                     placeholder="Full name of spouse"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -281,7 +339,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                     value={data.spouse.call_name}
                                     onChange={(e) => {
                                         setData('spouse', { ...data.spouse, call_name: filterLiveName(e.target.value) });
-                                        setClientErrors((p) => ({ ...p, 'spouse.call_name': '' }));
+                                        clearFieldError('spouse.call_name');
                                     }}
                                     placeholder="Name on badge"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -304,7 +362,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                                     ...data.spouse,
                                                     club: e.target.value,
                                                 });
-                                                setClientErrors((p) => ({ ...p, 'spouse.club': '' }));
+                                                clearFieldError('spouse.club');
                                             }}
                                             placeholder="Rotary Club name"
                                             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -325,7 +383,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                                     ...data.spouse,
                                                     designation_2027_28: e.target.value,
                                                 });
-                                                setClientErrors((p) => ({ ...p, 'spouse.designation_2027_28': '' }));
+                                                clearFieldError('spouse.designation_2027_28');
                                             }}
                                             placeholder="e.g. Member"
                                             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -346,7 +404,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                     value={data.spouse.whatsapp}
                                     onChange={(e) => {
                                         setData('spouse', { ...data.spouse, whatsapp: filterLivePhone(e.target.value) });
-                                        setClientErrors((p) => ({ ...p, 'spouse.whatsapp': '' }));
+                                        clearFieldError('spouse.whatsapp');
                                     }}
                                     placeholder="10-digit WhatsApp number"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -368,7 +426,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                             ...data.spouse,
                                             alternate_contact: filterLivePhone(e.target.value),
                                         });
-                                        setClientErrors((p) => ({ ...p, 'spouse.alternate_contact': '' }));
+                                        clearFieldError('spouse.alternate_contact');
                                     }}
                                     placeholder="Optional 10-digit mobile"
                                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -482,7 +540,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                                 value={child.full_name}
                                                 onChange={(e) => {
                                                     updateChild(idx, 'full_name', filterLiveName(e.target.value));
-                                                    setClientErrors((p) => ({ ...p, [`children.${idx}.full_name`]: '' }));
+                                                    clearFieldError(`children.${idx}.full_name`);
                                                 }}
                                                 placeholder="Child full name"
                                                 className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -504,7 +562,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                                 value={child.date_of_birth}
                                                 onChange={(e) => {
                                                     updateChild(idx, 'date_of_birth', e.target.value);
-                                                    setClientErrors((p) => ({ ...p, [`children.${idx}.date_of_birth`]: '' }));
+                                                    clearFieldError(`children.${idx}.date_of_birth`);
                                                 }}
                                                 className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                             />
@@ -545,6 +603,157 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                 </div>
                             );
                         })}
+                    </div>
+                )}
+            </div>
+
+            <div
+                className={`rounded-2xl border p-4 ${
+                    isLight
+                        ? 'border-slate-200 bg-white/80'
+                        : 'border-white/15 bg-white/[0.04]'
+                }`}
+            >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                            Rotaract & Non-Rotarian Guests
+                        </h3>
+                        <p className={`mt-0.5 text-xs ${isLight ? 'text-slate-600' : 'text-white/70'}`}>
+                            Add Rotaract members or Non-Rotarian guests. You can also add more guests (or your spouse) later.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            onClick={() => addOtherGuest('rotaract')}
+                            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                                isLight
+                                    ? 'border-[#5b2d86]/30 bg-[#5b2d86]/10 text-[#5b2d86] hover:bg-[#5b2d86]/20'
+                                    : 'border-[#f2bd48]/40 bg-[#f2bd48]/15 text-[#f2bd48] hover:bg-[#f2bd48]/25'
+                            }`}
+                        >
+                            + Add Rotaract
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => addOtherGuest('non_rotarian')}
+                            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                                isLight
+                                    ? 'border-[#5b2d86]/30 bg-[#5b2d86]/10 text-[#5b2d86] hover:bg-[#5b2d86]/20'
+                                    : 'border-[#f2bd48]/40 bg-[#f2bd48]/15 text-[#f2bd48] hover:bg-[#f2bd48]/25'
+                            }`}
+                        >
+                            + Add Non-Rotarian Guest
+                        </button>
+                    </div>
+                </div>
+
+                {data.other_guests.length > 0 && (
+                    <div className="mt-4 space-y-4">
+                        {data.other_guests.map((guest, idx) => (
+                            <div
+                                key={idx}
+                                className={`rounded-xl border p-3.5 ${
+                                    isLight ? 'border-slate-200 bg-slate-50/70' : 'border-white/10 bg-white/[0.03]'
+                                }`}
+                            >
+                                <div className="mb-3 flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className={`text-xs font-bold ${isLight ? 'text-slate-800' : 'text-white'}`}>
+                                            Guest #{idx + 1}
+                                        </span>
+                                        <select
+                                            value={guest.guest_type}
+                                            onChange={(e) => updateOtherGuest(idx, 'guest_type', e.target.value)}
+                                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800"
+                                        >
+                                            <option value="rotaract">Rotaract Member</option>
+                                            <option value="non_rotarian">Non-Rotarian Guest</option>
+                                        </select>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => removeOtherGuest(idx)}
+                                        className="text-xs font-semibold text-rose-600 hover:underline"
+                                    >
+                                        Remove
+                                    </button>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold">Full Name *</label>
+                                        <input
+                                            type="text"
+                                            maxLength={80}
+                                            value={guest.full_name}
+                                            onChange={(e) => updateOtherGuest(idx, 'full_name', filterLiveName(e.target.value))}
+                                            placeholder="Enter full name"
+                                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                                        />
+                                        <InputError message={mergedErrors[`other_guests.${idx}.full_name`]} className="mt-1" />
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold">Call Name *</label>
+                                        <input
+                                            type="text"
+                                            maxLength={40}
+                                            value={guest.call_name}
+                                            onChange={(e) => updateOtherGuest(idx, 'call_name', filterLiveName(e.target.value))}
+                                            placeholder="Name as on badge"
+                                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                                        />
+                                        <InputError message={mergedErrors[`other_guests.${idx}.call_name`]} className="mt-1" />
+                                    </div>
+                                    {guest.guest_type === 'rotaract' && (
+                                        <div>
+                                            <label className="mb-1 block text-xs font-semibold">Rotaract Club *</label>
+                                            <input
+                                                type="text"
+                                                maxLength={100}
+                                                value={guest.club}
+                                                onChange={(e) => updateOtherGuest(idx, 'club', e.target.value)}
+                                                placeholder="Rotaract Club name"
+                                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                                            />
+                                            <InputError message={mergedErrors[`other_guests.${idx}.club`]} className="mt-1" />
+                                        </div>
+                                    )}
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold">WhatsApp *</label>
+                                        <input
+                                            type="tel"
+                                            maxLength={10}
+                                            value={guest.whatsapp}
+                                            onChange={(e) => updateOtherGuest(idx, 'whatsapp', filterLivePhone(e.target.value))}
+                                            placeholder="10-digit mobile"
+                                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                                        />
+                                        <InputError message={mergedErrors[`other_guests.${idx}.whatsapp`]} className="mt-1" />
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 block text-xs font-semibold">Meal Preference *</label>
+                                        <div className="flex flex-wrap gap-2">
+                                            {MEAL_OPTIONS.map((meal) => (
+                                                <button
+                                                    key={meal}
+                                                    type="button"
+                                                    onClick={() => updateOtherGuest(idx, 'dietary_restriction', meal)}
+                                                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                                                        guest.dietary_restriction === meal
+                                                            ? 'border-[#5b2d86] bg-[#5b2d86] text-white'
+                                                            : 'border-slate-200 bg-white text-slate-700'
+                                                    }`}
+                                                >
+                                                    {meal}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 )}
             </div>

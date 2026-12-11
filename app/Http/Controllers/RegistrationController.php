@@ -103,11 +103,15 @@ class RegistrationController extends Controller
      */
     public function savePersonalInfo(Request $request): RedirectResponse
     {
+        $participantType = $request->input('participant_type', 'rotarian');
+        $isRotarian = $participantType === 'rotarian';
+
         $request->merge([
+            'participant_type' => $participantType,
             'full_name' => Cloud9Validation::clean($request->input('full_name')),
             'call_name' => Cloud9Validation::clean($request->input('call_name')),
-            'club' => Cloud9Validation::clean($request->input('club')),
-            'designation_2027_28' => Cloud9Validation::clean($request->input('designation_2027_28')),
+            'club' => $isRotarian ? Cloud9Validation::clean($request->input('club')) : null,
+            'designation_2027_28' => $isRotarian ? Cloud9Validation::clean($request->input('designation_2027_28')) : null,
             'whatsapp' => Cloud9Validation::normalizePhone($request->input('whatsapp')),
             'alternate_contact' => $request->filled('alternate_contact')
                 ? Cloud9Validation::normalizePhone($request->input('alternate_contact'))
@@ -123,10 +127,15 @@ class RegistrationController extends Controller
         $phoneRule = ['regex:'.Cloud9Validation::PHONE_REGEX];
 
         $validated = $request->validate([
+            'participant_type' => ['required', 'string', 'in:rotarian,non_rotarian'],
             'full_name' => array_merge(['required', 'string', 'min:2', 'max:80'], $nameRule, $noXss),
             'call_name' => array_merge(['required', 'string', 'min:2', 'max:40'], $nameRule, $noXss),
-            'club' => array_merge(['required', 'string', 'min:3', 'max:100'], $orgRule, $noXss),
-            'designation_2027_28' => array_merge(['required', 'string', 'min:2', 'max:60'], $desgRule, $noXss),
+            'club' => $isRotarian
+                ? array_merge(['required', 'string', 'min:3', 'max:100'], $orgRule, $noXss)
+                : ['nullable'],
+            'designation_2027_28' => $isRotarian
+                ? array_merge(['required', 'string', 'min:2', 'max:60'], $desgRule, $noXss)
+                : ['nullable'],
             'whatsapp' => array_merge(['required'], $phoneRule),
             'alternate_contact' => array_merge(['nullable', 'different:whatsapp'], $phoneRule),
             'dietary_restriction' => ['required', 'string', 'in:Veg,Non-veg,Jain'],
@@ -205,9 +214,10 @@ class RegistrationController extends Controller
         }
 
         $registration->update([
+            'participant_type' => $validated['participant_type'],
             'call_name' => $validated['call_name'],
-            'club' => $validated['club'],
-            'designation_2027_28' => $validated['designation_2027_28'],
+            'club' => $isRotarian ? $validated['club'] : null,
+            'designation_2027_28' => $isRotarian ? $validated['designation_2027_28'] : null,
             'phone' => $validated['whatsapp'],
             'whatsapp' => $validated['whatsapp'],
             'alternate_contact' => $validated['alternate_contact'] ?? null,
@@ -259,10 +269,29 @@ class RegistrationController extends Controller
             ->values()
             ->all();
 
+        $cleanedOtherGuests = collect((array) $request->input('other_guests', []))
+            ->map(function ($guest) {
+                $guest = (array) $guest;
+                $type = ($guest['guest_type'] ?? 'non_rotarian') === 'rotaract' ? 'rotaract' : 'non_rotarian';
+
+                return [
+                    'guest_type' => $type,
+                    'full_name' => Cloud9Validation::clean($guest['full_name'] ?? null),
+                    'call_name' => Cloud9Validation::clean($guest['call_name'] ?? null),
+                    'club' => $type === 'rotaract' ? Cloud9Validation::clean($guest['club'] ?? null) : null,
+                    'whatsapp' => Cloud9Validation::normalizePhone($guest['whatsapp'] ?? null),
+                    'dietary_restriction' => $guest['dietary_restriction'] ?? 'Veg',
+                ];
+            })
+            ->filter(fn (array $g) => $g['full_name'] !== '' || $g['call_name'] !== '' || $g['whatsapp'] !== '')
+            ->values()
+            ->all();
+
         $request->merge([
             'has_spouse' => $hasSpouse,
             'spouse' => $cleanedSpouse,
             'children' => $cleanedChildren,
+            'other_guests' => $cleanedOtherGuests,
         ]);
 
         $noXss = ['not_regex:'.Cloud9Validation::UNSAFE_REGEX];
@@ -289,6 +318,13 @@ class RegistrationController extends Controller
             'children.*.full_name' => array_merge(['required', 'string', 'min:2', 'max:60'], $nameRule, $noXss),
             'children.*.date_of_birth' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:today'],
             'children.*.dietary_restriction' => ['required', 'string', 'in:Veg,Non-veg,Jain'],
+            'other_guests' => ['nullable', 'array', 'max:20'],
+            'other_guests.*.guest_type' => ['required', 'string', 'in:rotaract,non_rotarian'],
+            'other_guests.*.full_name' => array_merge(['required', 'string', 'min:2', 'max:80'], $nameRule, $noXss),
+            'other_guests.*.call_name' => array_merge(['required', 'string', 'min:2', 'max:40'], $nameRule, $noXss),
+            'other_guests.*.club' => array_merge(['required_if:other_guests.*.guest_type,rotaract', 'nullable', 'string', 'min:3', 'max:100'], $orgRule, $noXss),
+            'other_guests.*.whatsapp' => array_merge(['required'], $phoneRule),
+            'other_guests.*.dietary_restriction' => ['required', 'string', 'in:Veg,Non-veg,Jain'],
         ], [
             'spouse.full_name.required_if' => 'Spouse Name is required.',
             'spouse.full_name.min' => 'Spouse Name must be at least 2 characters.',
@@ -386,6 +422,22 @@ class RegistrationController extends Controller
                 'relationship' => 'Child',
                 'is_adult' => false,
                 'dietary_restriction' => $child['dietary_restriction'] ?? 'Veg',
+                'fee' => 0,
+            ]);
+        }
+
+        foreach ($validated['other_guests'] ?? [] as $guest) {
+            $isRotaract = $guest['guest_type'] === 'rotaract';
+            $registration->guests()->create([
+                'guest_type' => $guest['guest_type'],
+                'full_name' => $guest['full_name'],
+                'call_name' => $guest['call_name'],
+                'club' => $isRotaract ? ($guest['club'] ?? null) : null,
+                'whatsapp' => $guest['whatsapp'],
+                'is_rotarian' => $isRotaract,
+                'relationship' => $isRotaract ? 'Rotaract Member' : 'Non-Rotarian Guest',
+                'is_adult' => true,
+                'dietary_restriction' => $guest['dietary_restriction'] ?? 'Veg',
                 'fee' => 0,
             ]);
         }

@@ -5,7 +5,8 @@ import { useState } from 'react';
 
 export default function StepPersonalDetails({ registration, user, isLight = true }) {
     const [clientErrors, setClientErrors] = useState({});
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, clearErrors } = useForm({
+        participant_type: registration.participant_type || 'rotarian',
         full_name: user?.name || '',
         call_name: registration.call_name || user?.name || '',
         club: registration.club || '',
@@ -26,6 +27,18 @@ export default function StepPersonalDetails({ registration, user, isLight = true
 
     const mergedErrors = { ...errors, ...clientErrors };
     const labelColor = isLight ? 'text-slate-700' : 'text-white/85';
+
+    // Remove a field's error instead of storing an empty string, otherwise the
+    // error summary would render blank bullets for every touched field.
+    const clearFieldError = (field) => {
+        setClientErrors((prev) => {
+            if (!(field in prev)) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+        clearErrors(field);
+    };
 
     const validateStep1 = (values = data) => {
         const next = {};
@@ -49,25 +62,27 @@ export default function StepPersonalDetails({ registration, user, isLight = true
         });
         if (eCall) next.call_name = eCall;
 
-        const eClub = validateTextField(values.club, {
-            required: true,
-            rx: RX.org,
-            min: 3,
-            max: 100,
-            label: 'Club',
-            patternMsg: 'Club contains invalid symbols.',
-        });
-        if (eClub) next.club = eClub;
+        if (values.participant_type === 'rotarian') {
+            const eClub = validateTextField(values.club, {
+                required: true,
+                rx: RX.org,
+                min: 3,
+                max: 100,
+                label: 'Club',
+                patternMsg: 'Club contains invalid symbols.',
+            });
+            if (eClub) next.club = eClub;
 
-        const eDesg = validateTextField(values.designation_2027_28, {
-            required: true,
-            rx: RX.desg,
-            min: 2,
-            max: 60,
-            label: 'Designation 2027-28',
-            patternMsg: 'Designation 2027-28 contains invalid symbols.',
-        });
-        if (eDesg) next.designation_2027_28 = eDesg;
+            const eDesg = validateTextField(values.designation_2027_28, {
+                required: true,
+                rx: RX.desg,
+                min: 2,
+                max: 60,
+                label: 'Designation 2027-28',
+                patternMsg: 'Designation 2027-28 contains invalid symbols.',
+            });
+            if (eDesg) next.designation_2027_28 = eDesg;
+        }
 
         const eWa = validatePhoneField(values.whatsapp, { required: true, label: 'WhatsApp' });
         if (eWa) next.whatsapp = eWa;
@@ -133,7 +148,13 @@ export default function StepPersonalDetails({ registration, user, isLight = true
         });
     };
 
-    const errorList = Object.values(mergedErrors);
+    const errorList = Array.from(
+        new Set(
+            Object.values(mergedErrors).filter(
+                (msg) => typeof msg === 'string' && msg.trim() !== '',
+            ),
+        ),
+    );
 
     return (
         <form onSubmit={submit} className="space-y-5">
@@ -160,6 +181,53 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                 </div>
             )}
 
+            <div className="mb-5">
+                <p className={`mb-2 text-sm font-bold ${labelColor}`}>
+                    Are you a Rotarian? <span className="text-rose-500">*</span>
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {[
+                        {
+                            value: 'rotarian',
+                            title: 'Yes, I am a Rotarian',
+                            desc: 'Registering as a Rotary / Rotaract member',
+                        },
+                        {
+                            value: 'non_rotarian',
+                            title: 'No, I am a Non-Rotarian Guest',
+                            desc: 'Registering as a guest / non-member',
+                        },
+                    ].map((opt) => {
+                        const selected = data.participant_type === opt.value;
+                        return (
+                            <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => {
+                                    setData('participant_type', opt.value);
+                                    if (opt.value === 'non_rotarian') {
+                                        clearFieldError('club');
+                                        clearFieldError('designation_2027_28');
+                                    }
+                                }}
+                                className={`flex flex-col items-start rounded-2xl border-2 px-4 py-3.5 text-left transition ${
+                                    selected
+                                        ? isLight
+                                            ? 'border-[#5b2d86] bg-[#5b2d86]/10 text-[#1c1548] shadow-sm'
+                                            : 'border-[#f2bd48] bg-[#f2bd48]/15 text-white shadow-sm'
+                                        : isLight
+                                          ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                          : 'border-white/15 bg-white/[0.05] text-white/80 hover:border-white/30'
+                                }`}
+                            >
+                                <span className="text-sm font-bold">{opt.title}</span>
+                                <span className="mt-0.5 text-xs opacity-75">{opt.desc}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label
@@ -177,7 +245,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                         value={data.full_name}
                         onChange={(e) => {
                             setData('full_name', filterLiveName(e.target.value));
-                            setClientErrors((p) => ({ ...p, full_name: '' }));
+                            clearFieldError('full_name');
                         }}
                         placeholder="Enter full name"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -201,7 +269,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                         value={data.call_name}
                         onChange={(e) => {
                             setData('call_name', filterLiveName(e.target.value));
-                            setClientErrors((p) => ({ ...p, call_name: '' }));
+                            clearFieldError('call_name');
                         }}
                         placeholder="Name as on badge"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -209,53 +277,57 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                     <InputError id="call_name_err" message={mergedErrors.call_name} className="mt-1" />
                 </div>
 
-                <div>
-                    <label
-                        htmlFor="club"
-                        className={`mb-1 block text-xs font-semibold ${labelColor}`}
-                    >
-                        Club <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                        id="club"
-                        type="text"
-                        maxLength={100}
-                        aria-required="true"
-                        aria-describedby={mergedErrors.club ? 'club_err' : undefined}
-                        value={data.club}
-                        onChange={(e) => {
-                            setData('club', e.target.value);
-                            setClientErrors((p) => ({ ...p, club: '' }));
-                        }}
-                        placeholder="Rotary Club name"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
-                    />
-                    <InputError id="club_err" message={mergedErrors.club} className="mt-1" />
-                </div>
+                {data.participant_type === 'rotarian' && (
+                    <>
+                        <div>
+                            <label
+                                htmlFor="club"
+                                className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                            >
+                                Club <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                                id="club"
+                                type="text"
+                                maxLength={100}
+                                aria-required="true"
+                                aria-describedby={mergedErrors.club ? 'club_err' : undefined}
+                                value={data.club}
+                                onChange={(e) => {
+                                    setData('club', e.target.value);
+                                    clearFieldError('club');
+                                }}
+                                placeholder="Rotary Club name"
+                                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                            />
+                            <InputError id="club_err" message={mergedErrors.club} className="mt-1" />
+                        </div>
 
-                <div>
-                    <label
-                        htmlFor="designation_2027_28"
-                        className={`mb-1 block text-xs font-semibold ${labelColor}`}
-                    >
-                        Designation 2027-28 <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                        id="designation_2027_28"
-                        type="text"
-                        maxLength={60}
-                        aria-required="true"
-                        aria-describedby={mergedErrors.designation_2027_28 ? 'designation_err' : undefined}
-                        value={data.designation_2027_28}
-                        onChange={(e) => {
-                            setData('designation_2027_28', e.target.value);
-                            setClientErrors((p) => ({ ...p, designation_2027_28: '' }));
-                        }}
-                        placeholder="e.g. President, Secretary, Member"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
-                    />
-                    <InputError id="designation_err" message={mergedErrors.designation_2027_28} className="mt-1" />
-                </div>
+                        <div>
+                            <label
+                                htmlFor="designation_2027_28"
+                                className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                            >
+                                Designation 2027-28 <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                                id="designation_2027_28"
+                                type="text"
+                                maxLength={60}
+                                aria-required="true"
+                                aria-describedby={mergedErrors.designation_2027_28 ? 'designation_err' : undefined}
+                                value={data.designation_2027_28}
+                                onChange={(e) => {
+                                    setData('designation_2027_28', e.target.value);
+                                    clearFieldError('designation_2027_28');
+                                }}
+                                placeholder="e.g. President, Secretary, Member"
+                                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                            />
+                            <InputError id="designation_err" message={mergedErrors.designation_2027_28} className="mt-1" />
+                        </div>
+                    </>
+                )}
 
                 <div>
                     <label
@@ -274,7 +346,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                         value={data.whatsapp}
                         onChange={(e) => {
                             setData('whatsapp', filterLivePhone(e.target.value));
-                            setClientErrors((p) => ({ ...p, whatsapp: '' }));
+                            clearFieldError('whatsapp');
                         }}
                         placeholder="10-digit mobile number"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -298,7 +370,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                         value={data.alternate_contact}
                         onChange={(e) => {
                             setData('alternate_contact', filterLivePhone(e.target.value));
-                            setClientErrors((p) => ({ ...p, alternate_contact: '' }));
+                            clearFieldError('alternate_contact');
                         }}
                         placeholder="Optional 10-digit mobile"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -387,7 +459,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                         value={data.emergency_contact_name}
                         onChange={(e) => {
                             setData('emergency_contact_name', filterLiveName(e.target.value));
-                            setClientErrors((p) => ({ ...p, emergency_contact_name: '' }));
+                            clearFieldError('emergency_contact_name');
                         }}
                         placeholder="Emergency contact person"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
@@ -412,7 +484,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                         value={data.emergency_contact_phone}
                         onChange={(e) => {
                             setData('emergency_contact_phone', filterLivePhone(e.target.value));
-                            setClientErrors((p) => ({ ...p, emergency_contact_phone: '' }));
+                            clearFieldError('emergency_contact_phone');
                         }}
                         placeholder="10-digit emergency phone"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"

@@ -69,7 +69,7 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
             )}
 
             {/* Hotel Cards Grid matching Cloud 9 Registration Form.html */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                 {hotels.map((hotel, idx) => {
                     const selected = data.hotel_option === hotel.key;
                     return (
@@ -79,7 +79,7 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                             disabled={isStandaloneChild}
                             aria-pressed={selected}
                             onClick={() => selectHotel(hotel.key)}
-                            className={`overflow-hidden rounded-[18px] border-2 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                            className={`flex flex-col overflow-hidden rounded-[18px] border-2 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
                                 selected
                                     ? isLight
                                         ? 'border-[#4c46e5] bg-white shadow-[0_0_0_4px_rgba(124,58,237,0.14)]'
