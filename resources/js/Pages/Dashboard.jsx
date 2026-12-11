@@ -543,9 +543,9 @@ export default function Dashboard({ registration = null }) {
                                 </Link>
                             </article>
 
-                            {/* 4. Payment Card (5 cols) */}
+                            {/* 4. Payment Card (4 cols) */}
                             <article
-                                className={`col-span-12 ${cardCls} lg:col-span-5`}
+                                className={`col-span-12 ${cardCls} lg:col-span-4`}
                             >
                                 <div className="flex items-start justify-between gap-2">
                                     <div>

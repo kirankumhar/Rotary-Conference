@@ -14,6 +14,7 @@ class Registration extends Model
 
     protected $fillable = [
         'user_id',
+        'participant_type',
         'registration_code',
         'current_step',
         'address_line',
