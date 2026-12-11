@@ -221,18 +221,6 @@ export default function DelegateHubLayout({
                             <span>Payments</span>
                         </Link>
 
-                        <Link
-                            href={route('registration.index', { step: 3 })}
-                            className={navItemClass('agenda')}
-                        >
-                            <ActiveBar id="agenda" />
-                            <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                                <rect x="3" y="4" width="18" height="17" rx="3" />
-                                <path d="M8 2v4M16 2v4M3 10h18" />
-                            </svg>
-                            <span>My Agenda</span>
-                        </Link>
-
                         {idCardEnabled && (
                             <Link
                                 href={route('id-card')}
