@@ -49,6 +49,18 @@ export default function RegistrationIndex({
             >
                 {({ isLight }) => (
                     <>
+                        <div
+                            className={`mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm ${
+                                isLight
+                                    ? 'border-indigo-200/70 bg-indigo-50/70 text-[#1c1548]'
+                                    : 'border-white/15 bg-white/[0.06] text-[#eef2ff]'
+                            }`}
+                        >
+                            <span>
+                                <strong>Easy Registration:</strong> Your progress is saved automatically when you click Next. You can go back to any previous step anytime.
+                            </span>
+                        </div>
+
                         {status && (
                             <div
                                 className={`rounded-[16px] border px-4 py-3 text-xs font-semibold backdrop-blur-xl ${
