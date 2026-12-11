@@ -775,38 +775,50 @@ export default function Dashboard({ registration = null }) {
                                 </p>
 
                                 {guests.length > 0 ? (
-                                    <div className={`divide-y ${divCls}`}>
-                                        {guests.slice(0, 2).map((guest) => (
-                                            <div
-                                                key={guest.id}
-                                                className="flex items-center gap-3 py-2.5"
-                                            >
+                                    <div>
+                                        <div className={`divide-y ${divCls}`}>
+                                            {guests.slice(0, 2).map((guest) => (
                                                 <div
-                                                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-xs font-bold ${
-                                                        isLight
-                                                            ? 'bg-teal-50 text-teal-700'
-                                                            : 'bg-white/10 text-[#2dd4bf]'
-                                                    }`}
+                                                    key={guest.id}
+                                                    className="flex items-center gap-3 py-2.5"
                                                 >
-                                                    {getInitials(
-                                                        guest.full_name,
-                                                    )}
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <b
-                                                        className={`block truncate text-[13px] ${titleTxt}`}
+                                                    <div
+                                                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-xs font-bold ${
+                                                            isLight
+                                                                ? 'bg-teal-50 text-teal-700'
+                                                                : 'bg-white/10 text-[#2dd4bf]'
+                                                        }`}
                                                     >
-                                                        {guest.full_name}
-                                                    </b>
-                                                    <small
-                                                        className={`text-xs ${muteTxt}`}
-                                                    >
-                                                        {guest.relationship ||
-                                                            'Guest'}
-                                                    </small>
+                                                        {getInitials(
+                                                            guest.full_name,
+                                                        )}
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <b
+                                                            className={`block truncate text-[13px] ${titleTxt}`}
+                                                        >
+                                                            {guest.full_name}
+                                                        </b>
+                                                        <small
+                                                            className={`text-xs ${muteTxt}`}
+                                                        >
+                                                            {guest.relationship ||
+                                                                'Guest'}
+                                                        </small>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        ))}
+                                            ))}
+                                        </div>
+                                        <div className="mt-3 pt-2">
+                                            <Link
+                                                href={route('registration.index', {
+                                                    step: 2,
+                                                })}
+                                                className={`inline-flex w-full items-center justify-center rounded-xl border px-3 py-2 text-xs font-bold transition ${softBtnCls}`}
+                                            >
+                                                + Add / Manage Spouse & Guests
+                                            </Link>
+                                        </div>
                                     </div>
                                 ) : (
                                     <div className={`divide-y ${divCls}`}>
