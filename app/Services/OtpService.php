@@ -36,6 +36,25 @@ class OtpService
     }
 
     /**
+     * Generate a 6-digit OTP, persist its hash, and send it via SMS.
+     */
+    public function sendSms(string $phone, SmsService $smsService): void
+    {
+        $otp = (string) random_int(100000, 999999);
+
+        $this->clear($phone);
+
+        OtpVerification::create([
+            'email' => $phone,
+            'otp_hash' => Hash::make($otp),
+            'expires_at' => now()->addMinutes(self::EXPIRY_MINUTES),
+            'attempts' => 0,
+        ]);
+
+        $smsService->sendOtp($phone, $otp);
+    }
+
+    /**
      * Verify a 6-digit OTP for the given email address.
      *
      * @throws ValidationException
