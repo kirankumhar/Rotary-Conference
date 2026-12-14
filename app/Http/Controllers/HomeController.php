@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Mail\RegistrationOtpMail;
 use App\Models\User;
 use App\Services\OtpService;
+use App\Services\SmsService;
+use App\Support\Cloud9Validation;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -18,8 +20,10 @@ use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function __construct(private readonly OtpService $otpService)
-    {
+    public function __construct(
+        private readonly OtpService $otpService,
+        private readonly SmsService $smsService,
+    ) {
     }
     /**
      * Display the conference home & basic registration page.
@@ -43,10 +47,31 @@ class HomeController extends Controller
     }
 
     /**
-     * Send a 6-digit OTP to the user's email address before final submission.
+     * Send a 6-digit OTP to the user's email address or mobile number before final submission.
      */
     public function sendOtp(Request $request): JsonResponse
     {
+        $channel = $request->input('channel', 'email');
+
+        if ($channel === 'phone') {
+            $normalizedPhone = Cloud9Validation::normalizePhone($request->input('phone'));
+            $request->merge(['phone' => $normalizedPhone]);
+
+            $validated = $request->validate([
+                'phone' => ['required', 'string', 'regex:'.Cloud9Validation::PHONE_REGEX, 'unique:'.User::class],
+            ], [
+                'phone.required' => 'Mobile number is required.',
+                'phone.regex' => 'Enter a valid 10-digit mobile number.',
+                'phone.unique' => 'This mobile number is already registered.',
+            ]);
+
+            $this->otpService->sendSms($validated['phone'], $this->smsService);
+
+            return response()->json([
+                'message' => 'A 6-digit OTP has been sent to your mobile number.',
+            ]);
+        }
+
         $validated = $request->validate([
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
         ]);
@@ -66,6 +91,28 @@ class HomeController extends Controller
      */
     public function verifyOtp(Request $request): JsonResponse
     {
+        $channel = $request->input('channel', 'email');
+
+        if ($channel === 'phone') {
+            $normalizedPhone = Cloud9Validation::normalizePhone($request->input('phone'));
+            $request->merge(['phone' => $normalizedPhone]);
+
+            $validated = $request->validate([
+                'phone' => ['required', 'string', 'regex:'.Cloud9Validation::PHONE_REGEX],
+                'otp' => ['required', 'digits:6'],
+            ], [
+                'phone.required' => 'Mobile number is required.',
+                'phone.regex' => 'Enter a valid 10-digit mobile number.',
+            ]);
+
+            $this->otpService->verify($validated['phone'], $validated['otp'], markVerified: true);
+
+            return response()->json([
+                'message' => 'Mobile number verified successfully.',
+                'verified' => true,
+            ]);
+        }
+
         $validated = $request->validate([
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
             'otp' => ['required', 'digits:6'],
@@ -84,6 +131,9 @@ class HomeController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $normalizedPhone = Cloud9Validation::normalizePhone($request->input('phone'));
+        $request->merge(['phone' => $normalizedPhone]);
+
         $validated = $request->validate([
             'role' => ['nullable', 'string', 'in:delegate,club'],
             'club_name' => ['required_if:role,club', 'nullable', 'string', 'max:150'],
@@ -91,11 +141,15 @@ class HomeController extends Controller
             'country' => ['required', 'string', 'max:100'],
             'name' => ['required', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'phone' => ['required', 'string', 'regex:'.Cloud9Validation::PHONE_REGEX, 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'captcha' => ['required', 'string'],
         ], [
             'club_name.required_if' => 'Please enter your Rotary / Rotaract Club name.',
             'name.regex' => 'Numbers are not allowed in the name field.',
+            'phone.required' => 'Mobile number is required.',
+            'phone.regex' => 'Enter a valid 10-digit mobile number.',
+            'phone.unique' => 'This mobile number is already registered.',
         ]);
 
         $expectedCaptcha = (string) $request->session()->get('registration_captcha_answer', '');
@@ -108,7 +162,10 @@ class HomeController extends Controller
             ]);
         }
 
-        $this->otpService->ensureRecentlyVerified($validated['email']);
+        $verificationTarget = $request->input('verification_channel') === 'phone'
+            ? $validated['phone']
+            : $validated['email'];
+        $this->otpService->ensureRecentlyVerified($verificationTarget);
 
         $role = ($validated['role'] ?? User::ROLE_DELEGATE) === User::ROLE_CLUB
             ? User::ROLE_CLUB
@@ -118,6 +175,7 @@ class HomeController extends Controller
             'country' => $validated['country'],
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'phone' => $validated['phone'],
             'role' => $role,
             'club_name' => $role === User::ROLE_CLUB ? ($validated['club_name'] ?? null) : null,
             'club_id' => $role === User::ROLE_CLUB ? ($validated['club_id'] ?? null) : null,
