@@ -48,6 +48,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
     const [otpMessage, setOtpMessage] = useState('');
     const [otpError, setOtpError] = useState('');
     const [emailOtpError, setEmailOtpError] = useState('');
+    const [phoneOtpError, setPhoneOtpError] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
@@ -61,6 +62,8 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
             country: 'India',
             name: '',
             email: '',
+            phone: '',
+            verification_channel: 'email',
             otp: '',
             password: '',
             password_confirmation: '',
@@ -116,7 +119,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
         setEmailOtpError('');
         setOtpError('');
         setOtpMessage('');
-        if (otpVerified || otpSent) {
+        if (data.verification_channel === 'email' && (otpVerified || otpSent)) {
             setOtpVerified(false);
             setOtpSent(false);
             setResendSeconds(0);
@@ -124,21 +127,58 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
         }
     };
 
+    const handlePhoneChange = (value) => {
+        setData('phone', value);
+        clearErrors('phone');
+        setPhoneOtpError('');
+        setOtpError('');
+        setOtpMessage('');
+        if (data.verification_channel === 'phone' && (otpVerified || otpSent)) {
+            setOtpVerified(false);
+            setOtpSent(false);
+            setResendSeconds(0);
+            setData((prev) => ({ ...prev, phone: value, otp: '' }));
+        }
+    };
+
+    const handleChannelChange = (channel) => {
+        if (data.verification_channel === channel) return;
+        setOtpVerified(false);
+        setOtpSent(false);
+        setResendSeconds(0);
+        setOtpError('');
+        setOtpMessage('');
+        setEmailOtpError('');
+        setPhoneOtpError('');
+        setData((prev) => ({
+            ...prev,
+            verification_channel: channel,
+            otp: '',
+        }));
+    };
+
     const handleSendOtp = async () => {
-        if (!data.email) {
+        const isPhone = data.verification_channel === 'phone';
+        if (isPhone && !data.phone) {
+            setPhoneOtpError('Enter a valid 10-digit mobile number.');
+            return;
+        }
+        if (!isPhone && !data.email) {
             setEmailOtpError('Enter a valid email address.');
             return;
         }
 
         setOtpSending(true);
         setEmailOtpError('');
+        setPhoneOtpError('');
         setOtpError('');
         setOtpMessage('');
 
         try {
-            const response = await axios.post(route('home.otp.send'), {
-                email: data.email,
-            });
+            const payload = isPhone
+                ? { channel: 'phone', phone: data.phone }
+                : { channel: 'email', email: data.email };
+            const response = await axios.post(route('home.otp.send'), payload);
             setOtpSent(true);
             setOtpVerified(false);
             setResendSeconds(30);
@@ -147,10 +187,16 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
         } catch (error) {
             const validationErrors = error.response?.data?.errors;
             const errMsg =
-                validationErrors?.email?.[0] ||
+                (isPhone
+                    ? validationErrors?.phone?.[0]
+                    : validationErrors?.email?.[0]) ||
                 error.response?.data?.message ||
                 'Could not send OTP. Please try again.';
-            setEmailOtpError(errMsg);
+            if (isPhone) {
+                setPhoneOtpError(errMsg);
+            } else {
+                setEmailOtpError(errMsg);
+            }
             toast.error(errMsg);
         } finally {
             setOtpSending(false);
@@ -163,15 +209,19 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
             return;
         }
 
+        const isPhone = data.verification_channel === 'phone';
         setOtpVerifying(true);
         setOtpError('');
         setOtpMessage('');
 
         try {
-            const response = await axios.post(route('home.otp.verify'), {
-                email: data.email,
-                otp: data.otp,
-            });
+            const payload = isPhone
+                ? { channel: 'phone', phone: data.phone, otp: data.otp }
+                : { channel: 'email', email: data.email, otp: data.otp };
+            const response = await axios.post(
+                route('home.otp.verify'),
+                payload,
+            );
             if (response.data.verified) {
                 setOtpVerified(true);
                 setResendSeconds(0);
@@ -552,80 +602,6 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                     onSubmit={handleOpenPreview}
                                     className="space-y-4"
                                 >
-                                {/* Account Type: Delegate vs Club */}
-                                <div>
-                                    <label className="mb-1.5 block text-xs font-semibold text-[#4c4270]">
-                                        Register As
-                                    </label>
-                                    <div className="grid grid-cols-2 rounded-xl border border-[#e4dcf7] bg-[#f5f1ff] p-1">
-                                        {[
-                                            { key: 'delegate', label: 'Delegate' },
-                                            { key: 'club', label: 'Club' },
-                                        ].map((item) => (
-                                            <button
-                                                key={item.key}
-                                                type="button"
-                                                onClick={() => {
-                                                    setData('role', item.key);
-                                                    clearErrors('club_name');
-                                                }}
-                                                className={`rounded-lg py-2 text-xs font-semibold transition ${
-                                                    data.role === item.key
-                                                        ? 'bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white shadow-sm'
-                                                        : 'text-[#6c648f] hover:text-[#251e45]'
-                                                }`}
-                                            >
-                                                {item.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {data.role === 'club' && (
-                                    <div className="grid grid-cols-1 gap-3.5 rounded-2xl border border-[#e4dcf7] bg-[#faf8ff] p-3.5 sm:grid-cols-2">
-                                        <div>
-                                            <label
-                                                htmlFor="club_name"
-                                                className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
-                                            >
-                                                Rotary / Rotaract Club Name <span className="text-rose-500">*</span>
-                                            </label>
-                                            <input
-                                                id="club_name"
-                                                type="text"
-                                                value={data.club_name}
-                                                onChange={(e) => {
-                                                    setData('club_name', e.target.value);
-                                                    clearErrors('club_name');
-                                                }}
-                                                placeholder="Enter Club name"
-                                                className="h-11 w-full rounded-xl border border-[#e4dcf7] bg-white px-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] focus:border-[#7c3aed] focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15"
-                                            />
-                                            {errors.club_name && (
-                                                <p className="mt-1 text-xs font-medium text-rose-600">
-                                                    {errors.club_name}
-                                                </p>
-                                            )}
-                                        </div>
-                                        <div>
-                                            <label
-                                                htmlFor="club_id"
-                                                className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
-                                            >
-                                                Rotary Club ID
-                                            </label>
-                                            <input
-                                                id="club_id"
-                                                type="text"
-                                                value={data.club_id}
-                                                onChange={(e) => setData('club_id', e.target.value)}
-                                                placeholder="Optional Club ID"
-                                                className="h-11 w-full rounded-xl border border-[#e4dcf7] bg-white px-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] focus:border-[#7c3aed] focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15"
-                                            />
-                                        </div>
-                                    </div>
-                                )}
-
                                 {/* 1 & 2. Country & Full Name */}
                                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                     <div>
@@ -702,6 +678,41 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                 {/* 3. Email ID + Verify */}
                                 <div>
                                     <div className="mb-1.5 flex items-center justify-between">
+                                    <div className="mb-2 flex items-center justify-between">
+                                        <span className="text-xs font-semibold uppercase tracking-wider text-[#4b4372]">
+                                            Verify OTP Via
+                                        </span>
+                                        <div className="inline-flex rounded-lg border border-[#e4dcf7] bg-[#faf8ff] p-0.5">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleChannelChange('email')
+                                                }
+                                                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                                                    data.verification_channel ===
+                                                    'email'
+                                                        ? 'bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white shadow-sm'
+                                                        : 'text-[#6c648f] hover:text-[#251e45]'
+                                                }`}
+                                            >
+                                                Email
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleChannelChange('phone')
+                                                }
+                                                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                                                    data.verification_channel ===
+                                                    'phone'
+                                                        ? 'bg-gradient-to-r from-[#6d28d9] to-[#c026d3] text-white shadow-sm'
+                                                        : 'text-[#6c648f] hover:text-[#251e45]'
+                                                }`}
+                                            >
+                                                Mobile
+                                            </button>
+                                        </div>
+                                    </div>
                                         <label
                                             htmlFor="email"
                                             className="block text-xs font-semibold text-[#4c4270]"
@@ -739,7 +750,10 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 value={data.email}
                                                 placeholder="you@example.com"
                                                 autoComplete="email"
-                                                readOnly={otpVerified}
+                                                readOnly={
+                                                    data.verification_channel ===
+                                                        'email' && otpVerified
+                                                }
                                                 onChange={(e) =>
                                                     handleEmailChange(
                                                         e.target.value,
@@ -753,43 +767,147 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 }`}
                                             />
                                         </div>
-                                        <button
-                                            type="button"
-                                            onClick={handleSendOtp}
-                                            disabled={
-                                                otpSending ||
-                                                otpVerified ||
-                                                resendSeconds > 0
-                                            }
-                                            className="h-11 shrink-0 rounded-xl bg-gradient-to-r from-[#6d28d9] to-[#c026d3] px-4 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-                                        >
-                                            {otpVerified
-                                                ? 'Verified'
-                                                : otpSending
-                                                  ? 'Sending...'
-                                                  : resendSeconds > 0
-                                                    ? `${resendSeconds}s`
-                                                    : otpSent
-                                                      ? 'Resend'
-                                                      : 'Verify'}
-                                        </button>
+                                        {data.verification_channel ===
+                                            'email' && (
+                                            <button
+                                                type="button"
+                                                onClick={handleSendOtp}
+                                                disabled={
+                                                    otpSending ||
+                                                    otpVerified ||
+                                                    resendSeconds > 0
+                                                }
+                                                className="h-11 shrink-0 rounded-xl bg-gradient-to-r from-[#6d28d9] to-[#c026d3] px-4 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                            >
+                                                {otpVerified
+                                                    ? 'Verified'
+                                                    : otpSending
+                                                      ? 'Sending...'
+                                                      : resendSeconds > 0
+                                                        ? `${resendSeconds}s`
+                                                        : otpSent
+                                                          ? 'Resend'
+                                                          : 'Verify'}
+                                            </button>
+                                        )}
                                     </div>
                                     {(emailOtpError || errors.email) && (
                                         <p className="mt-1 text-xs font-medium text-rose-600">
                                             {emailOtpError || errors.email}
                                         </p>
                                     )}
-                                    {otpMessage && (
-                                        <p
-                                            className={`mt-1 text-xs font-medium ${
-                                                otpVerified
-                                                    ? 'text-emerald-700'
-                                                    : 'text-[#6c648f]'
-                                            }`}
-                                        >
-                                            {otpMessage}
+                                    {data.verification_channel === 'email' &&
+                                        otpMessage && (
+                                            <p
+                                                className={`mt-1 text-xs font-medium ${
+                                                    otpVerified
+                                                        ? 'text-emerald-700'
+                                                        : 'text-[#6c648f]'
+                                                }`}
+                                            >
+                                                {otpMessage}
+                                            </p>
+                                        )}
+                                </div>
+
+                                {/* 3b. Mobile Number */}
+                                <div>
+                                    <label
+                                        htmlFor="phone"
+                                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4b4372]"
+                                    >
+                                        Mobile Number
+                                    </label>
+                                    <div className="flex gap-2">
+                                        <div className="relative flex-1">
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9b93b8]"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <rect
+                                                    width="14"
+                                                    height="20"
+                                                    x="5"
+                                                    y="2"
+                                                    rx="2"
+                                                    ry="2"
+                                                />
+                                                <path d="M12 18h.01" />
+                                            </svg>
+                                            <input
+                                                id="phone"
+                                                type="tel"
+                                                name="phone"
+                                                value={data.phone}
+                                                placeholder="10-digit mobile number"
+                                                autoComplete="tel"
+                                                inputMode="numeric"
+                                                maxLength={10}
+                                                readOnly={
+                                                    data.verification_channel ===
+                                                        'phone' && otpVerified
+                                                }
+                                                onChange={(e) =>
+                                                    handlePhoneChange(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                required
+                                                className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 read-only:cursor-not-allowed read-only:opacity-75 ${
+                                                    phoneOtpError ||
+                                                    errors.phone
+                                                        ? 'border-rose-400'
+                                                        : 'border-[#e4dcf7]'
+                                                }`}
+                                            />
+                                        </div>
+                                        {data.verification_channel ===
+                                            'phone' && (
+                                            <button
+                                                type="button"
+                                                onClick={handleSendOtp}
+                                                disabled={
+                                                    otpSending ||
+                                                    otpVerified ||
+                                                    resendSeconds > 0
+                                                }
+                                                className="h-11 shrink-0 rounded-xl bg-gradient-to-r from-[#6d28d9] to-[#c026d3] px-4 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                            >
+                                                {otpVerified
+                                                    ? 'Verified'
+                                                    : otpSending
+                                                      ? 'Sending...'
+                                                      : resendSeconds > 0
+                                                        ? `${resendSeconds}s`
+                                                        : otpSent
+                                                          ? 'Resend'
+                                                          : 'Verify'}
+                                            </button>
+                                        )}
+                                    </div>
+                                    {(phoneOtpError || errors.phone) && (
+                                        <p className="mt-1 text-xs font-medium text-rose-600">
+                                            {phoneOtpError || errors.phone}
                                         </p>
                                     )}
+                                    {data.verification_channel === 'phone' &&
+                                        otpMessage && (
+                                            <p
+                                                className={`mt-1 text-xs font-medium ${
+                                                    otpVerified
+                                                        ? 'text-emerald-700'
+                                                        : 'text-[#6c648f]'
+                                                }`}
+                                            >
+                                                {otpMessage}
+                                            </p>
+                                        )}
                                 </div>
 
                                 {/* 4. OTP Verification Code */}
@@ -822,7 +940,10 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                                                 disabled={
                                                     !otpSent || otpVerified
                                                 }
-                                                readOnly={otpVerified}
+                                                readOnly={
+                                                    data.verification_channel ===
+                                                        'email' && otpVerified
+                                                }
                                                 placeholder={
                                                     otpSent
                                                         ? 'Enter 6-digit OTP'
