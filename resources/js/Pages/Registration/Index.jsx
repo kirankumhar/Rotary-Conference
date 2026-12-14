@@ -57,7 +57,7 @@ export default function RegistrationIndex({
                             }`}
                         >
                             <span>
-                                <strong>Easy Registration:</strong> Your progress is saved automatically when you click Next. You can go back to any previous step anytime.
+                                <strong>Step {activeStep} of 4 · Easy Registration:</strong> Your progress is saved automatically when you click Next. You can go back to any previous step anytime.
                             </span>
                         </div>
 

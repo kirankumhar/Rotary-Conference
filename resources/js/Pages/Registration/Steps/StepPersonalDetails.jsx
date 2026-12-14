@@ -232,7 +232,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                 <div>
                     <label
                         htmlFor="full_name"
-                        className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                        className={`mb-1.5 block text-sm font-semibold ${labelColor}`}
                     >
                         Full Name <span className="text-rose-500">*</span>
                     </label>
@@ -256,7 +256,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                 <div>
                     <label
                         htmlFor="call_name"
-                        className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                        className={`mb-1.5 block text-sm font-semibold ${labelColor}`}
                     >
                         Call Name <span className="text-rose-500">*</span>
                     </label>
@@ -282,7 +282,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                         <div>
                             <label
                                 htmlFor="club"
-                                className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                                className={`mb-1.5 block text-sm font-semibold ${labelColor}`}
                             >
                                 Club <span className="text-rose-500">*</span>
                             </label>
@@ -306,7 +306,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                         <div>
                             <label
                                 htmlFor="designation_2027_28"
-                                className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                                className={`mb-1.5 block text-sm font-semibold ${labelColor}`}
                             >
                                 Designation 2027-28 <span className="text-rose-500">*</span>
                             </label>
@@ -332,7 +332,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                 <div>
                     <label
                         htmlFor="whatsapp"
-                        className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                        className={`mb-1.5 block text-sm font-semibold ${labelColor}`}
                     >
                         WhatsApp <span className="text-rose-500">*</span>
                     </label>
@@ -357,7 +357,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                 <div>
                     <label
                         htmlFor="alternate_contact"
-                        className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                        className={`mb-1.5 block text-sm font-semibold ${labelColor}`}
                     >
                         Alternate contact
                     </label>
@@ -379,7 +379,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                 </div>
 
                 <div className="sm:col-span-2">
-                    <label className={`mb-1 block text-xs font-semibold ${labelColor}`}>
+                    <label className={`mb-1.5 block text-sm font-semibold ${labelColor}`}>
                         Email ID
                     </label>
                     <input
@@ -446,7 +446,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                 <div>
                     <label
                         htmlFor="emergency_contact_name"
-                        className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                        className={`mb-1.5 block text-sm font-semibold ${labelColor}`}
                     >
                         Emergency contact name <span className="text-rose-500">*</span>
                     </label>
@@ -470,7 +470,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                 <div>
                     <label
                         htmlFor="emergency_contact_phone"
-                        className={`mb-1 block text-xs font-semibold ${labelColor}`}
+                        className={`mb-1.5 block text-sm font-semibold ${labelColor}`}
                     >
                         Phone <span className="text-rose-500">*</span>
                     </label>

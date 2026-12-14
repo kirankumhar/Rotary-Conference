@@ -4,7 +4,7 @@ import TechnologyPartner from '@/Components/TechnologyPartner';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
-export default function LoginOtp({ email, status }) {
+export default function LoginOtp({ phone, status }) {
     const [resendSeconds, setResendSeconds] = useState(30);
     const [resending, setResending] = useState(false);
     const [focusedIndex, setFocusedIndex] = useState(0);
@@ -12,7 +12,7 @@ export default function LoginOtp({ email, status }) {
     const lastSubmittedOtpRef = useRef('');
 
     const { data, setData, post, processing, errors, clearErrors } = useForm({
-        email: email || '',
+        phone: phone || '',
         otp: '',
         remember: false,
     });
@@ -54,7 +54,7 @@ export default function LoginOtp({ email, status }) {
         setResending(true);
         router.post(
             route('login.otp.send'),
-            { email: data.email },
+            { phone: data.phone },
             {
                 preserveScroll: true,
                 onSuccess: () => {
@@ -189,7 +189,7 @@ export default function LoginOtp({ email, status }) {
                                 </div>
 
                                 <h2 className="mt-5 text-[28px] font-bold leading-tight tracking-tight text-white">
-                                    Check Your Email Inbox
+                                    Check Your Mobile
                                 </h2>
                                 <p className="mt-3 text-sm leading-relaxed text-white/75">
                                     We sent a 6-digit verification code to your
@@ -204,10 +204,10 @@ export default function LoginOtp({ email, status }) {
                                     </span>
                                     <div>
                                         <p className="text-xs font-semibold text-white">
-                                            Email Confirmed
+                                            Mobile Confirmed
                                         </p>
                                         <p className="mt-0.5 truncate text-[11px] text-white/75">
-                                            {data.email}
+                                            {data.phone}
                                         </p>
                                     </div>
                                 </div>
@@ -241,7 +241,7 @@ export default function LoginOtp({ email, status }) {
                                     Verify Login OTP
                                 </h1>
                                 <p className="mt-1 text-xs text-[#6c648f]">
-                                    Enter the 6-digit code sent to your email.
+                                    Enter the 6-digit code sent to your mobile number.
                                 </p>
 
                                 {status && (
@@ -257,10 +257,10 @@ export default function LoginOtp({ email, status }) {
                                     {/* Email Field */}
                                     <div>
                                         <label
-                                            htmlFor="email"
+                                            htmlFor="phone"
                                             className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                         >
-                                            Email Address
+                                            Mobile Number
                                         </label>
                                         <div className="relative">
                                             <svg
@@ -280,10 +280,10 @@ export default function LoginOtp({ email, status }) {
                                                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                                             </svg>
                                             <input
-                                                id="email"
-                                                type="email"
-                                                name="email"
-                                                value={data.email}
+                                                id="phone"
+                                                type="tel"
+                                                name="phone"
+                                                value={data.phone}
                                                 readOnly
                                                 className="h-11 w-full cursor-not-allowed rounded-xl border border-[#e4dcf7] bg-[#f7f4ff] pl-10 pr-20 text-sm text-[#4c4270] focus:outline-none"
                                             />
@@ -294,9 +294,9 @@ export default function LoginOtp({ email, status }) {
                                                 Change
                                             </Link>
                                         </div>
-                                        {errors.email && (
+                                        {errors.phone && (
                                             <p className="mt-1.5 text-xs font-medium text-rose-600">
-                                                {errors.email}
+                                                {errors.phone}
                                             </p>
                                         )}
                                     </div>
@@ -445,7 +445,7 @@ export default function LoginOtp({ email, status }) {
                                     <Link
                                         href={route('login', {
                                             mode: 'password',
-                                            email: data.email,
+                                            phone: data.phone,
                                         })}
                                         className="text-xs font-semibold text-[#6d28d9] underline-offset-4 transition hover:text-[#c026d3] hover:underline"
                                     >

@@ -310,7 +310,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
-                                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                     Spouse Name <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -329,7 +329,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                     Call Name <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -350,7 +350,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                             {data.spouse.is_rotarian && (
                                 <>
                                     <div>
-                                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                             Club <span className="text-rose-500">*</span>
                                         </label>
                                         <input
@@ -371,7 +371,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                     </div>
 
                                     <div>
-                                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                             Designation 2027-28 <span className="text-rose-500">*</span>
                                         </label>
                                         <input
@@ -394,7 +394,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                             )}
 
                             <div>
-                                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                     WhatsApp <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -413,7 +413,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                     Alternate contact
                                 </label>
                                 <input
@@ -531,7 +531,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
 
                                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                         <div>
-                                            <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                                 Child Name <span className="text-rose-500">*</span>
                                             </label>
                                             <input
@@ -552,7 +552,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         </div>
 
                                         <div>
-                                            <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                                 Date of birth <span className="text-rose-500">*</span>
                                             </label>
                                             <input
@@ -573,7 +573,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         </div>
 
                                         <div>
-                                            <label className="mb-1 block text-xs font-semibold text-slate-700">
+                                            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                                 Meal <span className="text-rose-500">*</span>
                                             </label>
                                             <div className="flex gap-1.5">
@@ -683,7 +683,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
 
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <div>
-                                        <label className="mb-1 block text-xs font-semibold">Full Name *</label>
+                                        <label className="mb-1.5 block text-sm font-semibold">Full Name *</label>
                                         <input
                                             type="text"
                                             maxLength={80}
@@ -695,7 +695,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         <InputError message={mergedErrors[`other_guests.${idx}.full_name`]} className="mt-1" />
                                     </div>
                                     <div>
-                                        <label className="mb-1 block text-xs font-semibold">Call Name *</label>
+                                        <label className="mb-1.5 block text-sm font-semibold">Call Name *</label>
                                         <input
                                             type="text"
                                             maxLength={40}
@@ -708,7 +708,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                     </div>
                                     {guest.guest_type === 'rotaract' && (
                                         <div>
-                                            <label className="mb-1 block text-xs font-semibold">Rotaract Club *</label>
+                                            <label className="mb-1.5 block text-sm font-semibold">Rotaract Club *</label>
                                             <input
                                                 type="text"
                                                 maxLength={100}
@@ -721,7 +721,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         </div>
                                     )}
                                     <div>
-                                        <label className="mb-1 block text-xs font-semibold">WhatsApp *</label>
+                                        <label className="mb-1.5 block text-sm font-semibold">WhatsApp *</label>
                                         <input
                                             type="tel"
                                             maxLength={10}
@@ -733,7 +733,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         <InputError message={mergedErrors[`other_guests.${idx}.whatsapp`]} className="mt-1" />
                                     </div>
                                     <div>
-                                        <label className="mb-1 block text-xs font-semibold">Meal Preference *</label>
+                                        <label className="mb-1.5 block text-sm font-semibold">Meal Preference *</label>
                                         <div className="flex flex-wrap gap-2">
                                             {MEAL_OPTIONS.map((meal) => (
                                                 <button
