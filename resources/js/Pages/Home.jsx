@@ -322,36 +322,36 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
             </div>
 
             {/* Top Floating Header */}
-            <header className="relative z-10 mx-auto flex w-full max-w-[1060px] items-center justify-between pb-5">
-                <div className="flex items-center gap-3">
-                    <div className="flex h-14 items-center justify-center rounded-2xl border border-white/90 bg-white px-3 py-1.5 shadow-[0_10px_28px_rgba(124,58,237,0.12)]">
+            <header className="relative z-10 mx-auto flex w-full max-w-[1060px] items-center justify-between gap-2 pb-5">
+                <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                    <div className="flex h-12 shrink-0 items-center justify-center rounded-2xl border border-white/90 bg-white px-2.5 py-1.5 shadow-[0_10px_28px_rgba(124,58,237,0.12)] sm:h-14 sm:px-3">
                         <img
                             src="/images/Cloud%209%20Logo.png"
                             alt="Cloud 9 Logo"
-                            className="h-11 w-auto object-contain"
+                            className="h-9 w-auto object-contain sm:h-11"
                         />
                     </div>
-                    <div>
-                        <p className="text-sm font-bold tracking-tight text-[#251e45]">
+                    <div className="min-w-0">
+                        <p className="truncate text-xs font-bold tracking-tight text-[#251e45] sm:text-sm">
                             Rotary Conference
                         </p>
-                        <p className="text-[11px] font-medium text-[#6c648f]">
+                        <p className="truncate text-[10px] font-medium text-[#6c648f] sm:text-[11px]">
                             Delegate Registration Portal
                         </p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
                     <Link
                         href={route('guide')}
-                        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/95 bg-white/85 px-4 py-2 text-xs font-semibold text-[#4c1d95] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
+                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/95 bg-white/85 px-3.5 py-2 text-xs font-semibold text-[#4c1d95] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)] sm:px-4"
                     >
                         Guide
                     </Link>
                     {auth.user ? (
                         <Link
                             href={route('dashboard')}
-                            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#6d28d9] to-[#c026d3] px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(124,58,237,0.28)] transition hover:-translate-y-0.5"
+                            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#6d28d9] to-[#c026d3] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(124,58,237,0.28)] transition hover:-translate-y-0.5 sm:px-4"
                         >
                             Go to Dashboard
                             <span>→</span>
@@ -360,10 +360,12 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                         canLogin && (
                             <Link
                                 href={route('login')}
-                                className="group relative inline-flex items-center gap-2 rounded-full border border-white/95 bg-white/85 px-4 py-2 text-xs font-medium text-[#6c648f] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
+                                className="group relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#6d28d9] via-[#7c3aed] to-[#c026d3] px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(124,58,237,0.4)] sm:border sm:border-white/95 sm:bg-white/85 sm:bg-none sm:font-medium sm:text-[#6c648f] sm:shadow-[0_8px_24px_rgba(124,58,237,0.1)] sm:backdrop-blur-xl sm:hover:bg-white sm:hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
                             >
-                                <span>Already registered?</span>
-                                <span className="font-bold text-[#7c3aed]">
+                                <span className="hidden sm:inline">
+                                    Already registered?
+                                </span>
+                                <span className="font-bold text-white sm:text-[#7c3aed]">
                                     Log in{' '}
                                     <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
                                         →
