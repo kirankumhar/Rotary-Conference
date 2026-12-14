@@ -272,7 +272,7 @@ export default function DelegateHubLayout({
                             href={route('logout')}
                             method="post"
                             as="button"
-                            className={`hidden items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition md:flex ${
+                            className={`flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-[11px] font-medium transition md:flex-row md:justify-start md:gap-2.5 md:px-3 md:py-2.5 md:text-left md:text-[13px] ${
                                 isLight
                                     ? 'text-slate-600 hover:bg-rose-50 hover:text-rose-600'
                                     : 'text-[#dee6ff]/65 hover:bg-rose-500/15 hover:text-rose-200'
@@ -325,99 +325,100 @@ export default function DelegateHubLayout({
                     <main className="grid min-w-0 content-start gap-4">
                         {/* Top Bar */}
                         <header
-                            className={`flex flex-wrap items-center gap-3 rounded-[20px] border px-5 py-3.5 backdrop-blur-xl transition-colors print:hidden ${
+                            className={`flex items-center justify-between gap-2.5 rounded-[20px] border px-4 py-3 backdrop-blur-xl transition-colors print:hidden sm:gap-3 sm:px-5 sm:py-3.5 ${
                                 isLight
                                     ? 'border-white/90 bg-white/75 shadow-[0_10px_32px_rgba(124,58,237,0.08)]'
                                     : 'border-white/15 bg-white/[0.075] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
                             }`}
                         >
-                            <div>
+                            <div className="min-w-0 flex-1">
                                 <h1
-                                    className={`text-xl font-bold tracking-tight sm:text-[22px] ${
+                                    className={`truncate text-base font-bold tracking-tight sm:text-[22px] ${
                                         isLight ? 'text-slate-900' : 'text-white'
                                     }`}
                                 >
                                     {title}
                                 </h1>
-                                <p
-                                    className={`mt-0.5 text-xs ${
-                                        isLight
-                                            ? 'text-slate-500'
-                                            : 'text-[#dee6ff]/65'
-                                    }`}
-                                >
-                                    {subtitle}
-                                </p>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                    <p
+                                        className={`truncate text-[11px] sm:text-xs ${
+                                            isLight
+                                                ? 'text-slate-500'
+                                                : 'text-[#dee6ff]/65'
+                                        }`}
+                                    >
+                                        {subtitle}
+                                    </p>
+                                    {showVerifiedBadge &&
+                                        user?.email_verified_at && (
+                                            <span
+                                                className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-xs ${
+                                                    isLight
+                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                        : 'border-[#34d399]/35 bg-[#34d399]/15 text-[#34d399]'
+                                                }`}
+                                            >
+                                                Email verified
+                                            </span>
+                                        )}
+                                </div>
                             </div>
 
-                            {showVerifiedBadge && user?.email_verified_at && (
-                                <span
-                                    className={`rounded-full border px-3 py-1 text-xs font-bold ${
+                            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                                {headerActions}
+
+                                {/* Dark / Light Mode Toggle */}
+                                <button
+                                    type="button"
+                                    onClick={toggleTheme}
+                                    aria-label={
                                         isLight
-                                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                            : 'border-[#34d399]/35 bg-[#34d399]/15 text-[#34d399]'
+                                            ? 'Switch to Dark mode'
+                                            : 'Switch to Light mode'
+                                    }
+                                    title={
+                                        isLight
+                                            ? 'Switch to Dark mode'
+                                            : 'Switch to Light mode'
+                                    }
+                                    className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition sm:h-auto sm:w-auto sm:px-3 sm:py-2 ${
+                                        isLight
+                                            ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
+                                            : 'border-white/15 bg-white/10 text-[#f2bd48] hover:bg-white/20'
                                     }`}
                                 >
-                                    Email verified
-                                </span>
-                            )}
+                                    {isLight ? (
+                                        <>
+                                            <svg className="h-4 w-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                            </svg>
+                                            <span className="hidden sm:inline">Dark</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <svg className="h-4 w-4 text-[#f2bd48]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                <circle cx="12" cy="12" r="4" />
+                                                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+                                            </svg>
+                                            <span className="hidden sm:inline">Light</span>
+                                        </>
+                                    )}
+                                </button>
 
-                            <div className="flex-1" />
-
-                            {headerActions}
-
-                            {/* Dark / Light Mode Toggle */}
-                            <button
-                                type="button"
-                                onClick={toggleTheme}
-                                aria-label={
-                                    isLight
-                                        ? 'Switch to Dark mode'
-                                        : 'Switch to Light mode'
-                                }
-                                title={
-                                    isLight
-                                        ? 'Switch to Dark mode'
-                                        : 'Switch to Light mode'
-                                }
-                                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
-                                    isLight
-                                        ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
-                                        : 'border-white/15 bg-white/10 text-[#f2bd48] hover:bg-white/20'
-                                }`}
-                            >
-                                {isLight ? (
-                                    <>
-                                        <svg className="h-4 w-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                                        </svg>
-                                        <span>Dark</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <svg className="h-4 w-4 text-[#f2bd48]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <circle cx="12" cy="12" r="4" />
-                                            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
-                                        </svg>
-                                        <span>Light</span>
-                                    </>
-                                )}
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => toast.info('No new notifications')}
-                                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-                                    isLight
-                                        ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
-                                        : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
-                                }`}
-                            >
-                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                                    <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0" />
-                                </svg>
-                                <span className="hidden sm:inline">Alerts</span>
-                            </button>
+                                <button
+                                    type="button"
+                                    onClick={() => toast.info('No new notifications')}
+                                    className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition sm:h-auto sm:w-auto sm:px-3.5 sm:py-2 ${
+                                        isLight
+                                            ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
+                                            : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+                                    }`}
+                                >
+                                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0" />
+                                    </svg>
+                                    <span className="hidden sm:inline">Alerts</span>
+                                </button>
 
                             <Link
                                 href={route('profile.edit')}
@@ -434,6 +435,7 @@ export default function DelegateHubLayout({
                                     getInitials(user?.name)
                                 )}
                             </Link>
+                            </div>
                         </header>
 
                         {typeof children === 'function'
