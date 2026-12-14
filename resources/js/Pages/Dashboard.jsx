@@ -310,6 +310,15 @@ export default function Dashboard({ registration = null }) {
                                     </div>
 
                                     <div className="mt-4 flex flex-wrap gap-2.5">
+                                        {!isPaid && (
+                                            <Link
+                                                href={route('registration.index')}
+                                                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#4c1d95] shadow-[0_6px_20px_rgba(15,10,40,0.2)] transition hover:bg-white/95"
+                                            >
+                                                Continue registration
+                                                <span>→</span>
+                                            </Link>
+                                        )}
                                         {idCardEnabled && isPaid ? (
                                             <Link
                                                 href={route('id-card')}
@@ -360,58 +369,6 @@ export default function Dashboard({ registration = null }) {
                                             </Link>
                                         )}
                                     </div>
-                                </div>
-
-                                {/* Check-in QR Code */}
-                                <div
-                                    aria-label="Check-in QR code"
-                                    className="h-32 w-32 self-center justify-self-start rounded-2xl bg-white p-2.5 shadow-lg lg:justify-self-center"
-                                >
-                                    <svg
-                                        viewBox="0 0 21 21"
-                                        shapeRendering="crispEdges"
-                                        className="h-full w-full"
-                                    >
-                                        {qrCells.map((c, idx) => (
-                                            <rect
-                                                key={idx}
-                                                x={c.x}
-                                                y={c.y}
-                                                width="1"
-                                                height="1"
-                                                fill="#081230"
-                                            />
-                                        ))}
-                                        {[
-                                            [0, 0],
-                                            [14, 0],
-                                            [0, 14],
-                                        ].map(([fx, fy], idx) => (
-                                            <g key={idx}>
-                                                <rect
-                                                    x={fx}
-                                                    y={fy}
-                                                    width="7"
-                                                    height="7"
-                                                    fill="#081230"
-                                                />
-                                                <rect
-                                                    x={fx + 1}
-                                                    y={fy + 1}
-                                                    width="5"
-                                                    height="5"
-                                                    fill="#fff"
-                                                />
-                                                <rect
-                                                    x={fx + 2}
-                                                    y={fy + 2}
-                                                    width="3"
-                                                    height="3"
-                                                    fill="#081230"
-                                                />
-                                            </g>
-                                        ))}
-                                    </svg>
                                 </div>
                             </article>
 
