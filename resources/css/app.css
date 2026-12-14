@@ -97,3 +97,23 @@ input.text-white:-webkit-autofill:active {
     transform-origin: left;
     animation: toastProgress 4.5s linear forwards;
 }
+
+/* Custom gradient scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a0d36;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #23cdb0, #ffd86b, #b867d4);
+    border-radius: 9999px;
+    border: 2px solid #1a0d36;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #2be0c1, #ffe082, #c77be0);
+}
