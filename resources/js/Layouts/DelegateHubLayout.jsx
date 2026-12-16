@@ -498,16 +498,24 @@ export default function DelegateHubLayout({
                     </main>
                 </div>
                 {/* Mobile Burger Menu Drawer */}
-                {mobileMenuOpen && (
-                    <div className="fixed inset-0 z-50 md:hidden print:hidden">
-                        <div
-                            className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"
-                            onClick={() => setMobileMenuOpen(false)}
-                        />
-                        <nav
-                            aria-label="Mobile menu"
-                            className={`relative z-10 flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r p-4 backdrop-blur-xl ${
-                                isLight
+                <div
+                    aria-hidden={!mobileMenuOpen}
+                    className={`fixed inset-0 z-50 md:hidden print:hidden ${
+                        mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
+                    }`}
+                >
+                    <div
+                        className={`fixed inset-0 bg-slate-950/50 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+                            mobileMenuOpen ? 'opacity-100' : 'opacity-0'
+                        }`}
+                        onClick={() => setMobileMenuOpen(false)}
+                    />
+                    <nav
+                        aria-label="Mobile menu"
+                        className={`relative z-10 flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r p-4 backdrop-blur-xl transition-transform duration-300 ease-out ${
+                            mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                        } ${
+                            isLight
                                     ? 'border-white/90 bg-gradient-to-b from-[#ebeaff]/95 via-[#f5ecff]/95 to-[#fdeaf3]/95 text-[#251e45]'
                                     : 'border-white/15 bg-[#0b183d]/95 text-[#eef2ff]'
                             }`}
@@ -692,8 +700,7 @@ export default function DelegateHubLayout({
                                 </button>
                             </div>
                         </nav>
-                    </div>
-                )}
+                </div>
             </div>
         </HubThemeContext.Provider>
     );
