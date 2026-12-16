@@ -182,10 +182,14 @@ export default function StepPersonalDetails({ registration, user, isLight = true
             )}
 
             <div className="mb-5">
-                <p className={`mb-2 text-sm font-bold ${labelColor}`}>
+                <p id="rotarian_label" className={`mb-2.5 text-sm font-bold ${labelColor}`}>
                     Are you a Rotarian? <span className="text-rose-500">*</span>
                 </p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div
+                    role="radiogroup"
+                    aria-labelledby="rotarian_label"
+                    className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                >
                     {[
                         {
                             value: 'rotarian',
@@ -200,29 +204,45 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                     ].map((opt) => {
                         const selected = data.participant_type === opt.value;
                         return (
-                            <button
+                            <label
                                 key={opt.value}
-                                type="button"
-                                onClick={() => {
-                                    setData('participant_type', opt.value);
-                                    if (opt.value === 'non_rotarian') {
-                                        clearFieldError('club');
-                                        clearFieldError('designation_2027_28');
-                                    }
-                                }}
-                                className={`flex flex-col items-start rounded-2xl border-2 px-4 py-3.5 text-left transition ${
+                                className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition ${
                                     selected
                                         ? isLight
-                                            ? 'border-[#5b2d86] bg-[#5b2d86]/10 text-[#1c1548] shadow-sm'
-                                            : 'border-[#f2bd48] bg-[#f2bd48]/15 text-white shadow-sm'
+                                            ? 'border-[#5b2d86] bg-[#5b2d86]/[0.06] text-[#1c1548]'
+                                            : 'border-[#f2bd48] bg-[#f2bd48]/10 text-white'
                                         : isLight
                                           ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                                           : 'border-white/15 bg-white/[0.05] text-white/80 hover:border-white/30'
                                 }`}
                             >
-                                <span className="text-sm font-bold">{opt.title}</span>
-                                <span className="mt-0.5 text-xs opacity-75">{opt.desc}</span>
-                            </button>
+                                <input
+                                    type="radio"
+                                    name="participant_type"
+                                    value={opt.value}
+                                    checked={selected}
+                                    onChange={() => {
+                                        setData('participant_type', opt.value);
+                                        if (opt.value === 'non_rotarian') {
+                                            clearFieldError('club');
+                                            clearFieldError('designation_2027_28');
+                                        }
+                                    }}
+                                    className={`mt-0.5 h-4 w-4 shrink-0 cursor-pointer ${
+                                        isLight
+                                            ? 'accent-[#5b2d86] focus:ring-[#5b2d86]'
+                                            : 'accent-[#f2bd48] focus:ring-[#f2bd48]'
+                                    }`}
+                                />
+                                <span className="min-w-0 flex-1">
+                                    <span className="block text-sm font-bold leading-snug">
+                                        {opt.title}
+                                    </span>
+                                    <span className="mt-0.5 block text-xs opacity-75">
+                                        {opt.desc}
+                                    </span>
+                                </span>
+                            </label>
                         );
                     })}
                 </div>
