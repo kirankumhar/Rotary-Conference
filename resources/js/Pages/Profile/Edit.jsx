@@ -1,4 +1,5 @@
 import CountrySelect from '@/Components/CountrySelect';
+import ImageCropModal from '@/Components/ImageCropModal';
 import InputError from '@/Components/InputError';
 import DelegateHubLayout from '@/Layouts/DelegateHubLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
@@ -34,6 +35,12 @@ export default function Edit({ mustVerifyEmail, status }) {
         user?.profile_photo_url || null,
     );
     const [photoError, setPhotoError] = useState('');
+    const [rawPhotoSrc, setRawPhotoSrc] = useState(null);
+    const [cropModal, setCropModal] = useState({
+        open: false,
+        src: null,
+        name: 'profile-photo.jpg',
+    });
 
     const {
         data,
@@ -67,6 +74,12 @@ export default function Edit({ mustVerifyEmail, status }) {
         return () => URL.revokeObjectURL(objectUrl);
     }, [data.photo, data.remove_photo, user?.profile_photo_url]);
 
+    useEffect(() => {
+        return () => {
+            if (rawPhotoSrc) URL.revokeObjectURL(rawPhotoSrc);
+        };
+    }, [rawPhotoSrc]);
+
     const handlePhotoChange = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -83,17 +96,35 @@ export default function Edit({ mustVerifyEmail, status }) {
             return;
         }
 
-        if (file.size > 200 * 1024) {
-            setPhotoError('The profile photo must not be larger than 200KB.');
+        if (file.size > 10 * 1024 * 1024) {
+            setPhotoError('Please select an image smaller than 10MB.');
             e.target.value = '';
             return;
         }
 
+        const nextUrl = URL.createObjectURL(file);
+        setRawPhotoSrc((prev) => {
+            if (prev) URL.revokeObjectURL(prev);
+            return nextUrl;
+        });
+        setCropModal({ open: true, src: nextUrl, name: file.name });
+        e.target.value = '';
+    };
+
+    const handleCropComplete = (croppedFile) => {
+        if (croppedFile.size > 200 * 1024) {
+            setPhotoError('Cropped photo exceeds 200KB. Try zooming in or using a simpler image.');
+            setCropModal((prev) => ({ ...prev, open: false }));
+            return;
+        }
+        setPhotoError('');
+        clearErrors('photo');
         setData((prev) => ({
             ...prev,
-            photo: file,
+            photo: croppedFile,
             remove_photo: false,
         }));
+        setCropModal((prev) => ({ ...prev, open: false }));
     };
 
     const handleRemovePhoto = () => {
@@ -101,6 +132,10 @@ export default function Edit({ mustVerifyEmail, status }) {
             fileInputRef.current.value = '';
         }
 
+        setRawPhotoSrc((prev) => {
+            if (prev) URL.revokeObjectURL(prev);
+            return null;
+        });
         setPhotoError('');
         clearErrors('photo');
         setData((prev) => ({
@@ -221,19 +256,39 @@ export default function Edit({ mustVerifyEmail, status }) {
                                                 </button>
 
                                                 {previewUrl && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={
-                                                            handleRemovePhoto
-                                                        }
-                                                        className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                                                            isLight
-                                                                ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                                                                : 'border-rose-400/35 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
-                                                        }`}
-                                                    >
-                                                        Remove
-                                                    </button>
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setCropModal({
+                                                                    open: true,
+                                                                    src: rawPhotoSrc || previewUrl,
+                                                                    name: data.photo?.name || 'profile-photo.jpg',
+                                                                })
+                                                            }
+                                                            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                                                                isLight
+                                                                    ? 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                                                                    : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                                                            }`}
+                                                        >
+                                                            Crop
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={
+                                                                handleRemovePhoto
+                                                            }
+                                                            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                                                                isLight
+                                                                    ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                                                    : 'border-rose-400/35 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
+                                                            }`}
+                                                        >
+                                                            Remove
+                                                        </button>
+                                                    </>
                                                 )}
                                             </div>
 
@@ -410,6 +465,20 @@ export default function Edit({ mustVerifyEmail, status }) {
                                     <UpdatePasswordForm className="max-w-xl" />
                                 </div>
                             </section>
+
+                            <ImageCropModal
+                                isOpen={cropModal.open}
+                                imageSrc={cropModal.src}
+                                fileName={cropModal.name}
+                                isLight={isLight}
+                                onClose={() =>
+                                    setCropModal((prev) => ({
+                                        ...prev,
+                                        open: false,
+                                    }))
+                                }
+                                onCropComplete={handleCropComplete}
+                            />
                         </>
                     );
                 }}
