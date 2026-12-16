@@ -19,7 +19,7 @@ export default function TechnologyPartner({
                 href="https://www.computered.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                title="ComputerEd"
+                title="COMPUTER Ed"
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                     isLight
                         ? 'border-slate-200 bg-white/80 text-slate-700 shadow-sm hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-indigo-900'
@@ -31,7 +31,7 @@ export default function TechnologyPartner({
                     alt="ComputerEd"
                     className="h-4 w-auto object-contain"
                 />
-                <span>ComputerEd</span>
+                <span>COMPUTER Ed.</span>
                 <svg
                     className="h-3 w-3 opacity-70"
                     viewBox="0 0 24 24"
