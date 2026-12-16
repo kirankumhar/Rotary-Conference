@@ -170,14 +170,23 @@ export default function Dashboard({ registration = null }) {
                                         </div>
                                     </div>
 
-                                    <div className="mt-5 flex flex-wrap gap-2.5">
+                                    {!isPaid && (
+                                        <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#fde68a]/40 bg-[#f2bd48]/15 px-3 py-1.5 text-xs font-semibold text-[#fef3c7]">
+                                            <span className="h-2 w-2 shrink-0 rounded-full bg-[#f2bd48] shadow-[0_0_8px_#f2bd48]" />
+                                            <span>
+                                                Register early &amp; save up to ₹7,500 — Goa Launch Offer starts at ₹12,000 (with Gift)
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    <div className="mt-4 flex flex-wrap gap-2.5">
                                         {!isPaid && (
                                             <Link
                                                 href={route('registration.index')}
-                                                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#4c1d95] shadow-[0_6px_20px_rgba(15,10,40,0.2)] transition hover:bg-white/95"
+                                                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f2bd48] via-[#ffd36e] to-[#ffdf8e] px-5 py-3 text-sm font-extrabold text-[#1b113a] shadow-[0_10px_28px_rgba(242,189,72,0.42)] ring-1 ring-white/40 transition hover:-translate-y-0.5 hover:brightness-105"
                                             >
-                                                Continue registration
-                                                <span>→</span>
+                                                <span>Continue Registration</span>
+                                                <span className="transition-transform group-hover:translate-x-0.5">→</span>
                                             </Link>
                                         )}
                                         
