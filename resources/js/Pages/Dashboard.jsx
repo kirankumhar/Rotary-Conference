@@ -319,28 +319,7 @@ export default function Dashboard({ registration = null }) {
                                                 <span>→</span>
                                             </Link>
                                         )}
-                                        {idCardEnabled && isPaid ? (
-                                            <Link
-                                                href={route('id-card')}
-                                                className="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-[#f2bd48] to-[#ffdc8a] px-4 py-2.5 text-xs font-bold text-[#081230] shadow-[0_6px_20px_rgba(242,189,72,0.3)] transition hover:brightness-105"
-                                            >
-                                                Download pass
-                                            </Link>
-                                        ) : (
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    toast.info(
-                                                        idCardEnabled
-                                                            ? 'Pass downloads unlock after payment'
-                                                            : 'ID Card will be activated before the conference starts.',
-                                                    )
-                                                }
-                                                className="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-[#f2bd48] to-[#ffdc8a] px-4 py-2.5 text-xs font-bold text-[#081230] shadow-[0_6px_20px_rgba(242,189,72,0.3)] transition hover:brightness-105"
-                                            >
-                                                Download pass
-                                            </button>
-                                        )}
+                                        
                                         {isFinalSubmitted && (
                                             <a
                                                 href={route(
