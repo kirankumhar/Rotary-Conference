@@ -38,6 +38,8 @@ export default function DelegateHubLayout({
     const user = auth?.user;
     const idCardEnabled = Boolean(features?.id_card_enabled);
 
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
     const [theme, setTheme] = useState(() => {
         if (typeof window === 'undefined') return 'light';
         return localStorage.getItem('rotary_hub_theme_v2') === 'dark'
@@ -75,6 +77,24 @@ export default function DelegateHubLayout({
             isActive
                 ? 'bg-[#f2bd48]/[0.16] font-bold text-white'
                 : 'font-medium text-[#dee6ff]/65 hover:bg-white/[0.07] hover:text-white'
+        }`;
+    };
+
+    const drawerItemClass = (id) => {
+        const isActive = active === id;
+        const base =
+            'relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] transition';
+        if (isLight) {
+            return `${base} ${
+                isActive
+                    ? 'bg-white/95 font-bold text-[#4c1d95] shadow-[0_6px_18px_rgba(124,58,237,0.12)]'
+                    : 'font-medium text-[#4a4468] hover:bg-white/70 hover:text-[#2e1065]'
+            }`;
+        }
+        return `${base} ${
+            isActive
+                ? 'bg-[#f2bd48]/[0.16] font-bold text-white'
+                : 'font-medium text-[#dee6ff]/75 hover:bg-white/[0.08] hover:text-white'
         }`;
     };
 
@@ -188,7 +208,7 @@ export default function DelegateHubLayout({
 
                         <Link
                             href={route('registration.index')}
-                            className={navItemClass('registration')}
+                            className={navItemClass('registration', true)}
                         >
                             <ActiveBar id="registration" />
                             <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -211,7 +231,7 @@ export default function DelegateHubLayout({
 
                         <Link
                             href={route('registration.index', { step: 5 })}
-                            className={navItemClass('payments')}
+                            className={navItemClass('payments', true)}
                         >
                             <ActiveBar id="payments" />
                             <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -224,7 +244,7 @@ export default function DelegateHubLayout({
                         {idCardEnabled && (
                             <Link
                                 href={route('id-card')}
-                                className={navItemClass('id-card')}
+                                className={navItemClass('id-card', true)}
                             >
                                 <ActiveBar id="id-card" />
                                 <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -258,7 +278,7 @@ export default function DelegateHubLayout({
 
                         <Link
                             href={route('profile.edit')}
-                            className={`relative ${navItemClass('profile', true)}`}
+                            className={navItemClass('profile')}
                         >
                             <ActiveBar id="profile" />
                             <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -272,7 +292,7 @@ export default function DelegateHubLayout({
                             href={route('logout')}
                             method="post"
                             as="button"
-                            className={`flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-[11px] font-medium transition md:flex-row md:justify-start md:gap-2.5 md:px-3 md:py-2.5 md:text-left md:text-[13px] ${
+                            className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-center text-[10px] font-medium transition md:flex-none md:flex-row md:justify-start md:gap-2.5 md:px-3 md:py-2.5 md:text-left md:text-[13px] ${
                                 isLight
                                     ? 'text-slate-600 hover:bg-rose-50 hover:text-rose-600'
                                     : 'text-[#dee6ff]/65 hover:bg-rose-500/15 hover:text-rose-200'
@@ -331,6 +351,21 @@ export default function DelegateHubLayout({
                                     : 'border-white/15 bg-white/[0.075] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
                             }`}
                         >
+                            <button
+                                type="button"
+                                onClick={() => setMobileMenuOpen(true)}
+                                aria-label="Open navigation menu"
+                                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition md:hidden ${
+                                    isLight
+                                        ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
+                                        : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+                                }`}
+                            >
+                                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+                                </svg>
+                            </button>
+
                             <div className="min-w-0 flex-1">
                                 <h1
                                     className={`truncate text-base font-bold tracking-tight sm:text-[22px] ${
@@ -454,6 +489,203 @@ export default function DelegateHubLayout({
                         </footer>
                     </main>
                 </div>
+                {/* Mobile Burger Menu Drawer */}
+                {mobileMenuOpen && (
+                    <div className="fixed inset-0 z-50 md:hidden print:hidden">
+                        <div
+                            className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"
+                            onClick={() => setMobileMenuOpen(false)}
+                        />
+                        <nav
+                            aria-label="Mobile menu"
+                            className={`relative z-10 flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r p-4 backdrop-blur-xl ${
+                                isLight
+                                    ? 'border-white/90 bg-gradient-to-b from-[#ebeaff]/95 via-[#f5ecff]/95 to-[#fdeaf3]/95 text-[#251e45]'
+                                    : 'border-white/15 bg-[#0b183d]/95 text-[#eef2ff]'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between gap-2 pb-4">
+                                <Link
+                                    href={route('dashboard')}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="flex items-center gap-2.5"
+                                >
+                                    <div className="flex h-10 shrink-0 items-center justify-center rounded-xl bg-white px-2 py-1 shadow-sm ring-1 ring-slate-200/70">
+                                        <img
+                                            src="/images/Cloud%209%20Logo.png"
+                                            alt="Cloud 9 Logo"
+                                            className="h-8 w-auto object-contain"
+                                        />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <b className={`block text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                                            {user?.role === 'club' ? 'Club Hub' : 'Delegate Hub'}
+                                        </b>
+                                        <small className={`block text-[11px] ${isLight ? 'text-slate-500' : 'text-[#dee6ff]/65'}`}>
+                                            {user?.role === 'club' ? 'Club Account' : 'Delegate'} · Cloud 9
+                                        </small>
+                                    </div>
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    aria-label="Close navigation menu"
+                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-sm font-bold ${
+                                        isLight
+                                            ? 'border-slate-200 bg-white/80 text-slate-700'
+                                            : 'border-white/15 bg-white/10 text-white'
+                                    }`}
+                                >
+                                    ✕
+                                </button>
+                            </div>
+
+                            <div className={`mx-2 mb-1 text-[11px] font-bold ${isLight ? 'text-slate-400' : 'text-[#dee6ff]/60'}`}>
+                                Overview
+                            </div>
+
+                            <div className="space-y-1">
+                                <Link
+                                    href={route('dashboard')}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={drawerItemClass('dashboard')}
+                                >
+                                    <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <rect x="3" y="3" width="7" height="9" rx="2" />
+                                        <rect x="14" y="3" width="7" height="5" rx="2" />
+                                        <rect x="14" y="12" width="7" height="9" rx="2" />
+                                        <rect x="3" y="16" width="7" height="5" rx="2" />
+                                    </svg>
+                                    <span>Dashboard</span>
+                                </Link>
+
+                                <Link
+                                    href={route('registration.index')}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={drawerItemClass('registration')}
+                                >
+                                    <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                                        <path d="M14 3v5h5M9 13h6M9 17h4" />
+                                    </svg>
+                                    <span>Registration</span>
+                                    {registrationStep && !isConfirmed && (
+                                        <span
+                                            className={`ml-auto rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
+                                                isLight ? 'bg-[#3b5bff] text-white' : 'bg-[#f2bd48] text-[#081230]'
+                                            }`}
+                                        >
+                                            {registrationStep}
+                                        </span>
+                                    )}
+                                </Link>
+
+                                <Link
+                                    href={route('registration.index', { step: 5 })}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={drawerItemClass('payments')}
+                                >
+                                    <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <rect x="3" y="5" width="18" height="14" rx="3" />
+                                        <path d="M3 10h18" />
+                                    </svg>
+                                    <span>Payments</span>
+                                </Link>
+
+                                {idCardEnabled && (
+                                    <Link
+                                        href={route('id-card')}
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className={drawerItemClass('id-card')}
+                                    >
+                                        <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                            <rect x="3" y="5" width="18" height="14" rx="3" />
+                                            <circle cx="9" cy="11" r="2" />
+                                            <path d="M14 10h4M14 14h3" />
+                                        </svg>
+                                        <span>ID Card</span>
+                                    </Link>
+                                )}
+                            </div>
+
+                            <div className={`mx-2 mb-1 mt-4 text-[11px] font-bold ${isLight ? 'text-slate-400' : 'text-[#dee6ff]/60'}`}>
+                                Plan your visit
+                            </div>
+
+                            <div className="space-y-1">
+                                <Link
+                                    href={route('registration.index', { step: 2 })}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={drawerItemClass('guests')}
+                                >
+                                    <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <circle cx="9" cy="8" r="3.5" />
+                                        <path d="M2 20c.8-3.5 3.5-5 7-5s6.2 1.5 7 5M17 4a3.5 3.5 0 0 1 0 7M19 15c1.6.6 2.6 2.2 3 5" />
+                                    </svg>
+                                    <span>Guests</span>
+                                </Link>
+
+                                <Link
+                                    href={route('profile.edit')}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={drawerItemClass('profile')}
+                                >
+                                    <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                    <span>Profile</span>
+                                </Link>
+
+                                <Link
+                                    href={route('logout')}
+                                    method="post"
+                                    as="button"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition ${
+                                        isLight
+                                            ? 'text-slate-600 hover:bg-rose-50 hover:text-rose-600'
+                                            : 'text-[#dee6ff]/75 hover:bg-rose-500/15 hover:text-rose-200'
+                                    }`}
+                                >
+                                    <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                        <polyline points="16 17 21 12 16 7" />
+                                        <line x1="21" y1="12" x2="9" y2="12" />
+                                    </svg>
+                                    <span>Log Out</span>
+                                </Link>
+                            </div>
+
+                            <div className="flex-1" />
+
+                            <div
+                                className={`mt-4 rounded-2xl border p-3.5 text-xs ${
+                                    isLight
+                                        ? 'border-indigo-100 bg-gradient-to-br from-teal-50 to-indigo-50 text-slate-600'
+                                        : 'border-white/15 bg-gradient-to-br from-[#2dd4bf]/20 to-[#3b5bff]/20 text-[#dee6ff]/70'
+                                }`}
+                            >
+                                <b className={`mb-1 block text-[13px] ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                                    Need help?
+                                </b>
+                                Helpdesk replies within a few hours.
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setMobileMenuOpen(false);
+                                        toast.info('Support desk: support@rotaryconference.com', 'Delegate Helpdesk');
+                                    }}
+                                    className={`mt-1.5 block font-bold hover:underline ${
+                                        isLight ? 'text-teal-700' : 'text-[#2dd4bf]'
+                                    }`}
+                                >
+                                    Contact support
+                                </button>
+                            </div>
+                        </nav>
+                    </div>
+                )}
             </div>
         </HubThemeContext.Provider>
     );
