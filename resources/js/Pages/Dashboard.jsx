@@ -1,7 +1,6 @@
-import { toast } from '@/Components/Toaster';
 import DelegateHubLayout from '@/Layouts/DelegateHubLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 function getGreeting() {
     const hour = new Date().getHours();
@@ -21,7 +20,7 @@ function getInitials(name = 'D') {
     );
 }
 
-function formatMoney(amount, currency = 'USD') {
+function formatMoney(amount, currency = 'INR') {
     const num = Number(amount || 0);
     if (currency === 'INR') {
         return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
@@ -29,68 +28,11 @@ function formatMoney(amount, currency = 'USD') {
     return `${num.toFixed(2)} ${currency}`;
 }
 
-function generateQrCells(seedText = 'RC-2027') {
-    let seed = 7;
-    for (let i = 0; i < seedText.length; i++) {
-        seed = (seed * 31 + seedText.charCodeAt(i)) & 0x7fffffff;
-    }
-
-    const cells = [];
-    for (let y = 0; y < 21; y++) {
-        for (let x = 0; x < 21; x++) {
-            const isFinder =
-                (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
-            if (isFinder) continue;
-            seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-            if ((seed >> 8) % 2 === 1) {
-                cells.push({ x, y });
-            }
-        }
-    }
-    return cells;
-}
-
-const INITIAL_AGENDA = {
-    'Day 1': [
-        { time: '09:00', title: 'Opening ceremony', venue: 'Main hall', added: true },
-        { time: '11:00', title: 'Keynote: Service above self', venue: 'Hall A', added: false },
-        { time: '14:30', title: 'Youth leadership forum', venue: 'Hall B', added: false },
-    ],
-    'Day 2': [
-        { time: '10:00', title: 'Panel: Community health', venue: 'Hall A', added: false },
-        { time: '13:00', title: 'Networking lunch', venue: 'Garden court', added: true },
-        { time: '16:00', title: 'Project showcase', venue: 'Expo floor', added: false },
-    ],
-    'Day 3': [
-        { time: '09:30', title: 'Workshop: Fundraising', venue: 'Hall B', added: false },
-        { time: '12:00', title: 'Closing plenary', venue: 'Main hall', added: true },
-    ],
-};
-
 export default function Dashboard({ registration = null }) {
     const { auth, features = {} } = usePage().props;
     const user = auth.user;
     const idCardEnabled = Boolean(features?.id_card_enabled);
     const firstName = user.name ? user.name.split(' ')[0] : 'Delegate';
-
-    const [activeDay, setActiveDay] = useState('Day 1');
-    const [agenda, setAgenda] = useState(INITIAL_AGENDA);
-    const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0 });
-
-    useEffect(() => {
-        const target = new Date('2027-06-26T09:00:00+05:30').getTime();
-        const update = () => {
-            const diff = Math.max(0, target - Date.now());
-            setCountdown({
-                days: Math.floor(diff / 864e5),
-                hours: Math.floor((diff % 864e5) / 36e5),
-                mins: Math.floor((diff % 36e5) / 6e4),
-            });
-        };
-        update();
-        const timer = setInterval(update, 60000);
-        return () => clearInterval(timer);
-    }, []);
 
     const currentStep = registration?.current_step ?? 1;
     const isPaid = registration?.payment_status === 'paid';
@@ -108,7 +50,7 @@ export default function Dashboard({ registration = null }) {
     const completedStepsCount =
         progressPercent === 100 ? 3 : progressPercent === 66 ? 2 : 1;
 
-    const currency = registration?.currency || 'USD';
+    const currency = registration?.currency || 'INR';
     const totalAmount = Number(registration?.total_amount ?? 0);
     const paidAmount = isPaid ? totalAmount : 0;
     const paidPercent =
@@ -116,55 +58,16 @@ export default function Dashboard({ registration = null }) {
 
     const guests = registration?.guests || [];
     const guestsCount = registration?.guests_count ?? guests.length;
-    const sessionsCount =
-        registration?.sessions_count ?? (registration?.sessions?.length || 0);
 
     const regCode =
         registration?.registration_code ||
         `RC-2027-${String(user.id || 1).padStart(4, '0')}`;
 
-    const qrCells = useMemo(() => generateQrCells(regCode), [regCode]);
-
-    const toggleAgendaItem = (idx) => {
-        setAgenda((prev) => {
-            const updatedDay = prev[activeDay].map((item, i) =>
-                i === idx ? { ...item, added: !item.added } : item,
-            );
-            const toggled = updatedDay[idx];
-            toast.info(
-                toggled.added ? 'Session added to agenda' : 'Session removed from agenda',
-            );
-            return { ...prev, [activeDay]: updatedDay };
-        });
-    };
-
-    const [expandedAnnouncement, setExpandedAnnouncement] = useState(0);
     const hasHotelBooking = Boolean(
         registration?.hotel_id ||
             registration?.hotel_name ||
             registration?.hotel,
     );
-
-    const announcements = [
-        {
-            title: 'Early registration is open',
-            summary: 'Fee slabs change as the conference gets closer.',
-            detail: 'Complete your registration early to lock in the current fee slab before the next pricing phase begins.',
-            dot: 'bg-[#f2bd48] shadow-[0_0_10px_#f2bd48]',
-        },
-        {
-            title: 'Venue map published',
-            summary: 'Find halls, food courts and help desks.',
-            detail: 'The conference venue layout, session halls, dining zones, and help desk locations are now available.',
-            dot: 'bg-[#2dd4bf] shadow-[0_0_10px_#2dd4bf]',
-        },
-        {
-            title: 'Visa invitation letters',
-            summary: 'Available after payment confirmation.',
-            detail: 'International delegates can request official visa invitation letters from the organising committee once payment is confirmed.',
-            dot: 'bg-[#6d83ff] shadow-[0_0_10px_#6d83ff]',
-        },
-    ];
 
     return (
         <>
@@ -172,7 +75,7 @@ export default function Dashboard({ registration = null }) {
             <DelegateHubLayout
                 active="dashboard"
                 title={`${getGreeting()}, ${firstName}`}
-                subtitle="Rotary Conference 2027 · Delegate"
+                subtitle="Rotary District Conference 2028 · Delegate"
                 showVerifiedBadge
                 registrationStep={currentStep}
                 isConfirmed={isConfirmed}
@@ -232,7 +135,7 @@ export default function Dashboard({ registration = null }) {
                                         Delegate · {user.country || 'India'}
                                     </p>
 
-                                    <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+                                    <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2">
                                         <div>
                                             <small
                                                 className={`block text-[11px] ${
@@ -243,18 +146,6 @@ export default function Dashboard({ registration = null }) {
                                             </small>
                                             <b className="text-[13px] font-bold text-white">
                                                 {regCode}
-                                            </b>
-                                        </div>
-                                        <div>
-                                            <small
-                                                className={`block text-[11px] ${
-                                                    isLight ? 'text-white/70' : muteTxt
-                                                }`}
-                                            >
-                                                Category
-                                            </small>
-                                            <b className="text-[13px] font-bold text-white">
-                                                Delegate
                                             </b>
                                         </div>
                                         <div>
@@ -279,37 +170,7 @@ export default function Dashboard({ registration = null }) {
                                         </div>
                                     </div>
 
-                                    {/* Live Countdown */}
-                                    <div className="mt-4 flex flex-wrap items-center gap-2">
-                                        {[
-                                            { v: countdown.days, l: 'days' },
-                                            { v: countdown.hours, l: 'hours' },
-                                            { v: countdown.mins, l: 'mins' },
-                                        ].map((item) => (
-                                            <div
-                                                key={item.l}
-                                                className={`min-w-[58px] rounded-xl border px-2 py-2 text-center ${
-                                                    isLight
-                                                        ? 'border-white/25 bg-white/15 backdrop-blur-md'
-                                                        : 'border-white/15 bg-[#060e28]/45'
-                                                }`}
-                                            >
-                                                <b className="block text-xl font-bold leading-none text-white">
-                                                    {item.v}
-                                                </b>
-                                                <small className="mt-1 block text-[10px] text-white/75">
-                                                    {item.l}
-                                                </small>
-                                            </div>
-                                        ))}
-                                        <span className="ml-1 text-xs leading-snug text-white/80">
-                                            until the conference
-                                            <br />
-                                            (June 26, 2027)
-                                        </span>
-                                    </div>
-
-                                    <div className="mt-4 flex flex-wrap gap-2.5">
+                                    <div className="mt-5 flex flex-wrap gap-2.5">
                                         {!isPaid && (
                                             <Link
                                                 href={route('registration.index')}
@@ -411,7 +272,7 @@ export default function Dashboard({ registration = null }) {
                                             {completedStepsCount >= 2 ? '✓' : '2'}
                                         </span>
                                         <span>
-                                            Personal info, guests &amp; sessions
+                                            Personal info, guests &amp; hotel
                                         </span>
                                     </li>
                                     <li
@@ -443,45 +304,11 @@ export default function Dashboard({ registration = null }) {
                                 </ul>
                             </article>
 
-                            {/* 3. Next Step Action Banner (12 cols) */}
+                            {/* 3. Payment Card */}
                             <article
-                                className={`col-span-12 flex flex-wrap items-center gap-3.5 rounded-[20px] border p-5 backdrop-blur-xl ${
-                                    isLight
-                                        ? 'border-amber-300/80 bg-gradient-to-r from-amber-50/90 to-white/90 shadow-[0_8px_28px_rgba(15,23,42,0.05)]'
-                                        : 'border-[#f2bd48]/40 bg-gradient-to-r from-[#f2bd48]/[0.14] to-white/[0.05] shadow-[0_8px_32px_rgba(2,6,23,0.32)]'
+                                className={`col-span-12 ${cardCls} md:col-span-6 ${
+                                    hasHotelBooking ? 'lg:col-span-4' : ''
                                 }`}
-                            >
-                                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#f2bd48] shadow-[0_0_10px_#f2bd48]" />
-                                <div>
-                                    <b
-                                        className={`block text-sm font-bold ${titleTxt}`}
-                                    >
-                                        {isPaid
-                                            ? 'Your Rotary Conference registration is complete!'
-                                            : registration && currentStep >= 4
-                                              ? 'Next: review your summary & complete payment'
-                                              : 'Next: add your address, guests & session preferences'}
-                                    </b>
-                                    <p className={`mt-0.5 text-xs ${muteTxt}`}>
-                                        {isPaid
-                                            ? 'Your digital delegate ID card and pass are active.'
-                                            : 'About 3 minutes. Your pass and payment unlock after completing your details.'}
-                                    </p>
-                                </div>
-                                <div className="flex-1" />
-                                <Link
-                                    href={route('registration.index')}
-                                    className="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-[#f2bd48] to-[#ffdc8a] px-4 py-2.5 text-xs font-bold text-[#081230] shadow-[0_6px_20px_rgba(242,189,72,0.3)] transition hover:brightness-105"
-                                >
-                                    {isPaid
-                                        ? 'View registration'
-                                        : 'Continue registration'}
-                                </Link>
-                            </article>
-
-                            {/* 4. Payment Card (4 cols) */}
-                            <article
-                                className={`col-span-12 ${cardCls} lg:col-span-4`}
                             >
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
@@ -559,14 +386,6 @@ export default function Dashboard({ registration = null }) {
                                             {guestsCount} added
                                         </b>
                                     </div>
-                                    <div
-                                        className={`flex justify-between ${muteTxt}`}
-                                    >
-                                        <span>Sessions</span>
-                                        <b className={titleTxt}>
-                                            {sessionsCount} selected
-                                        </b>
-                                    </div>
                                 </div>
 
                                 <Link
@@ -579,116 +398,11 @@ export default function Dashboard({ registration = null }) {
                                 </Link>
                             </article>
 
-                            {/* 5. My Agenda Card (hidden for now) */}
-                            {false && (
+                            {/* 4. Guests Card */}
                             <article
-                                className={`col-span-12 ${cardCls} lg:col-span-7`}
-                            >
-                                <div className="flex flex-wrap items-start justify-between gap-2">
-                                    <div>
-                                        <h3
-                                            className={`text-base font-bold ${titleTxt}`}
-                                        >
-                                            My agenda
-                                        </h3>
-                                        <p
-                                            className={`mt-0.5 text-xs ${muteTxt}`}
-                                        >
-                                            Tap Add to bookmark a session
-                                        </p>
-                                    </div>
-                                    <Link
-                                        href={route('registration.index', {
-                                            step: 3,
-                                        })}
-                                        className={`text-xs font-semibold hover:underline ${
-                                            isLight
-                                                ? 'text-teal-700'
-                                                : 'text-[#2dd4bf]'
-                                        }`}
-                                    >
-                                        Book ticketed sessions →
-                                    </Link>
-                                </div>
-
-                                <div
-                                    className="my-3 flex flex-wrap gap-1.5"
-                                    role="tablist"
-                                >
-                                    {Object.keys(agenda).map((day) => (
-                                        <button
-                                            key={day}
-                                            type="button"
-                                            role="tab"
-                                            aria-selected={activeDay === day}
-                                            onClick={() => setActiveDay(day)}
-                                            className={`rounded-[10px] border px-3 py-1.5 text-xs font-semibold transition ${
-                                                activeDay === day
-                                                    ? 'border-[#f2bd48] bg-[#f2bd48] text-[#081230]'
-                                                    : isLight
-                                                      ? 'border-slate-200 bg-slate-100 text-slate-600 hover:text-slate-900'
-                                                      : 'border-white/15 bg-white/[0.05] text-[#dee6ff]/70 hover:text-white'
-                                            }`}
-                                        >
-                                            {day}
-                                        </button>
-                                    ))}
-                                </div>
-
-                                <div className="space-y-2">
-                                    {agenda[activeDay].map((item, idx) => (
-                                        <div
-                                            key={item.title}
-                                            className={`grid grid-cols-[56px_1fr_auto] items-center gap-3 rounded-2xl border px-3 py-2.5 transition ${
-                                                item.added
-                                                    ? isLight
-                                                        ? 'border-teal-300 bg-teal-50/70'
-                                                        : 'border-[#2dd4bf]/50 bg-[#2dd4bf]/[0.09]'
-                                                    : isLight
-                                                      ? 'border-slate-100 bg-slate-50/80'
-                                                      : 'border-transparent bg-white/[0.05]'
-                                            }`}
-                                        >
-                                            <time
-                                                className={`text-xs font-semibold ${
-                                                    isLight
-                                                        ? 'text-amber-700'
-                                                        : 'text-[#f2bd48]'
-                                                }`}
-                                            >
-                                                {item.time}
-                                            </time>
-                                            <div className="min-w-0">
-                                                <b
-                                                    className={`block truncate text-[13px] ${titleTxt}`}
-                                                >
-                                                    {item.title}
-                                                </b>
-                                                <small
-                                                    className={`text-xs ${muteTxt}`}
-                                                >
-                                                    {item.venue}
-                                                </small>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    toggleAgendaItem(idx)
-                                                }
-                                                className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition ${softBtnCls}`}
-                                            >
-                                                {item.added ? 'Added ✓' : 'Add'}
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </article>
-
-                            )}
-
-                            {/* 6. Guests Card (4 cols) */}
-                            <article
-                                className={`col-span-12 ${cardCls} md:col-span-6 lg:col-span-4`}
+                                className={`col-span-12 ${cardCls} md:col-span-6 ${
+                                    hasHotelBooking ? 'lg:col-span-4' : ''
+                                }`}
                             >
                                 <div className="flex items-start justify-between gap-2">
                                     <h3
@@ -791,30 +505,6 @@ export default function Dashboard({ registration = null }) {
                                                 Add
                                             </Link>
                                         </div>
-                                        <div className="flex items-center gap-3 py-2.5">
-                                            <div
-                                                className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm ${
-                                                    isLight
-                                                        ? 'bg-slate-100 text-slate-700'
-                                                        : 'bg-white/10 text-white'
-                                                }`}
-                                            >
-                                                ＋
-                                            </div>
-                                            <div>
-                                                <b
-                                                    className={`block text-[13px] ${titleTxt}`}
-                                                >
-                                                    Add another guest
-                                                </b>
-                                                <small
-                                                    className={`text-xs ${muteTxt}`}
-                                                >
-                                                    Manage companions anytime in
-                                                    Step 2
-                                                </small>
-                                            </div>
-                                        </div>
                                     </div>
                                 )}
                             </article>
@@ -861,84 +551,6 @@ export default function Dashboard({ registration = null }) {
                                 </article>
                             )}
 
-                            {/* 7. Interactive Announcements Card (4 cols) */}
-                            <article
-                                className={`col-span-12 ${cardCls} lg:col-span-4`}
-                            >
-                                <div className="flex items-center justify-between gap-2">
-                                    <div>
-                                        <h3 className={`text-base font-bold ${titleTxt}`}>
-                                            Announcements
-                                        </h3>
-                                        <p className={`mt-0.5 mb-3 text-xs ${muteTxt}`}>
-                                            Tap an item to view details
-                                        </p>
-                                    </div>
-                                    <span
-                                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                                            isLight
-                                                ? 'bg-amber-100 text-amber-800'
-                                                : 'bg-[#f2bd48]/20 text-[#f2bd48]'
-                                        }`}
-                                    >
-                                        {announcements.length} updates
-                                    </span>
-                                </div>
-
-                                <div className={`divide-y ${divCls}`}>
-                                    {announcements.map((item, idx) => {
-                                        const isOpen = expandedAnnouncement === idx;
-                                        return (
-                                            <button
-                                                key={item.title}
-                                                type="button"
-                                                onClick={() =>
-                                                    setExpandedAnnouncement(
-                                                        isOpen ? null : idx,
-                                                    )
-                                                }
-                                                className="w-full py-2.5 text-left transition hover:opacity-90"
-                                            >
-                                                <div className="flex items-start gap-3">
-                                                    <span
-                                                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${item.dot}`}
-                                                    />
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="flex items-center justify-between gap-2">
-                                                            <b
-                                                                className={`block text-[13px] ${titleTxt}`}
-                                                            >
-                                                                {item.title}
-                                                            </b>
-                                                            <span
-                                                                className={`text-[10px] font-bold ${muteTxt}`}
-                                                            >
-                                                                {isOpen ? '▲' : '▼'}
-                                                            </span>
-                                                        </div>
-                                                        <small
-                                                            className={`block text-xs ${muteTxt}`}
-                                                        >
-                                                            {item.summary}
-                                                        </small>
-                                                        {isOpen && (
-                                                            <p
-                                                                className={`mt-2 rounded-lg p-2.5 text-xs leading-relaxed ${
-                                                                    isLight
-                                                                        ? 'bg-slate-50 text-slate-700'
-                                                                        : 'bg-white/5 text-[#cbd5f5]'
-                                                                }`}
-                                                            >
-                                                                {item.detail}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </article>
                         </section>
                     );
                 }}
