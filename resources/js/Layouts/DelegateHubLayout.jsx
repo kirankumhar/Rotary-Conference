@@ -345,10 +345,10 @@ export default function DelegateHubLayout({
                     <main className="grid w-full min-w-0 grid-cols-1 content-start gap-4">
                         {/* Top Bar */}
                         <header
-                            className={`flex items-center justify-between gap-2.5 rounded-[20px] border px-4 py-3 backdrop-blur-xl transition-colors print:hidden sm:gap-3 sm:px-5 sm:py-3.5 ${
+                            className={`flex items-center justify-between gap-2.5 rounded-[20px] border px-3.5 py-2.5 backdrop-blur-xl transition-colors print:hidden sm:gap-3 sm:px-5 sm:py-3.5 ${
                                 isLight
-                                    ? 'border-white/90 bg-white/75 shadow-[0_10px_32px_rgba(124,58,237,0.08)]'
-                                    : 'border-white/15 bg-white/[0.075] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
+                                    ? 'border-white/95 bg-white/85 shadow-[0_10px_32px_rgba(124,58,237,0.08)]'
+                                    : 'border-white/15 bg-white/[0.08] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
                             }`}
                         >
                             <button
@@ -357,26 +357,43 @@ export default function DelegateHubLayout({
                                 aria-label="Open navigation menu"
                                 className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition md:hidden ${
                                     isLight
-                                        ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
+                                        ? 'border-indigo-100 bg-indigo-50/70 text-[#4c1d95] hover:bg-indigo-100/80'
                                         : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
                                 }`}
                             >
                                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+                                    <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
                                 </svg>
                             </button>
 
                             <div className="min-w-0 flex-1">
-                                <h1
-                                    className={`truncate text-base font-bold tracking-tight sm:text-[22px] ${
-                                        isLight ? 'text-slate-900' : 'text-white'
-                                    }`}
-                                >
-                                    {title}
-                                </h1>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                <div className="flex items-center gap-2">
+                                    <h1
+                                        className={`truncate text-[15px] font-bold tracking-tight sm:text-[21px] ${
+                                            isLight ? 'text-slate-900' : 'text-white'
+                                        }`}
+                                    >
+                                        {title}
+                                    </h1>
+                                    {showVerifiedBadge &&
+                                        user?.email_verified_at && (
+                                            <span
+                                                title="Email verified"
+                                                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-[11px] ${
+                                                    isLight
+                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                        : 'border-[#34d399]/35 bg-[#34d399]/15 text-[#34d399]'
+                                                }`}
+                                            >
+                                                <span className="text-[9px]">✓</span>
+                                                <span className="sm:hidden">Verified</span>
+                                                <span className="hidden sm:inline">Email verified</span>
+                                            </span>
+                                        )}
+                                </div>
+                                {subtitle && (
                                     <p
-                                        className={`truncate text-[11px] sm:text-xs ${
+                                        className={`mt-0.5 hidden truncate text-xs sm:block ${
                                             isLight
                                                 ? 'text-slate-500'
                                                 : 'text-[#dee6ff]/65'
@@ -384,19 +401,7 @@ export default function DelegateHubLayout({
                                     >
                                         {subtitle}
                                     </p>
-                                    {showVerifiedBadge &&
-                                        user?.email_verified_at && (
-                                            <span
-                                                className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-xs ${
-                                                    isLight
-                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                                        : 'border-[#34d399]/35 bg-[#34d399]/15 text-[#34d399]'
-                                                }`}
-                                            >
-                                                Email verified
-                                            </span>
-                                        )}
-                                </div>
+                                )}
                             </div>
 
                             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -416,9 +421,9 @@ export default function DelegateHubLayout({
                                             ? 'Switch to Dark mode'
                                             : 'Switch to Light mode'
                                     }
-                                    className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition sm:h-auto sm:w-auto sm:px-3 sm:py-2 ${
+                                    className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition sm:h-9 sm:w-auto sm:px-3 ${
                                         isLight
-                                            ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
+                                            ? 'border-slate-200/80 bg-slate-50 text-slate-700 hover:bg-slate-100'
                                             : 'border-white/15 bg-white/10 text-[#f2bd48] hover:bg-white/20'
                                     }`}
                                 >
@@ -443,9 +448,10 @@ export default function DelegateHubLayout({
                                 <button
                                     type="button"
                                     onClick={() => toast.info('No new notifications')}
-                                    className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition sm:h-auto sm:w-auto sm:px-3.5 sm:py-2 ${
+                                    aria-label="Notifications"
+                                    className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition sm:h-9 sm:w-auto sm:px-3.5 ${
                                         isLight
-                                            ? 'border-slate-200 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10'
+                                            ? 'border-slate-200/80 bg-slate-50 text-slate-700 hover:bg-slate-100'
                                             : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
                                     }`}
                                 >
@@ -455,11 +461,13 @@ export default function DelegateHubLayout({
                                     <span className="hidden sm:inline">Alerts</span>
                                 </button>
 
-                            <Link
-                                href={route('profile.edit')}
-                                title="Manage Profile"
-                                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#2dd4bf] to-[#3b82f6] text-sm font-bold text-[#081230] ring-2 ring-white/20 transition hover:scale-105"
-                            >
+                                <Link
+                                    href={route('profile.edit')}
+                                    title="Manage Profile"
+                                    className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#2dd4bf] to-[#3b82f6] text-xs font-bold text-[#081230] ring-2 transition hover:scale-105 ${
+                                        isLight ? 'ring-indigo-200/80' : 'ring-white/25'
+                                    }`}
+                                >
                                 {user?.profile_photo_url ? (
                                     <img
                                         src={user.profile_photo_url}
