@@ -50,7 +50,7 @@ export default function RegistrationIndex({
                 {({ isLight }) => (
                     <>
                         <div
-                            className={`mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm ${
+                            className={`mb-4 flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm ${
                                 isLight
                                     ? 'border-indigo-200/70 bg-indigo-50/70 text-[#1c1548]'
                                     : 'border-white/15 bg-white/[0.06] text-[#eef2ff]'
@@ -76,7 +76,7 @@ export default function RegistrationIndex({
                         {/* Horizontal 4-Step Glassmorphic Stepper */}
                         <ol
                             aria-label="Registration steps"
-                            className={`grid grid-cols-4 gap-1.5 rounded-[20px] border p-2.5 backdrop-blur-xl sm:gap-2.5 sm:p-3.5 ${
+                            className={`grid w-full min-w-0 grid-cols-4 gap-1.5 rounded-[20px] border p-2 backdrop-blur-xl sm:gap-2.5 sm:p-3.5 ${
                                 isLight
                                     ? 'border-white/90 bg-white/65 shadow-[0_10px_40px_rgba(80,60,160,0.12)]'
                                     : 'border-white/15 bg-white/[0.07] shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
@@ -92,12 +92,12 @@ export default function RegistrationIndex({
                                         registration.registration_type !== null);
 
                                 return (
-                                    <li key={step.id} className="list-none">
+                                    <li key={step.id} className="min-w-0 list-none">
                                         <button
                                             type="button"
                                             disabled={!unlocked}
                                             onClick={() => goToStep(step.id)}
-                                            className={`flex w-full flex-col items-center gap-1.5 rounded-[14px] border px-2 py-2.5 text-center text-[11px] font-semibold transition sm:flex-row sm:gap-2.5 sm:px-3 sm:text-left sm:text-[13px] ${
+                                            className={`flex w-full min-w-0 flex-col items-center gap-1.5 overflow-hidden rounded-[14px] border px-1.5 py-2 text-center text-[10px] font-semibold transition sm:flex-row sm:gap-2.5 sm:px-3 sm:py-2.5 sm:text-left sm:text-[13px] ${
                                                 active
                                                     ? isLight
                                                         ? 'border-[#4c46e5] bg-white/90 text-[#14163a] shadow-sm'
@@ -128,7 +128,9 @@ export default function RegistrationIndex({
                                             >
                                                 {completed && !active ? '✓' : step.id}
                                             </span>
-                                            <span className="truncate">{step.title}</span>
+                                            <span className="w-full min-w-0 truncate sm:w-auto sm:flex-1">
+                                                {step.title}
+                                            </span>
                                         </button>
                                     </li>
                                 );
@@ -137,7 +139,7 @@ export default function RegistrationIndex({
 
                         {/* Active Step Glassmorphic Card */}
                         <section
-                            className={`rounded-[20px] border p-5 backdrop-blur-xl sm:p-7 ${
+                            className={`w-full min-w-0 rounded-[20px] border p-4 backdrop-blur-xl sm:p-7 ${
                                 isLight
                                     ? 'border-white/90 bg-white/80 text-[#14163a] shadow-[0_10px_40px_rgba(80,60,160,0.14)]'
                                     : 'border-white/15 bg-white/[0.07] text-[#eef2ff] shadow-[0_10px_40px_rgba(0,0,0,0.35)]'

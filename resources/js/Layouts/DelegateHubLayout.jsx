@@ -322,7 +322,7 @@ export default function DelegateHubLayout({
                     </aside>
 
                     {/* Main Content */}
-                    <main className="grid min-w-0 content-start gap-4">
+                    <main className="grid w-full min-w-0 grid-cols-1 content-start gap-4">
                         {/* Top Bar */}
                         <header
                             className={`flex items-center justify-between gap-2.5 rounded-[20px] border px-4 py-3 backdrop-blur-xl transition-colors print:hidden sm:gap-3 sm:px-5 sm:py-3.5 ${
