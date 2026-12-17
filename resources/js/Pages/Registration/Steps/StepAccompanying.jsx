@@ -623,30 +623,17 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                             Add Rotaract members or Non-Rotarian guests. You can also add more guests (or your spouse) later.
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            type="button"
-                            onClick={() => addOtherGuest('rotaract')}
-                            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                                isLight
-                                    ? 'border-[#5b2d86]/30 bg-[#5b2d86]/10 text-[#5b2d86] hover:bg-[#5b2d86]/20'
-                                    : 'border-[#f2bd48]/40 bg-[#f2bd48]/15 text-[#f2bd48] hover:bg-[#f2bd48]/25'
-                            }`}
-                        >
-                            + Add Rotaract
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => addOtherGuest('non_rotarian')}
-                            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                                isLight
-                                    ? 'border-[#5b2d86]/30 bg-[#5b2d86]/10 text-[#5b2d86] hover:bg-[#5b2d86]/20'
-                                    : 'border-[#f2bd48]/40 bg-[#f2bd48]/15 text-[#f2bd48] hover:bg-[#f2bd48]/25'
-                            }`}
-                        >
-                            + Add Non-Rotarian Guest
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={() => addOtherGuest('non_rotarian')}
+                        className={`rounded-xl border px-3.5 py-1.5 text-xs font-bold transition ${
+                            isLight
+                                ? 'border-[#5b2d86]/30 bg-[#5b2d86]/10 text-[#5b2d86] hover:bg-[#5b2d86]/20'
+                                : 'border-[#f2bd48]/40 bg-[#f2bd48]/15 text-[#f2bd48] hover:bg-[#f2bd48]/25'
+                        }`}
+                    >
+                        + Add Guest
+                    </button>
                 </div>
 
                 {data.other_guests.length > 0 && (
