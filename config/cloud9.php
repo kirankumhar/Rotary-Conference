@@ -18,12 +18,12 @@ return [
         [
             'key' => 'regular',
             'label' => 'Regular',
-            'subtitle' => '1 May – 31 Jul 2027',
+            'subtitle' => '1 May – 31 Aug 2027',
         ],
         [
             'key' => 'last_call',
             'label' => 'Last Call',
-            'subtitle' => 'from 1 Aug 2027',
+            'subtitle' => 'from 1 Sep 2027',
         ],
     ],
 
@@ -35,7 +35,7 @@ return [
                 'goa_launch' => 12000,
                 'early_bird' => 13000,
                 'regular' => 15000,
-                'last_call' => 17000,
+                'last_call' => 16000,
             ],
         ],
         [
@@ -44,8 +44,8 @@ return [
             'prices' => [
                 'goa_launch' => 19500,
                 'early_bird' => 21000,
-                'regular' => 26000,
-                'last_call' => 31000,
+                'regular' => 25000,
+                'last_call' => 27000,
             ],
         ],
         [
@@ -54,8 +54,8 @@ return [
             'prices' => [
                 'goa_launch' => 9000,
                 'early_bird' => 10000,
-                'regular' => 12000,
-                'last_call' => 14000,
+                'regular' => 10000,
+                'last_call' => 10000,
             ],
         ],
         [
@@ -74,18 +74,18 @@ return [
             'prices' => [
                 'goa_launch' => 10000,
                 'early_bird' => 11000,
-                'regular' => 13000,
-                'last_call' => 15000,
+                'regular' => 11000,
+                'last_call' => 11000,
             ],
         ],
         [
             'key' => 'non_rotarian_guest',
             'label' => 'Non-Rotarian Guest',
             'prices' => [
-                'goa_launch' => 14500,
-                'early_bird' => 15500,
-                'regular' => 17500,
-                'last_call' => 19500,
+                'goa_launch' => 16000,
+                'early_bird' => 17000,
+                'regular' => 19000,
+                'last_call' => 20000,
             ],
         ],
     ],

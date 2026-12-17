@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Mail\RegistrationOtpMail;
+use App\Models\Hotel;
+use App\Models\RegistrationPricingTier;
 use App\Models\User;
 use App\Services\OtpService;
 use App\Services\SmsService;
@@ -30,9 +32,34 @@ class HomeController extends Controller
      */
     public function index(Request $request): Response
     {
+        $dbTiers = RegistrationPricingTier::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $dbHotels = Hotel::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
         return Inertia::render('Home', [
             'canLogin' => Route::has('login'),
             'captchaQuestion' => $this->generateCaptcha($request),
+            'cloud9' => [
+                'phases' => config('cloud9.phases', []),
+                'registration_types' => $dbTiers->isNotEmpty()
+                    ? $dbTiers->map(fn (RegistrationPricingTier $t) => $t->toCloud9Array())->values()->all()
+                    : config('cloud9.registration_types', []),
+                'hotels' => $dbHotels->isNotEmpty()
+                    ? $dbHotels->map(fn (Hotel $h) => [
+                        'key' => $h->key,
+                        'name' => $h->name,
+                        'distance' => $h->distance,
+                        'per_night_label' => $h->per_night_label,
+                        'total_per_room' => (int) $h->total_per_room,
+                    ])->values()->all()
+                    : config('cloud9.hotels', []),
+            ],
         ]);
     }
 
