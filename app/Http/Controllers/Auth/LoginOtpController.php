@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\Registration;
+use App\Mail\LoginOtpMail;
 use App\Models\User;
 use App\Services\OtpService;
-use App\Services\SmsService;
-use App\Support\Cloud9Validation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,41 +17,41 @@ class LoginOtpController extends Controller
 {
     public function __construct(
         private readonly OtpService $otpService,
-        private readonly SmsService $smsService,
     ) {
     }
 
     /**
-     * Send a 6-digit login OTP to the user's mobile number and redirect to the OTP page.
+     * Send a 6-digit login OTP to the user's email and redirect to the OTP page.
      */
     public function send(Request $request): RedirectResponse
     {
-        $normalizedPhone = Cloud9Validation::normalizePhone($request->input('phone'));
-        $request->merge(['phone' => $normalizedPhone]);
-
-        $validated = $request->validate([
-            'phone' => ['required', 'string', 'regex:'.Cloud9Validation::PHONE_REGEX],
-        ], [
-            'phone.required' => 'Mobile number is required.',
-            'phone.regex' => 'Enter a valid 10-digit mobile number.',
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email'))),
         ]);
 
-        $phone = $validated['phone'];
-        $user = $this->findUserByPhone($phone);
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email'],
+        ], [
+            'email.required' => 'Email address is required.',
+            'email.email' => 'Enter a valid email address.',
+        ]);
+
+        $email = $validated['email'];
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'phone' => 'No account found with this mobile number.',
+                'email' => 'No account found with this email address.',
             ]);
         }
 
-        $this->otpService->sendSms($phone, $this->smsService);
+        $this->otpService->send($email, fn (string $otp) => new LoginOtpMail($otp));
 
-        $request->session()->put('login_otp_phone', $phone);
+        $request->session()->put('login_otp_email', $email);
 
         return redirect()
             ->route('login.otp')
-            ->with('status', 'A 6-digit OTP has been sent to your mobile number.');
+            ->with('status', 'A 6-digit OTP has been sent to your email address.');
     }
 
     /**
@@ -61,14 +59,14 @@ class LoginOtpController extends Controller
      */
     public function show(Request $request): Response|RedirectResponse
     {
-        $phone = $request->session()->get('login_otp_phone');
+        $email = $request->session()->get('login_otp_email');
 
-        if (! $phone) {
+        if (! $email) {
             return redirect()->route('login');
         }
 
         return Inertia::render('Auth/LoginOtp', [
-            'phone' => $phone,
+            'email' => $email,
             'status' => session('status'),
         ]);
     }
@@ -80,52 +78,39 @@ class LoginOtpController extends Controller
      */
     public function verify(Request $request): RedirectResponse
     {
-        $normalizedPhone = Cloud9Validation::normalizePhone($request->input('phone'));
-        $request->merge(['phone' => $normalizedPhone]);
-
-        $validated = $request->validate([
-            'phone' => ['required', 'string', 'regex:'.Cloud9Validation::PHONE_REGEX],
-            'otp' => ['required', 'digits:6'],
-        ], [
-            'phone.required' => 'Mobile number is required.',
-            'phone.regex' => 'Enter a valid 10-digit mobile number.',
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email'))),
         ]);
 
-        $phone = $validated['phone'];
-        $user = $this->findUserByPhone($phone);
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'otp' => ['required', 'digits:6'],
+        ], [
+            'email.required' => 'Email address is required.',
+            'email.email' => 'Enter a valid email address.',
+        ]);
+
+        $email = $validated['email'];
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'phone' => 'No account found with this mobile number.',
+                'email' => 'No account found with this email address.',
             ]);
         }
 
-        $this->otpService->verify($phone, $validated['otp']);
+        $this->otpService->verify($email, $validated['otp']);
 
         if (! $user->email_verified_at) {
             $user->forceFill(['email_verified_at' => now()])->save();
         }
 
-        $this->otpService->clear($phone);
-        $request->session()->forget('login_otp_phone');
+        $this->otpService->clear($email);
+        $request->session()->forget('login_otp_email');
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
-    }
-
-    private function findUserByPhone(string $phone): ?User
-    {
-        $user = User::where('phone', $phone)->first();
-        if ($user) {
-            return $user;
-        }
-
-        $registration = Registration::where('whatsapp', $phone)
-            ->orWhere('phone', $phone)
-            ->first();
-
-        return $registration?->user;
     }
 }
