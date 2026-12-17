@@ -33,7 +33,7 @@ function getPasswordStrength(pw = '') {
     return { score: 4, label: 'Strong', color: 'bg-emerald-400' };
 }
 
-export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
+export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9 }) {
     const { auth } = usePage().props;
 
     const [captchaQuestion, setCaptchaQuestion] = useState(initialCaptcha);
@@ -1152,6 +1152,124 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha }) {
                         </div>
                     </div>
                 </div>
+
+                {/* Registration Charges & Hotel Options (Final Rates) */}
+                {cloud9 && (
+                    <section className="mt-6 rounded-[28px] border border-white/95 bg-white/85 p-5 shadow-[0_24px_64px_rgba(124,58,237,0.12)] backdrop-blur-xl sm:p-7">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7c3aed]">
+                                    Cloud 9 · 7–9 Jan 2028 · Birla Auditorium, Jaipur
+                                </p>
+                                <h2 className="mt-1 text-lg font-bold tracking-tight text-[#251e45] sm:text-xl">
+                                    Registration Charges &amp; Hotel Options
+                                </h2>
+                            </div>
+                            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800">
+                                Hotel booking is optional
+                            </span>
+                        </div>
+
+                        {/* Registration Charges Table */}
+                        <div className="mt-4 overflow-x-auto rounded-2xl border border-[#e4dcf7]">
+                            <table className="w-full min-w-[600px] border-collapse text-left text-xs">
+                                <thead>
+                                    <tr className="bg-[#1b1448] text-white">
+                                        <th className="px-3.5 py-2.5 font-bold uppercase tracking-wide">
+                                            Registration Type
+                                        </th>
+                                        {(cloud9.phases || []).map((phase, idx) => (
+                                            <th
+                                                key={phase.key}
+                                                className={`px-3.5 py-2.5 text-center ${
+                                                    idx === 0 ? 'bg-[#f59e0b] text-[#1b1448]' : ''
+                                                }`}
+                                            >
+                                                <div className="font-extrabold uppercase">{phase.label}</div>
+                                                <div className="mt-0.5 text-[10px] font-medium opacity-90">
+                                                    {phase.subtitle}
+                                                </div>
+                                            </th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[#e4dcf7] bg-white">
+                                    {(cloud9.registration_types || []).map((type) => (
+                                        <tr key={type.key} className="hover:bg-[#faf8ff]">
+                                            <td className="px-3.5 py-2.5 font-semibold text-[#251e45]">
+                                                {type.label}
+                                            </td>
+                                            {(cloud9.phases || []).map((phase, idx) => {
+                                                const amt = Number(type.prices?.[phase.key] ?? 0);
+                                                return (
+                                                    <td
+                                                        key={phase.key}
+                                                        className={`px-3.5 py-2.5 text-center font-bold ${
+                                                            idx === 0
+                                                                ? 'bg-amber-50/70 text-[#251e45]'
+                                                                : 'text-[#4c4270]'
+                                                        }`}
+                                                    >
+                                                        {amt === 0
+                                                            ? 'Free'
+                                                            : `Rs ${amt.toLocaleString('en-IN')}`}
+                                                    </td>
+                                                );
+                                            })}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="mt-2 text-[11px] text-[#6c648f]">
+                            ◆ Rotarian + Spouse applies to a Rotarian with a non-Rotarian spouse, or a couple who are both Rotarians.
+                        </p>
+
+                        {/* Hotel Options Table */}
+                        <div className="mt-5 overflow-x-auto rounded-2xl border border-rose-200/80">
+                            <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                                <thead>
+                                    <tr className="bg-[#be185d] text-white">
+                                        <th className="px-3.5 py-2.5 font-bold uppercase tracking-wide">
+                                            Hotel (Stay 7–9 Jan 2028, 2 nights)
+                                        </th>
+                                        <th className="px-3.5 py-2.5 font-bold uppercase">Dist.</th>
+                                        <th className="px-3.5 py-2.5 font-bold uppercase">Per Room / Night</th>
+                                        <th className="px-3.5 py-2.5 text-right font-bold uppercase">
+                                            Total / Room (incl. GST)
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-rose-100 bg-white">
+                                    {(cloud9.hotels || []).map((hotel) => (
+                                        <tr key={hotel.key} className="hover:bg-rose-50/40">
+                                            <td className="px-3.5 py-2.5 font-semibold text-[#251e45]">
+                                                {hotel.name}
+                                            </td>
+                                            <td className="px-3.5 py-2.5 text-[#6c648f]">
+                                                {hotel.distance}
+                                            </td>
+                                            <td className="px-3.5 py-2.5 text-[#4c4270]">
+                                                {hotel.per_night_label}
+                                            </td>
+                                            <td className="px-3.5 py-2.5 text-right font-bold text-[#be185d]">
+                                                Rs {Number(hotel.total_per_room || 0).toLocaleString('en-IN')}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    <tr className="bg-slate-50/80">
+                                        <td colSpan={3} className="px-3.5 py-2.5 font-semibold text-[#4c4270]">
+                                            Hotel not required (Own arrangement)
+                                        </td>
+                                        <td className="px-3.5 py-2.5 text-right font-bold text-emerald-700">
+                                            Rs 0
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                )}
             </main>
 
             <footer className="relative z-10 mx-auto flex w-full max-w-[1060px] flex-col items-center justify-between gap-2.5 pt-5 text-center text-[11px] text-[#6c648f] sm:flex-row">
