@@ -92,27 +92,6 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
             data.password === data.password_confirmation &&
             data.captcha.trim().length > 0,
     );
-    const completionPercent = useMemo(() => {
-        let done = 0;
-        if (data.country) done += 15;
-        if (data.name.trim().length >= 2) done += 20;
-        if (otpVerified) done += 35;
-        if (
-            data.password.length >= 8 &&
-            data.password === data.password_confirmation
-        ) {
-            done += 20;
-        }
-        if (data.captcha.trim().length > 0) done += 10;
-        return done;
-    }, [
-        data.country,
-        data.name,
-        otpVerified,
-        data.password,
-        data.password_confirmation,
-        data.captcha,
-    ]);
 
     const handleEmailChange = (value) => {
         setData('email', value);
@@ -390,30 +369,6 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
 
                         {/* Right Registration Form Panel */}
                         <div className="rounded-[22px] bg-white p-5 text-[#251e45] sm:p-8 lg:col-span-7">
-                            {/* Form Progress Bar */}
-                            <div className="mb-6">
-                                <div className="flex items-center justify-between text-xs">
-                                    <span className="font-bold text-[#251e45]">
-                                        {showPreview
-                                            ? 'Review & Final Submit'
-                                            : 'Conference Registration'}
-                                    </span>
-                                    <span className="font-bold text-[#7c3aed]">
-                                        {showPreview
-                                            ? 'Step 2 of 2 · Preview'
-                                            : `${completionPercent}% complete`}
-                                    </span>
-                                </div>
-                                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#efe9fb]">
-                                    <div
-                                        className="h-full rounded-full bg-gradient-to-r from-[#6d28d9] via-[#9333ea] to-[#ec4899] transition-all duration-500"
-                                        style={{
-                                            width: `${showPreview ? 100 : completionPercent}%`,
-                                        }}
-                                    />
-                                </div>
-                            </div>
-
                             {showPreview ? (
                                 <form onSubmit={submit} className="space-y-4">
                                     <div className="rounded-2xl border border-[#e4dcf7] bg-[#faf8ff] p-5">
@@ -579,12 +534,11 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
 
                                 {/* 3. Email ID + Verify */}
                                 <div>
-                                    <div className="mb-1.5 flex items-center justify-between">
-                                    <div className="mb-2 flex items-center justify-between">
+                                    <div className="mb-3 flex items-center justify-between gap-2">
                                         <span className="text-xs font-semibold uppercase tracking-wider text-[#4b4372]">
                                             Verify OTP Via
                                         </span>
-                                        <div className="inline-flex rounded-lg border border-[#e4dcf7] bg-[#faf8ff] p-0.5">
+                                        <div className="inline-flex shrink-0 rounded-lg border border-[#e4dcf7] bg-[#faf8ff] p-0.5">
                                             <button
                                                 type="button"
                                                 onClick={() =>
@@ -615,6 +569,8 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                             </button>
                                         </div>
                                     </div>
+
+                                    <div className="mb-1.5 flex items-center justify-between">
                                         <label
                                             htmlFor="email"
                                             className="block text-xs font-semibold text-[#4c4270]"
