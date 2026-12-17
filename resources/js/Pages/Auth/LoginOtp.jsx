@@ -4,7 +4,7 @@ import TechnologyPartner from '@/Components/TechnologyPartner';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
-export default function LoginOtp({ phone, status }) {
+export default function LoginOtp({ email, status }) {
     const [resendSeconds, setResendSeconds] = useState(30);
     const [resending, setResending] = useState(false);
     const [focusedIndex, setFocusedIndex] = useState(0);
@@ -12,7 +12,7 @@ export default function LoginOtp({ phone, status }) {
     const lastSubmittedOtpRef = useRef('');
 
     const { data, setData, post, processing, errors, clearErrors } = useForm({
-        phone: phone || '',
+        email: email || '',
         otp: '',
         remember: false,
     });
@@ -54,7 +54,7 @@ export default function LoginOtp({ phone, status }) {
         setResending(true);
         router.post(
             route('login.otp.send'),
-            { phone: data.phone },
+            { email: data.email },
             {
                 preserveScroll: true,
                 onSuccess: () => {
@@ -189,7 +189,7 @@ export default function LoginOtp({ phone, status }) {
                                 </div>
 
                                 <h2 className="mt-5 text-[28px] font-bold leading-tight tracking-tight text-white">
-                                    Check Your Mobile
+                                    Check Your Email
                                 </h2>
                                 <p className="mt-3 text-sm leading-relaxed text-white/75">
                                     We sent a 6-digit verification code to your
@@ -204,10 +204,10 @@ export default function LoginOtp({ phone, status }) {
                                     </span>
                                     <div>
                                         <p className="text-xs font-semibold text-white">
-                                            Mobile Confirmed
+                                            Email Confirmed
                                         </p>
                                         <p className="mt-0.5 truncate text-[11px] text-white/75">
-                                            {data.phone}
+                                            {data.email}
                                         </p>
                                     </div>
                                 </div>
@@ -241,7 +241,7 @@ export default function LoginOtp({ phone, status }) {
                                     Verify Login OTP
                                 </h1>
                                 <p className="mt-1 text-xs text-[#6c648f]">
-                                    Enter the 6-digit code sent to your mobile number.
+                                    Enter the 6-digit code sent to your email address.
                                 </p>
 
                                 {status && (
@@ -257,10 +257,10 @@ export default function LoginOtp({ phone, status }) {
                                     {/* Email Field */}
                                     <div>
                                         <label
-                                            htmlFor="phone"
+                                            htmlFor="email"
                                             className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
                                         >
-                                            Mobile Number
+                                            Email Address
                                         </label>
                                         <div className="relative">
                                             <svg
@@ -280,10 +280,10 @@ export default function LoginOtp({ phone, status }) {
                                                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                                             </svg>
                                             <input
-                                                id="phone"
-                                                type="tel"
-                                                name="phone"
-                                                value={data.phone}
+                                                id="email"
+                                                type="email"
+                                                name="email"
+                                                value={data.email}
                                                 readOnly
                                                 className="h-11 w-full cursor-not-allowed rounded-xl border border-[#e4dcf7] bg-[#f7f4ff] pl-10 pr-20 text-sm text-[#4c4270] focus:outline-none"
                                             />
@@ -294,9 +294,9 @@ export default function LoginOtp({ phone, status }) {
                                                 Change
                                             </Link>
                                         </div>
-                                        {errors.phone && (
+                                        {errors.email && (
                                             <p className="mt-1.5 text-xs font-medium text-rose-600">
-                                                {errors.phone}
+                                                {errors.email}
                                             </p>
                                         )}
                                     </div>
