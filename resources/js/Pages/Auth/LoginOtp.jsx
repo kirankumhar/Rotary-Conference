@@ -327,7 +327,7 @@ export default function LoginOtp({ email, status }) {
                                             </button>
                                         </div>
 
-                                        <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
+                                        <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
                                             {otpDigits.map((digit, index) => {
                                                 const isFocused =
                                                     focusedIndex === index;
@@ -397,7 +397,7 @@ export default function LoginOtp({ email, status }) {
                                                                     e,
                                                                 )
                                                             }
-                                                            className="h-12 w-full rounded-[10px] bg-white text-center font-mono text-lg font-bold text-[#251e45] caret-[#7c3aed] transition focus:bg-[#faf8ff] focus:outline-none"
+                                                            className="h-12 w-full min-w-0 rounded-[10px] bg-white p-0 text-center font-mono text-base font-bold text-[#251e45] caret-[#7c3aed] transition focus:bg-[#faf8ff] focus:outline-none sm:text-lg"
                                                         />
                                                     </div>
                                                 );

@@ -68,6 +68,53 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                 </div>
             )}
 
+            {/* Hotel Not Required Option */}
+            <button
+                type="button"
+                aria-pressed={!data.hotel_option}
+                onClick={() => setData({ hotel_option: '', hotel_rooms: 0 })}
+                className={`flex w-full items-center justify-between gap-3 rounded-[18px] border-2 px-4 py-3.5 text-left transition ${
+                    !data.hotel_option
+                        ? isLight
+                            ? 'border-[#4c46e5] bg-white shadow-[0_0_0_4px_rgba(124,58,237,0.14)]'
+                            : 'border-[#f2bd48] bg-white/[0.1] shadow-[0_0_0_4px_rgba(242,189,72,0.18)]'
+                        : isLight
+                          ? 'border-[#786ec8]/20 bg-white/85 hover:border-[#4c46e5]/50'
+                          : 'border-white/15 bg-white/[0.06] hover:border-white/30'
+                }`}
+            >
+                <div className="flex items-center gap-3">
+                    <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                            !data.hotel_option
+                                ? isLight
+                                    ? 'border-[#4c46e5] bg-[#4c46e5] text-white'
+                                    : 'border-[#f2bd48] bg-[#f2bd48] text-[#081230]'
+                                : isLight
+                                  ? 'border-slate-300'
+                                  : 'border-white/30'
+                        }`}
+                    >
+                        {!data.hotel_option && (
+                            <span className="h-2 w-2 rounded-full bg-current" />
+                        )}
+                    </span>
+                    <div>
+                        <b className="block text-sm font-bold">Hotel not required</b>
+                        <small className={isLight ? 'text-xs text-[#6b6f93]' : 'text-xs text-[#a4abd0]'}>
+                            I do not need accommodation / will arrange my own stay
+                        </small>
+                    </div>
+                </div>
+                <span
+                    className={`shrink-0 text-sm font-bold ${
+                        isLight ? 'text-emerald-700' : 'text-[#34d399]'
+                    }`}
+                >
+                    ₹0
+                </span>
+            </button>
+
             {/* Hotel Cards Grid matching Cloud 9 Registration Form.html */}
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                 {hotels.map((hotel, idx) => {
@@ -195,7 +242,7 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                     }`}
                 >
                     <span className={isLight ? 'text-[#6b6f93]' : 'text-[#a4abd0]'}>
-                        Hotel ({selectedHotel ? `${selectedHotel.name} × ${roomsCount}` : 'None'})
+                        Hotel ({selectedHotel ? `${selectedHotel.name} × ${roomsCount}` : 'Hotel not required'})
                     </span>
                     <b>{formatInrAmount(hotelAmount)}</b>
                 </div>
