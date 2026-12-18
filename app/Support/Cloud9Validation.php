@@ -7,8 +7,8 @@ use Carbon\Carbon;
 class Cloud9Validation
 {
     public const NAME_REGEX = '/^[\p{L}\p{M}]+(?:[ .][\p{L}\p{M}]+)*\.?$/u';
-    public const ORG_REGEX = '/^[\p{L}\p{M}0-9]+(?:[ .&\-][\p{L}\p{M}0-9]+)*$/u';
-    public const DESIGNATION_REGEX = '/^[\p{L}\p{M}0-9]+(?:[ .,&\-\/][\p{L}\p{M}0-9]+)*$/u';
+    public const ORG_REGEX = '/^[\p{L}\p{M}0-9]+(?:[ .,&\-()]+[\p{L}\p{M}0-9]+)*\)?$/u';
+    public const DESIGNATION_REGEX = '/^[\p{L}\p{M}0-9]+(?:[ .,&\-\/()]+[\p{L}\p{M}0-9]+)*\)?$/u';
     public const PHONE_REGEX = '/^[6-9][0-9]{9}$/';
     public const UNSAFE_REGEX = '/(<|>|<\/|javascript:|vbscript:|data:|on\w+\s*=|--|;|\/\*|\*\/|`|\$\(|\$\{|&#|%3c|%3e|\||\{|\})/i';
 
