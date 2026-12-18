@@ -10,9 +10,16 @@ export default function StepPricing({ registration, cloud9, isLight = true, onGo
     const hasSpouse = guests.some((g) => g.guest_type === 'spouse' || g.relationship === 'Spouse');
     const children = guests.filter((g) => g.guest_type === 'child' || g.relationship === 'Child');
 
+    const defaultRegType =
+        registration.participant_type === 'non_rotarian' && !hasSpouse
+            ? 'non_rotarian_guest'
+            : hasSpouse
+              ? 'rotarian_spouse'
+              : 'rotarian';
+
     const { data, post, processing, errors } = useForm({
         pricing_phase: registration.pricing_phase || 'goa_launch',
-        registration_type: hasSpouse ? 'rotarian_spouse' : 'rotarian',
+        registration_type: defaultRegType,
     });
 
     const selectedTypeObj = useMemo(
@@ -51,6 +58,25 @@ export default function StepPricing({ registration, cloud9, isLight = true, onGo
 
     const childrenTotal = childrenBreakdown.reduce((sum, item) => sum + item.fee, 0);
     const totalRegistrationCharge = primaryFee + childrenTotal;
+
+    const activeTypeKeys = useMemo(() => {
+        const keys = new Set([data.registration_type]);
+        children.forEach((child) => {
+            const age = ageOnCutoff(child.date_of_birth);
+            if (age !== null && age > 12) {
+                keys.add('rotarian');
+            } else if (age !== null && age >= 5) {
+                keys.add('child_5_12');
+            } else {
+                keys.add('child_up_to_5');
+            }
+        });
+        guests.forEach((g) => {
+            if (g.guest_type === 'rotaract') keys.add('rotaractor');
+            if (g.guest_type === 'non_rotarian') keys.add('non_rotarian_guest');
+        });
+        return keys;
+    }, [data.registration_type, children, guests]);
 
     const submit = (e) => {
         e.preventDefault();
@@ -131,7 +157,7 @@ export default function StepPricing({ registration, cloud9, isLight = true, onGo
                     </thead>
                     <tbody className="divide-y divide-slate-200 bg-white">
                         {types.map((type) => {
-                            const selected = data.registration_type === type.key;
+                            const selected = activeTypeKeys.has(type.key);
                             return (
                                 <tr
                                     key={type.key}
