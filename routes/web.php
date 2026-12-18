@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\HotelController as AdminHotelController;
 use App\Http\Controllers\Admin\PricingController as AdminPricingController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NttAtomPaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Models\Registration;
@@ -67,6 +68,13 @@ Route::middleware(['auth', 'verified'])->prefix('registration')->name('registrat
     Route::post('/final-submit', [RegistrationController::class, 'finalSubmit'])->name('final-submit');
     Route::get('/confirmation-pdf', [RegistrationController::class, 'downloadConfirmationPdf'])->name('confirmation-pdf');
 });
+
+Route::middleware(['auth', 'verified'])->prefix('payments/ntt-atom')->name('ntt-atom.')->group(function () {
+    Route::post('/initiate', [NttAtomPaymentController::class, 'initiate'])->name('initiate');
+    Route::post('/simulate', [NttAtomPaymentController::class, 'simulate'])->name('simulate');
+});
+
+Route::post('/payments/ntt-atom/callback', [NttAtomPaymentController::class, 'callback'])->name('ntt-atom.callback');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
