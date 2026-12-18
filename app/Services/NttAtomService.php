@@ -138,6 +138,9 @@ class NttAtomService
 
         $decryptedJson = $rawEncResp ? $this->aes->decrypt((string) $rawEncResp, $responseKey) : $body;
         $decoded = json_decode($decryptedJson, true);
+        $respDetails = is_array($decoded) ? ($decoded['responseDetails'] ?? []) : [];
+        $respCode = $respDetails['statusCode'] ?? $respDetails['txnStatusCode'] ?? null;
+        $respMessage = $respDetails['message'] ?? $respDetails['txnDescription'] ?? null;
 
         PaymentLog::create([
             'payment_id' => $payment->id,
@@ -146,18 +149,18 @@ class NttAtomService
             'http_status' => $response->status(),
             'ip_address' => $ip,
             'processed' => is_array($decoded) && isset($decoded['atomTokenId']),
-            'error_message' => is_array($decoded) ? ($decoded['responseDetails']['message'] ?? null) : 'Invalid gateway response',
+            'error_message' => is_array($decoded) ? $respMessage : 'Invalid gateway response',
         ]);
 
         $atomTokenId = $decoded['atomTokenId'] ?? null;
         if (! $response->successful() || ! $atomTokenId) {
             $payment->update([
                 'status' => 'failed',
-                'gateway_response_code' => $decoded['responseDetails']['statusCode'] ?? 'AUTH_FAILED',
-                'gateway_response_message' => $decoded['responseDetails']['message'] ?? 'Unable to initialize payment gateway.',
+                'gateway_response_code' => $respCode ?? 'AUTH_FAILED',
+                'gateway_response_message' => $respMessage ?? 'Unable to initialize payment gateway.',
             ]);
 
-            throw new RuntimeException($decoded['responseDetails']['message'] ?? 'Unable to initialize NTT ATOM payment.');
+            throw new RuntimeException($respMessage ?? 'Unable to initialize NTT ATOM payment.');
         }
 
         $payment->update([
@@ -167,6 +170,7 @@ class NttAtomService
 
         return [
             'mode' => 'atom',
+            'atomEnv' => config('services.ntt_atom.mode') === 'production' ? 'prod' : 'uat',
             'paymentId' => $payment->id,
             'merchantTxnId' => $merchantTxnId,
             'atomTokenId' => (string) $atomTokenId,
@@ -200,8 +204,8 @@ class NttAtomService
         $atomTxnId = (string) ($instrument['payDetails']['atomTxnId'] ?? '');
         $amount = round((float) ($instrument['payDetails']['amount'] ?? 0), 2);
         $currency = strtoupper((string) ($instrument['payDetails']['txnCurrency'] ?? ''));
-        $statusCode = (string) ($instrument['responseDetails']['statusCode'] ?? '');
-        $statusMsg = (string) ($instrument['responseDetails']['message'] ?? '');
+        $statusCode = (string) ($instrument['responseDetails']['statusCode'] ?? $instrument['responseDetails']['txnStatusCode'] ?? '');
+        $statusMsg = (string) ($instrument['responseDetails']['message'] ?? $instrument['responseDetails']['txnDescription'] ?? '');
         $mode = (string) ($instrument['payModeSpecificData']['subChannel'][0] ?? ($instrument['payModeSpecificData']['payMode'] ?? ''));
         $bankRef = (string) ($instrument['payModeSpecificData']['bankDetails']['bankTxnId'] ?? '');
 

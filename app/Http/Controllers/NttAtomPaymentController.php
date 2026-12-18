@@ -21,9 +21,9 @@ class NttAtomPaymentController extends Controller
         $user = $request->user();
         $registration = $user->registration;
 
-        if (! $registration) {
+        if (! $registration || ! $registration->registration_type) {
             return response()->json([
-                'message' => 'Please complete your registration details first.',
+                'message' => 'Please complete your registration details and pricing selection first.',
             ], 422);
         }
 
@@ -55,7 +55,7 @@ class NttAtomPaymentController extends Controller
 
         if ($encData === '') {
             return redirect()
-                ->route('registration.index', ['step' => 5])
+                ->route('registration.index', ['step' => 5, 'payment_status' => 'cancelled'])
                 ->with('status', 'Payment response was empty or cancelled.');
         }
 
@@ -64,16 +64,16 @@ class NttAtomPaymentController extends Controller
 
             if ($payment->status === 'success') {
                 return redirect()
-                    ->route('registration.index', ['step' => 5])
+                    ->route('registration.index', ['step' => 5, 'payment_status' => 'success'])
                     ->with('status', 'Payment verified & successful! Your registration is confirmed.');
             }
 
             return redirect()
-                ->route('registration.index', ['step' => 5])
+                ->route('registration.index', ['step' => 5, 'payment_status' => 'failed'])
                 ->with('status', 'Payment failed: '.($payment->gateway_response_message ?: 'Please try again.'));
         } catch (Throwable $e) {
             return redirect()
-                ->route('registration.index', ['step' => 5])
+                ->route('registration.index', ['step' => 5, 'payment_status' => 'error'])
                 ->with('status', 'Payment verification error: '.$e->getMessage());
         }
     }
