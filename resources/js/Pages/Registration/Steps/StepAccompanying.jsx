@@ -1,3 +1,4 @@
+import DesignationSelect from '@/Components/DesignationSelect';
 import InputError from '@/Components/InputError';
 import { MEAL_OPTIONS, RX, ageOnCutoff, cleanText, filterLiveName, filterLivePhone, normPhone, validatePhoneField, validateTextField } from '@/Utils/cloud9Validation';
 import { useForm } from '@inertiajs/react';
@@ -374,19 +375,15 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                             Designation 2027-28 <span className="text-rose-500">*</span>
                                         </label>
-                                        <input
-                                            type="text"
-                                            maxLength={60}
+                                        <DesignationSelect
                                             value={data.spouse.designation_2027_28}
-                                            onChange={(e) => {
+                                            onChange={(val) => {
                                                 setData('spouse', {
                                                     ...data.spouse,
-                                                    designation_2027_28: e.target.value,
+                                                    designation_2027_28: val,
                                                 });
                                                 clearFieldError('spouse.designation_2027_28');
                                             }}
-                                            placeholder="e.g. Member"
-                                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                         />
                                         <InputError message={mergedErrors['spouse.designation_2027_28']} className="mt-1" />
                                     </div>
