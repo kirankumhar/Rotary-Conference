@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        $middleware->validateCsrfTokens(except: [
+            'payments/ntt-atom/callback',
+        ]);
+
         $middleware->redirectGuestsTo(fn ($request) => $request->is('admin') || $request->is('admin/*')
             ? route('admin.login')
             : route('login')

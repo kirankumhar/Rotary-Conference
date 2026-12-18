@@ -1,0 +1,355 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Payment;
+use App\Models\PaymentLog;
+use App\Models\Registration;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+class NttAtomService
+{
+    public function __construct(
+        private readonly AtomAes $aes,
+    ) {
+    }
+
+    /**
+     * Initiate an NTT ATOM payment attempt (or UAT test simulator if password is not configured).
+     *
+     * @return array<string, mixed>
+     */
+    public function initiate(Registration $registration, User $user, string $returnUrl, string $ip): array
+    {
+        $registration->recalculateTotal();
+        $registration->refresh();
+
+        $amount = round((float) $registration->total_amount, 2);
+        if ($amount <= 0) {
+            throw new RuntimeException('Total payable amount must be greater than zero.');
+        }
+
+        $mid = (string) config('services.ntt_atom.mid');
+        $password = (string) config('services.ntt_atom.password');
+        $requestKey = (string) config('services.ntt_atom.request_key');
+        $responseKey = (string) config('services.ntt_atom.response_key');
+        $authUrl = (string) config('services.ntt_atom.auth_url');
+        $checkoutJs = (string) config('services.ntt_atom.checkout_js');
+        $useSimulator = $password === '' && (bool) config('services.ntt_atom.simulator', true);
+
+        $merchantTxnId = 'C9-'.$registration->id.'-'.now()->format('YmdHis').'-'.strtoupper(Str::random(4));
+        $txnDate = now()->format('Y-m-d H:i:s');
+
+        $payment = Payment::create([
+            'registration_id' => $registration->id,
+            'merchant_txn_id' => $merchantTxnId,
+            'gateway_name' => 'NTT_ATOM',
+            'currency' => 'INR',
+            'amount' => $amount,
+            'method' => 'ntt_atom',
+            'status' => 'initiated',
+            'initiated_at' => now(),
+        ]);
+
+        $custEmail = $user->email ?: 'delegate@rotarycloud9.in';
+        $custMobile = $registration->whatsapp ?: ($user->phone ?: '9999999999');
+
+        $sanitizedPayload = [
+            'payInstrument' => [
+                'headDetails' => [
+                    'version' => 'OTSv1.1',
+                    'api' => 'AUTH',
+                    'platform' => 'FLASH',
+                ],
+                'merchDetails' => [
+                    'merchId' => $mid,
+                    'userId' => '',
+                    'password' => '***REDACTED***',
+                    'merchTxnId' => $merchantTxnId,
+                    'merchTxnDate' => $txnDate,
+                ],
+                'payDetails' => [
+                    'amount' => number_format($amount, 2, '.', ''),
+                    'product' => 'NSE',
+                    'custAccNo' => '213232323',
+                    'txnCurrency' => 'INR',
+                ],
+                'custDetails' => [
+                    'custEmail' => $custEmail,
+                    'custMobile' => $custMobile,
+                ],
+                'extras' => [
+                    'udf1' => (string) ($registration->registration_code ?? $registration->id),
+                    'udf2' => (string) $registration->registration_type,
+                    'udf3' => (string) $registration->pricing_phase,
+                    'udf4' => '',
+                    'udf5' => '',
+                ],
+            ],
+        ];
+
+        PaymentLog::create([
+            'payment_id' => $payment->id,
+            'event_type' => 'token_request',
+            'request_payload' => json_encode($sanitizedPayload, JSON_UNESCAPED_SLASHES),
+            'ip_address' => $ip,
+            'processed' => true,
+        ]);
+
+        if ($useSimulator) {
+            $simToken = 'SIM-ATOM-'.strtoupper(Str::random(12));
+            $payment->update([
+                'atom_token_id' => $simToken,
+                'status' => 'pending',
+            ]);
+
+            return [
+                'mode' => 'simulator',
+                'paymentId' => $payment->id,
+                'merchantTxnId' => $merchantTxnId,
+                'atomTokenId' => $simToken,
+                'merchId' => $mid,
+                'amount' => number_format($amount, 2, '.', ''),
+                'custEmail' => $custEmail,
+                'custMobile' => $custMobile,
+                'returnUrl' => $returnUrl,
+            ];
+        }
+
+        $actualPayload = $sanitizedPayload;
+        $actualPayload['payInstrument']['merchDetails']['password'] = $password;
+
+        $encData = $this->aes->encrypt((string) json_encode($actualPayload), $requestKey);
+
+        $response = Http::asForm()
+            ->timeout(20)
+            ->post($authUrl, [
+                'encData' => $encData,
+                'merchId' => $mid,
+            ]);
+
+        $body = $response->body();
+        parse_str($body, $parsedQuery);
+        $rawEncResp = $parsedQuery['encData'] ?? null;
+
+        $decryptedJson = $rawEncResp ? $this->aes->decrypt((string) $rawEncResp, $responseKey) : $body;
+        $decoded = json_decode($decryptedJson, true);
+
+        PaymentLog::create([
+            'payment_id' => $payment->id,
+            'event_type' => 'token_response',
+            'response_payload' => $decryptedJson,
+            'http_status' => $response->status(),
+            'ip_address' => $ip,
+            'processed' => is_array($decoded) && isset($decoded['atomTokenId']),
+            'error_message' => is_array($decoded) ? ($decoded['responseDetails']['message'] ?? null) : 'Invalid gateway response',
+        ]);
+
+        $atomTokenId = $decoded['atomTokenId'] ?? null;
+        if (! $response->successful() || ! $atomTokenId) {
+            $payment->update([
+                'status' => 'failed',
+                'gateway_response_code' => $decoded['responseDetails']['statusCode'] ?? 'AUTH_FAILED',
+                'gateway_response_message' => $decoded['responseDetails']['message'] ?? 'Unable to initialize payment gateway.',
+            ]);
+
+            throw new RuntimeException($decoded['responseDetails']['message'] ?? 'Unable to initialize NTT ATOM payment.');
+        }
+
+        $payment->update([
+            'atom_token_id' => (string) $atomTokenId,
+            'status' => 'pending',
+        ]);
+
+        return [
+            'mode' => 'atom',
+            'paymentId' => $payment->id,
+            'merchantTxnId' => $merchantTxnId,
+            'atomTokenId' => (string) $atomTokenId,
+            'merchId' => $mid,
+            'amount' => number_format($amount, 2, '.', ''),
+            'custEmail' => $custEmail,
+            'custMobile' => $custMobile,
+            'returnUrl' => $returnUrl,
+            'checkoutJs' => $checkoutJs,
+        ];
+    }
+
+    /**
+     * Decrypt, validate, and atomically record NTT ATOM callback response.
+     */
+    public function handleCallback(string $encData, string $ip): Payment
+    {
+        $responseKey = (string) config('services.ntt_atom.response_key');
+        $expectedMid = (string) config('services.ntt_atom.mid');
+
+        $decrypted = $this->aes->decrypt($encData, $responseKey);
+        $decoded = json_decode($decrypted, true);
+
+        if (! is_array($decoded) || ! isset($decoded['payInstrument'])) {
+            throw new RuntimeException('Invalid or tampered payment response.');
+        }
+
+        $instrument = $decoded['payInstrument'];
+        $merchTxnId = (string) ($instrument['merchDetails']['merchTxnId'] ?? '');
+        $mid = (string) ($instrument['merchDetails']['merchId'] ?? '');
+        $atomTxnId = (string) ($instrument['payDetails']['atomTxnId'] ?? '');
+        $amount = round((float) ($instrument['payDetails']['amount'] ?? 0), 2);
+        $currency = strtoupper((string) ($instrument['payDetails']['txnCurrency'] ?? ''));
+        $statusCode = (string) ($instrument['responseDetails']['statusCode'] ?? '');
+        $statusMsg = (string) ($instrument['responseDetails']['message'] ?? '');
+        $mode = (string) ($instrument['payModeSpecificData']['subChannel'][0] ?? ($instrument['payModeSpecificData']['payMode'] ?? ''));
+        $bankRef = (string) ($instrument['payModeSpecificData']['bankDetails']['bankTxnId'] ?? '');
+
+        return DB::transaction(function () use (
+            $merchTxnId,
+            $mid,
+            $expectedMid,
+            $atomTxnId,
+            $amount,
+            $currency,
+            $statusCode,
+            $statusMsg,
+            $mode,
+            $bankRef,
+            $decrypted,
+            $ip
+        ) {
+            $payment = Payment::where('merchant_txn_id', $merchTxnId)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $payment) {
+                throw new RuntimeException('Matching payment transaction not found.');
+            }
+
+            PaymentLog::create([
+                'payment_id' => $payment->id,
+                'event_type' => 'checkout_callback',
+                'response_payload' => $decrypted,
+                'http_status' => 200,
+                'ip_address' => $ip,
+                'processed' => true,
+            ]);
+
+            if ($payment->status === 'success') {
+                return $payment;
+            }
+
+            $isSuccess = $statusCode === 'OTS0000'
+                && $mid === $expectedMid
+                && $currency === 'INR'
+                && abs($amount - round((float) $payment->amount, 2)) < 0.01
+                && $atomTxnId !== '';
+
+            if ($isSuccess) {
+                $this->markPaymentSucceeded($payment, $atomTxnId, $mode, $bankRef, $statusCode, $statusMsg);
+            } else {
+                $payment->update([
+                    'gateway_txn_id' => $atomTxnId ?: null,
+                    'payment_mode' => $mode ?: null,
+                    'gateway_reference' => $bankRef ?: null,
+                    'gateway_response_code' => $statusCode ?: 'FAILED',
+                    'gateway_response_message' => $statusMsg ?: 'Payment was not successful.',
+                    'status' => $statusCode === 'OTS0002' ? 'cancelled' : 'failed',
+                ]);
+            }
+
+            return $payment->fresh();
+        });
+    }
+
+    /**
+     * Complete or fail a simulated UAT payment (only when simulator is active).
+     */
+    public function handleSimulation(Payment $payment, string $outcome, string $ip): Payment
+    {
+        return DB::transaction(function () use ($payment, $outcome, $ip) {
+            $locked = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === 'success') {
+                return $locked;
+            }
+
+            $simTxnId = 'SIM-TXN-'.strtoupper(Str::random(10));
+            $isSuccess = $outcome === 'success';
+
+            PaymentLog::create([
+                'payment_id' => $locked->id,
+                'event_type' => 'checkout_callback',
+                'response_payload' => json_encode([
+                    'simulated' => true,
+                    'outcome' => $outcome,
+                    'merchantTxnId' => $locked->merchant_txn_id,
+                    'gatewayTxnId' => $simTxnId,
+                    'amount' => $locked->amount,
+                    'currency' => 'INR',
+                ]),
+                'http_status' => 200,
+                'ip_address' => $ip,
+                'processed' => true,
+            ]);
+
+            if ($isSuccess) {
+                $this->markPaymentSucceeded(
+                    $locked,
+                    $simTxnId,
+                    'UPI',
+                    'SIM-UTR-'.strtoupper(Str::random(8)),
+                    'OTS0000',
+                    'Simulated UAT payment successful',
+                );
+            } else {
+                $locked->update([
+                    'gateway_txn_id' => $simTxnId,
+                    'gateway_response_code' => 'OTS0001',
+                    'gateway_response_message' => 'Simulated UAT payment failed by tester',
+                    'status' => 'failed',
+                ]);
+            }
+
+            return $locked->fresh();
+        });
+    }
+
+    private function markPaymentSucceeded(
+        Payment $payment,
+        string $gatewayTxnId,
+        string $mode,
+        string $bankRef,
+        string $code,
+        string $message
+    ): void {
+        $now = now();
+
+        $payment->update([
+            'gateway_txn_id' => $gatewayTxnId,
+            'payment_mode' => $mode ?: 'ONLINE',
+            'gateway_reference' => $bankRef ?: $gatewayTxnId,
+            'gateway_response_code' => $code,
+            'gateway_response_message' => $message,
+            'status' => 'success',
+            'paid_at' => $now,
+            'verified_at' => $now,
+        ]);
+
+        $registration = $payment->registration;
+        $regCode = $registration->registration_code
+            ?? 'RC-2028-'.str_pad((string) $registration->id, 4, '0', STR_PAD_LEFT);
+
+        $registration->update([
+            'registration_code' => $regCode,
+            'currency' => 'INR',
+            'payment_option' => 'pay_now',
+            'payment_status' => 'paid',
+            'status' => 'confirmed',
+            'confirmed_at' => $registration->confirmed_at ?? $now,
+            'final_submitted_at' => $registration->final_submitted_at ?? $now,
+            'current_step' => max((int) $registration->current_step, 5),
+        ]);
+    }
+}
