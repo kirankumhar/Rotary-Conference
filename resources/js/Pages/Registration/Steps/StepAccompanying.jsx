@@ -1,3 +1,4 @@
+import ClubSelect from '@/Components/ClubSelect';
 import DesignationSelect from '@/Components/DesignationSelect';
 import InputError from '@/Components/InputError';
 import { MEAL_OPTIONS, RX, ageOnCutoff, cleanText, filterLiveName, filterLivePhone, normPhone, validatePhoneField, validateTextField } from '@/Utils/cloud9Validation';
@@ -354,19 +355,15 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                                             Club <span className="text-rose-500">*</span>
                                         </label>
-                                        <input
-                                            type="text"
-                                            maxLength={100}
+                                        <ClubSelect
                                             value={data.spouse.club}
-                                            onChange={(e) => {
+                                            onChange={(val) => {
                                                 setData('spouse', {
                                                     ...data.spouse,
-                                                    club: e.target.value,
+                                                    club: val,
                                                 });
                                                 clearFieldError('spouse.club');
                                             }}
-                                            placeholder="Rotary Club name"
-                                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                                         />
                                         <InputError message={mergedErrors['spouse.club']} className="mt-1" />
                                     </div>
