@@ -2,14 +2,18 @@
 
 namespace App\Services;
 
+use App\Mail\RegistrationFinalSubmittedMail;
 use App\Models\Payment;
 use App\Models\PaymentLog;
 use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 class NttAtomService
 {
@@ -351,5 +355,19 @@ class NttAtomService
             'final_submitted_at' => $registration->final_submitted_at ?? $now,
             'current_step' => max((int) $registration->current_step, 5),
         ]);
+
+        $registrationId = $registration->id;
+        DB::afterCommit(function () use ($registrationId) {
+            try {
+                $reg = Registration::with(['user', 'guests', 'sessions'])->find($registrationId);
+                if ($reg && $reg->user?->email) {
+                    Mail::to($reg->user->email)->send(new RegistrationFinalSubmittedMail($reg));
+                }
+            } catch (Throwable $e) {
+                Log::warning('Failed to send registration confirmation email: '.$e->getMessage(), [
+                    'registration_id' => $registrationId,
+                ]);
+            }
+        });
     }
 }
