@@ -2,6 +2,7 @@ import DelegateHubLayout from '@/Layouts/DelegateHubLayout';
 import { formatInrAmount } from '@/Utils/cloud9Validation';
 import { Head, router, usePage } from '@inertiajs/react';
 import StepAccompanying from './Steps/StepAccompanying';
+import StepPayment from './Steps/StepPayment';
 import StepPersonalDetails from './Steps/StepPersonalDetails';
 import StepPricing from './Steps/StepPricing';
 import StepSelectHotel from './Steps/StepSelectHotel';
@@ -11,6 +12,7 @@ const STEPS = [
     { id: 2, title: 'Accompanying' },
     { id: 3, title: 'Pricing' },
     { id: 4, title: 'Select Hotel' },
+    { id: 5, title: 'Payment' },
 ];
 
 export default function RegistrationIndex({
@@ -39,7 +41,7 @@ export default function RegistrationIndex({
                 active="registration"
                 title="Cloud 9 Registration"
                 subtitle="Rotary District Conference 2028 · 7–9 Jan 2028 · Birla Auditorium, Jaipur"
-                registrationStep={Math.min(4, registration.current_step)}
+                registrationStep={Math.min(5, registration.current_step)}
                 isConfirmed={registration.status !== 'draft'}
                 headerActions={
                     <span className="rounded-full border border-[#e8a817]/40 bg-[#e8a817]/15 px-3.5 py-1.5 text-xs font-bold text-[#b45309] dark:text-[#f2bd48]">
@@ -57,7 +59,7 @@ export default function RegistrationIndex({
                             }`}
                         >
                             <span>
-                                <strong>Step {activeStep} of 4 · Easy Registration:</strong> Your progress is saved automatically when you click Next. You can go back to any previous step anytime.
+                                <strong>Step {activeStep} of 5 · Easy Registration:</strong> Your progress is saved automatically when you click Next. You can go back to any previous step anytime.
                             </span>
                         </div>
 
@@ -73,10 +75,10 @@ export default function RegistrationIndex({
                             </div>
                         )}
 
-                        {/* Horizontal 4-Step Glassmorphic Stepper */}
+                        {/* Horizontal 5-Step Glassmorphic Stepper */}
                         <ol
                             aria-label="Registration steps"
-                            className={`grid w-full min-w-0 grid-cols-4 gap-1.5 rounded-[20px] border p-2 backdrop-blur-xl sm:gap-2.5 sm:p-3.5 ${
+                            className={`grid w-full min-w-0 grid-cols-5 gap-1.5 rounded-[20px] border p-2 backdrop-blur-xl sm:gap-2.5 sm:p-3.5 ${
                                 isLight
                                     ? 'border-white/90 bg-white/65 shadow-[0_10px_40px_rgba(80,60,160,0.12)]'
                                     : 'border-white/15 bg-white/[0.07] shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
@@ -172,6 +174,13 @@ export default function RegistrationIndex({
                                 <StepSelectHotel
                                     registration={registration}
                                     cloud9={cloud9}
+                                    isLight={isLight}
+                                    onGoToStep={goToStep}
+                                />
+                            )}
+                            {activeStep === 5 && (
+                                <StepPayment
+                                    registration={registration}
                                     isLight={isLight}
                                     onGoToStep={goToStep}
                                 />

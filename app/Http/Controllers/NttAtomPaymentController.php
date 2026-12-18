@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Payment;
+use App\Services\NttAtomService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Throwable;
+
+class NttAtomPaymentController extends Controller
+{
+    public function __construct(
+        private readonly NttAtomService $atomService,
+    ) {
+    }
+
+    public function initiate(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $registration = $user->registration;
+
+        if (! $registration) {
+            return response()->json([
+                'message' => 'Please complete your registration details first.',
+            ], 422);
+        }
+
+        if ($registration->payment_status === 'paid') {
+            return response()->json([
+                'message' => 'This registration has already been paid.',
+            ], 422);
+        }
+
+        try {
+            $payload = $this->atomService->initiate(
+                $registration,
+                $user,
+                route('ntt-atom.callback'),
+                (string) $request->ip(),
+            );
+
+            return response()->json($payload);
+        } catch (Throwable $e) {
+            return response()->json([
+                'message' => $e->getMessage() ?: 'Unable to initiate payment.',
+            ], 422);
+        }
+    }
+
+    public function callback(Request $request): RedirectResponse
+    {
+        $encData = (string) $request->input('encData', '');
+
+        if ($encData === '') {
+            return redirect()
+                ->route('registration.index', ['step' => 5])
+                ->with('status', 'Payment response was empty or cancelled.');
+        }
+
+        try {
+            $payment = $this->atomService->handleCallback($encData, (string) $request->ip());
+
+            if ($payment->status === 'success') {
+                return redirect()
+                    ->route('registration.index', ['step' => 5])
+                    ->with('status', 'Payment verified & successful! Your registration is confirmed.');
+            }
+
+            return redirect()
+                ->route('registration.index', ['step' => 5])
+                ->with('status', 'Payment failed: '.($payment->gateway_response_message ?: 'Please try again.'));
+        } catch (Throwable $e) {
+            return redirect()
+                ->route('registration.index', ['step' => 5])
+                ->with('status', 'Payment verification error: '.$e->getMessage());
+        }
+    }
+
+    public function simulate(Request $request): RedirectResponse
+    {
+        $password = (string) config('services.ntt_atom.password');
+        $simulatorEnabled = $password === '' && (bool) config('services.ntt_atom.simulator', true);
+
+        if (! $simulatorEnabled) {
+            abort(403, 'Payment simulator is disabled.');
+        }
+
+        $validated = $request->validate([
+            'payment_id' => ['required', 'integer', 'exists:payments,id'],
+            'outcome' => ['required', 'in:success,failed'],
+        ]);
+
+        $payment = Payment::where('id', $validated['payment_id'])
+            ->whereHas('registration', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->firstOrFail();
+
+        $updated = $this->atomService->handleSimulation(
+            $payment,
+            $validated['outcome'],
+            (string) $request->ip(),
+        );
+
+        return redirect()
+            ->route('registration.index', ['step' => 5])
+            ->with(
+                'status',
+                $updated->status === 'success'
+                    ? 'Test payment successful! Your registration is confirmed.'
+                    : 'Test payment marked as failed. You can retry anytime.',
+            );
+    }
+}

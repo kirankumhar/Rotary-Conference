@@ -50,9 +50,9 @@ class RegistrationController extends Controller
         $registration->load(['guests', 'sessions', 'payments']);
 
         $requestedStep = (int) $request->query('step', $registration->current_step);
-        $maxStep = min(4, max(1, (int) $registration->current_step));
+        $maxStep = min(5, max(1, (int) $registration->current_step));
         $activeStep = $registration->final_submitted_at !== null
-            ? 4
+            ? 5
             : max(1, min($requestedStep, $maxStep));
 
         $conferenceSessions = ConferenceSession::where('is_active', true)
@@ -567,14 +567,14 @@ class RegistrationController extends Controller
             'hotel_option' => $hotelKey,
             'hotel_rooms' => $rooms,
             'hotel_amount' => $hotelAmount,
-            'current_step' => max($registration->current_step, 4),
+            'current_step' => max($registration->current_step, 5),
         ]);
 
         $registration->recalculateTotal();
 
         return redirect()
-            ->route('registration.index', ['step' => 4])
-            ->with('status', 'Hotel selection saved. All 4 steps are complete!');
+            ->route('registration.index', ['step' => 5])
+            ->with('status', 'Hotel selection saved. Proceed to complete your payment.');
     }
 
     /**
