@@ -1,3 +1,4 @@
+import ClubSelect from '@/Components/ClubSelect';
 import DesignationSelect from '@/Components/DesignationSelect';
 import InputError from '@/Components/InputError';
 import { MEAL_OPTIONS, RX, cleanText, filterLiveName, filterLivePhone, normPhone, validatePhoneField, validateTextField } from '@/Utils/cloud9Validation';
@@ -307,19 +308,15 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             >
                                 Club <span className="text-rose-500">*</span>
                             </label>
-                            <input
+                            <ClubSelect
                                 id="club"
-                                type="text"
-                                maxLength={100}
-                                aria-required="true"
-                                aria-describedby={mergedErrors.club ? 'club_err' : undefined}
+                                ariaRequired
+                                ariaDescribedBy={mergedErrors.club ? 'club_err' : undefined}
                                 value={data.club}
-                                onChange={(e) => {
-                                    setData('club', e.target.value);
+                                onChange={(val) => {
+                                    setData('club', val);
                                     clearFieldError('club');
                                 }}
-                                placeholder="Rotary Club name"
-                                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                             />
                             <InputError id="club_err" message={mergedErrors.club} className="mt-1" />
                         </div>
