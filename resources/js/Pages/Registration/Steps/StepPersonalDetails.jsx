@@ -1,3 +1,4 @@
+import DesignationSelect from '@/Components/DesignationSelect';
 import InputError from '@/Components/InputError';
 import { MEAL_OPTIONS, RX, cleanText, filterLiveName, filterLivePhone, normPhone, validatePhoneField, validateTextField } from '@/Utils/cloud9Validation';
 import { useForm } from '@inertiajs/react';
@@ -330,19 +331,19 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             >
                                 Designation 2027-28 <span className="text-rose-500">*</span>
                             </label>
-                            <input
+                            <DesignationSelect
                                 id="designation_2027_28"
-                                type="text"
-                                maxLength={60}
-                                aria-required="true"
-                                aria-describedby={mergedErrors.designation_2027_28 ? 'designation_err' : undefined}
+                                ariaRequired
+                                ariaDescribedBy={
+                                    mergedErrors.designation_2027_28
+                                        ? 'designation_err'
+                                        : undefined
+                                }
                                 value={data.designation_2027_28}
-                                onChange={(e) => {
-                                    setData('designation_2027_28', e.target.value);
+                                onChange={(val) => {
+                                    setData('designation_2027_28', val);
                                     clearFieldError('designation_2027_28');
                                 }}
-                                placeholder="e.g. President, Secretary, Member"
-                                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
                             />
                             <InputError id="designation_err" message={mergedErrors.designation_2027_28} className="mt-1" />
                         </div>
