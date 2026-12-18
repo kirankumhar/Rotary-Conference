@@ -13,8 +13,8 @@ export function formatInrAmount(amount) {
 
 export const RX = {
     name: /^[\p{L}\p{M}]+(?:[ .][\p{L}\p{M}]+)*\.?$/u,
-    org: /^[\p{L}\p{M}0-9]+(?:[ .&\-][\p{L}\p{M}0-9]+)*$/u,
-    desg: /^[\p{L}\p{M}0-9]+(?:[ .,&\-/][\p{L}\p{M}0-9]+)*$/u,
+    org: /^[\p{L}\p{M}0-9]+(?:[ .,&\-()]+[\p{L}\p{M}0-9]+)*\)?$/u,
+    desg: /^[\p{L}\p{M}0-9]+(?:[ .,&\-/()]+[\p{L}\p{M}0-9]+)*\)?$/u,
     phone: /^[6-9][0-9]{9}$/,
     xss: /(<|>|<\/|javascript:|vbscript:|data:|on\w+\s*=|--|;|\/\*|\*\/|`|\$\(|\$\{|&#|%3c|%3e|\||\{|\})/i,
 };
