@@ -480,7 +480,10 @@ class RegistrationController extends Controller
 
         $child5To12Fee = (float) ($types->get('child_5_12')['prices'][$phase] ?? 0);
         $rotarianFee = (float) ($types->get('rotarian')['prices'][$phase] ?? 0);
+        $rotaractorFee = (float) ($types->get('rotaractor')['prices'][$phase] ?? 0);
+        $nonRotarianGuestFee = (float) ($types->get('non_rotarian_guest')['prices'][$phase] ?? 0);
         $childrenTotal = 0.0;
+        $otherGuestsTotal = 0.0;
 
         foreach ($registration->guests()->where('guest_type', 'child')->get() as $child) {
             $childFee = 0.0;
@@ -498,12 +501,18 @@ class RegistrationController extends Controller
             $childrenTotal += $childFee;
         }
 
+        foreach ($registration->guests()->whereIn('guest_type', ['rotaract', 'non_rotarian'])->get() as $guest) {
+            $guestFee = $guest->guest_type === 'rotaract' ? $rotaractorFee : $nonRotarianGuestFee;
+            $guest->update(['fee' => $guestFee]);
+            $otherGuestsTotal += $guestFee;
+        }
+
         $registration->update([
             'currency' => 'INR',
             'pricing_phase' => $phase,
             'registration_type' => $typeKey,
             'base_fee' => $primaryFee,
-            'registration_charge' => $primaryFee + $childrenTotal,
+            'registration_charge' => $primaryFee + $childrenTotal + $otherGuestsTotal,
             'current_step' => max($registration->current_step, 4),
         ]);
 

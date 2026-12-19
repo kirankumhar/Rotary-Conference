@@ -1,5 +1,4 @@
 import DelegateHubLayout from '@/Layouts/DelegateHubLayout';
-import { formatInrAmount } from '@/Utils/cloud9Validation';
 import { Head, router, usePage } from '@inertiajs/react';
 import StepAccompanying from './Steps/StepAccompanying';
 import StepPayment from './Steps/StepPayment';
@@ -43,11 +42,6 @@ export default function RegistrationIndex({
                 subtitle="Rotary District Conference 2028 · 7–9 Jan 2028 · Birla Auditorium, Jaipur"
                 registrationStep={Math.min(5, registration.current_step)}
                 isConfirmed={registration.status !== 'draft'}
-                headerActions={
-                    <span className="rounded-full border border-[#e8a817]/40 bg-[#e8a817]/15 px-3.5 py-1.5 text-xs font-bold text-[#b45309] dark:text-[#f2bd48]">
-                        Total: {formatInrAmount(registration.total_amount)}
-                    </span>
-                }
             >
                 {({ isLight }) => (
                     <>
