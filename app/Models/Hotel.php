@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Hotel extends Model
 {
@@ -13,11 +15,17 @@ class Hotel extends Model
         'key',
         'name',
         'distance',
+        'image_path',
+        'description',
         'per_night_label',
         'total_per_room',
         'total_rooms',
         'sort_order',
         'is_active',
+    ];
+
+    protected $appends = [
+        'image_url',
     ];
 
     protected function casts(): array
@@ -28,5 +36,15 @@ class Hotel extends Model
             'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(HotelImage::class)->orderBy('sort_order')->orderBy('id');
     }
 }
