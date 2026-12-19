@@ -28,7 +28,10 @@ export default function StepPersonalDetails({ registration, user, isLight = true
     });
 
     const mergedErrors = { ...errors, ...clientErrors };
-    const labelColor = isLight ? 'text-slate-700' : 'text-white/85';
+    const labelColor = isLight ? 'text-slate-700' : 'text-white/90';
+    const inputCls = isLight
+        ? 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#5b2d86] focus:outline-none focus:ring-4 focus:ring-[#5b2d86]/10'
+        : 'h-11 w-full rounded-xl border border-white/15 bg-[#15151f] px-3.5 text-sm text-white placeholder:text-white/40 focus:border-[#ec4899] focus:outline-none focus:ring-4 focus:ring-[#ec4899]/20';
 
     // Remove a field's error instead of storing an empty string, otherwise the
     // error summary would render blank bullets for every touched field.
@@ -161,7 +164,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
     return (
         <form onSubmit={submit} className="space-y-5">
             <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#e8a817]">
+                <div className={`text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? 'text-[#9333ea]' : 'text-[#f472b6]'}`}>
                     Step 1 of 4
                 </div>
                 <h2 className="mt-1.5 text-[22px] font-bold tracking-tight">
@@ -212,7 +215,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                                     selected
                                         ? isLight
                                             ? 'border-[#5b2d86] bg-[#5b2d86]/[0.06] text-[#1c1548]'
-                                            : 'border-[#f2bd48] bg-[#f2bd48]/10 text-white'
+                                            : 'border-[#ec4899]/70 bg-gradient-to-br from-[#a855f7]/15 to-[#ec4899]/15 text-white'
                                         : isLight
                                           ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                                           : 'border-white/15 bg-white/[0.05] text-white/80 hover:border-white/30'
@@ -233,7 +236,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                                     className={`mt-0.5 h-4 w-4 shrink-0 cursor-pointer ${
                                         isLight
                                             ? 'accent-[#5b2d86] focus:ring-[#5b2d86]'
-                                            : 'accent-[#f2bd48] focus:ring-[#f2bd48]'
+                                            : 'accent-[#ec4899] focus:ring-[#ec4899]'
                                     }`}
                                 />
                                 <span className="min-w-0 flex-1">
@@ -270,7 +273,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             clearFieldError('full_name');
                         }}
                         placeholder="Enter full name"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                        className={inputCls}
                     />
                     <InputError id="full_name_err" message={mergedErrors.full_name} className="mt-1" />
                 </div>
@@ -294,7 +297,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             clearFieldError('call_name');
                         }}
                         placeholder="Name as on badge"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                        className={inputCls}
                     />
                     <InputError id="call_name_err" message={mergedErrors.call_name} className="mt-1" />
                 </div>
@@ -310,6 +313,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             </label>
                             <ClubSelect
                                 id="club"
+                                isLight={isLight}
                                 ariaRequired
                                 ariaDescribedBy={mergedErrors.club ? 'club_err' : undefined}
                                 value={data.club}
@@ -330,6 +334,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             </label>
                             <DesignationSelect
                                 id="designation_2027_28"
+                                isLight={isLight}
                                 ariaRequired
                                 ariaDescribedBy={
                                     mergedErrors.designation_2027_28
@@ -367,7 +372,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             clearFieldError('whatsapp');
                         }}
                         placeholder="10-digit mobile number"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                        className={inputCls}
                     />
                     <InputError id="whatsapp_err" message={mergedErrors.whatsapp} className="mt-1" />
                 </div>
@@ -391,7 +396,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             clearFieldError('alternate_contact');
                         }}
                         placeholder="Optional 10-digit mobile"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                        className={inputCls}
                     />
                     <InputError id="alt_err" message={mergedErrors.alternate_contact} className="mt-1" />
                 </div>
@@ -404,14 +409,28 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                         type="email"
                         value={user?.email || ''}
                         readOnly
-                        className="h-11 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-600"
+                        className={`h-11 w-full cursor-not-allowed rounded-xl border px-3.5 text-sm ${
+                            isLight
+                                ? 'border-slate-200 bg-slate-50 text-slate-600'
+                                : 'border-white/10 bg-white/[0.04] text-white/60'
+                        }`}
                     />
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:grid-cols-2">
+            <div
+                className={`grid grid-cols-1 gap-4 rounded-2xl border p-4 sm:grid-cols-2 ${
+                    isLight
+                        ? 'border-slate-200/80 bg-slate-50/60'
+                        : 'border-white/10 bg-[#12121a]'
+                }`}
+            >
                 <div>
-                    <label className="mb-2 block text-xs font-semibold text-slate-700">
+                    <label
+                        className={`mb-2 block text-xs font-semibold ${
+                            isLight ? 'text-slate-700' : 'text-white/90'
+                        }`}
+                    >
                         Meal preference <span className="text-rose-500">*</span>
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -422,8 +441,12 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                                 onClick={() => setData('dietary_restriction', option)}
                                 className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
                                     data.dietary_restriction === option
-                                        ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
-                                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                        ? isLight
+                                            ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
+                                            : 'border-[#ec4899]/70 bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow-sm'
+                                        : isLight
+                                          ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                          : 'border-white/15 bg-[#191924] text-white/80 hover:border-white/30 hover:text-white'
                                 }`}
                             >
                                 {option}
@@ -434,7 +457,11 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                 </div>
 
                 <div>
-                    <label className="mb-2 block text-xs font-semibold text-slate-700">
+                    <label
+                        className={`mb-2 block text-xs font-semibold ${
+                            isLight ? 'text-slate-700' : 'text-white/90'
+                        }`}
+                    >
                         First district conference? <span className="text-rose-500">*</span>
                     </label>
                     <div className="flex gap-2">
@@ -448,8 +475,12 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                                 onClick={() => setData('first_district_conference', opt.value)}
                                 className={`rounded-xl border px-5 py-2 text-xs font-semibold transition ${
                                     data.first_district_conference === opt.value
-                                        ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
-                                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                        ? isLight
+                                            ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
+                                            : 'border-[#ec4899]/70 bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow-sm'
+                                        : isLight
+                                          ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                          : 'border-white/15 bg-[#191924] text-white/80 hover:border-white/30 hover:text-white'
                                 }`}
                             >
                                 {opt.label}
@@ -480,7 +511,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             clearFieldError('emergency_contact_name');
                         }}
                         placeholder="Emergency contact person"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                        className={inputCls}
                     />
                     <InputError id="em_name_err" message={mergedErrors.emergency_contact_name} className="mt-1" />
                 </div>
@@ -505,7 +536,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                             clearFieldError('emergency_contact_phone');
                         }}
                         placeholder="10-digit emergency phone"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                        className={inputCls}
                     />
                     <InputError id="em_phone_err" message={mergedErrors.emergency_contact_phone} className="mt-1" />
                 </div>
@@ -522,7 +553,7 @@ export default function StepPersonalDetails({ registration, user, isLight = true
                     className={`inline-flex items-center justify-center rounded-xl px-6 py-3 text-[13px] font-bold shadow-lg transition hover:brightness-105 disabled:opacity-50 ${
                         isLight
                             ? 'bg-gradient-to-br from-[#4c46e5] to-[#7c3aed] text-white shadow-[0_8px_22px_rgba(76,70,229,0.3)]'
-                            : 'bg-gradient-to-br from-[#f2bd48] to-[#2dd4bf] text-[#081230] shadow-[0_8px_22px_rgba(242,189,72,0.3)]'
+                            : 'bg-gradient-to-r from-[#a855f7] via-[#d946ef] to-[#ec4899] text-white shadow-[0_8px_22px_rgba(217,70,239,0.35)]'
                     }`}
                 >
                     {processing ? 'Saving...' : 'Save & continue →'}

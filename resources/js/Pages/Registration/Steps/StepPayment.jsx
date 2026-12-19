@@ -102,7 +102,7 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
     return (
         <div className="space-y-5">
             <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#e8a817]">
+                <div className={`text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? 'text-[#9333ea]' : 'text-[#f472b6]'}`}>
                     Step 5 of 5
                 </div>
                 <h2 className="mt-1.5 text-[22px] font-bold tracking-tight">
@@ -207,7 +207,7 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
                             type="button"
                             disabled={initiating || totalAmount <= 0}
                             onClick={handlePayNow}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f2bd48] via-[#ffd36e] to-[#ffdf8e] px-6 py-3 text-sm font-extrabold text-[#1b113a] shadow-[0_10px_24px_rgba(242,189,72,0.35)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#a855f7] via-[#d946ef] to-[#ec4899] px-6 py-3 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(217,70,239,0.38)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {initiating ? 'Initializing Gateway...' : `Pay ${formatInrAmount(totalAmount)} via NTT ATOM →`}
                         </button>
@@ -245,7 +245,7 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
                                                 ? 'bg-emerald-100 text-emerald-700'
                                                 : p.status === 'failed' || p.status === 'cancelled'
                                                   ? 'bg-rose-100 text-rose-700'
-                                                  : 'bg-amber-100 text-amber-800'
+                                                  : 'bg-fuchsia-100 text-fuchsia-800'
                                         }`}
                                     >
                                         {p.status}
@@ -271,7 +271,7 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
                                 : 'border-white/15 bg-[#0e1d47] text-white'
                         }`}
                     >
-                        <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
+                        <span className="inline-block rounded-full bg-fuchsia-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-fuchsia-800">
                             NTT ATOM UAT Test Simulator
                         </span>
                         <h3 className="mt-2 text-lg font-bold">Simulate Gateway Response</h3>

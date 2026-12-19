@@ -32,7 +32,6 @@ export default function Dashboard({ registration = null }) {
     const { auth, features = {} } = usePage().props;
     const user = auth.user;
     const idCardEnabled = Boolean(features?.id_card_enabled);
-    const firstName = user.name ? user.name.split(' ')[0] : 'Delegate';
 
     const currentStep = registration?.current_step ?? 1;
     const isPaid = registration?.payment_status === 'paid';
@@ -74,7 +73,7 @@ export default function Dashboard({ registration = null }) {
             <Head title="Delegate Hub · Dashboard" />
             <DelegateHubLayout
                 active="dashboard"
-                title={`${getGreeting()}, ${firstName}`}
+                title={getGreeting()}
                 subtitle="Rotary District Conference 2028 · Delegate"
                 showVerifiedBadge
                 registrationStep={currentStep}
@@ -83,14 +82,14 @@ export default function Dashboard({ registration = null }) {
                 {({ isLight }) => {
                     const cardCls = isLight
                         ? 'rounded-[20px] border border-white/95 bg-white/90 p-5 shadow-[0_12px_36px_rgba(124,58,237,0.08)] backdrop-blur-xl'
-                        : 'rounded-[20px] border border-white/15 bg-white/[0.075] p-5 shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl';
+                        : 'rounded-[20px] border border-white/[0.08] bg-[#0c0c12]/92 p-5 shadow-[0_10px_34px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl';
                     const passCardCls = isLight
                         ? 'relative col-span-12 grid grid-cols-1 gap-5 overflow-hidden rounded-[20px] border border-purple-300/40 bg-gradient-to-r from-[#2d1b69] via-[#6d28d9] to-[#c026d3] p-5 text-white shadow-[0_18px_42px_rgba(109,40,217,0.28)] lg:col-span-8 lg:grid-cols-[1fr_auto]'
-                        : 'relative col-span-12 grid grid-cols-1 gap-5 overflow-hidden rounded-[20px] border border-white/15 bg-gradient-to-br from-[#3b5bff]/40 via-[#2dd4bf]/15 to-[#f2bd48]/20 p-5 shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl lg:col-span-8 lg:grid-cols-[1fr_auto]';
+                        : 'relative col-span-12 grid grid-cols-1 gap-5 overflow-hidden rounded-[20px] border border-fuchsia-400/20 bg-gradient-to-br from-[#2e1065]/80 via-[#581c87]/55 to-[#831843]/55 p-5 shadow-[0_12px_38px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl lg:col-span-8 lg:grid-cols-[1fr_auto]';
                     const titleTxt = isLight ? 'text-[#251e45]' : 'text-white';
                     const muteTxt = isLight
                         ? 'text-[#6c648f]'
-                        : 'text-[#dee6ff]/65';
+                        : 'text-[#c4c0d8]/65';
                     const softBtnCls = isLight
                         ? 'border-purple-200/80 bg-purple-50/80 text-[#4c1d95] hover:bg-purple-100/80'
                         : 'border-white/15 bg-white/10 text-white hover:bg-white/20';
@@ -114,7 +113,7 @@ export default function Dashboard({ registration = null }) {
                                                     : 'border-[#34d399]/40 bg-[#34d399]/15 text-[#34d399]'
                                                 : isLight
                                                   ? 'border-white/30 bg-white/15 text-white'
-                                                  : 'border-[#f2bd48]/40 bg-[#f2bd48]/15 text-[#f2bd48]'
+                                                  : 'border-[#f472b6]/40 bg-[#ec4899]/15 text-[#f9a8d4]'
                                         }`}
                                     >
                                         {isPaid
@@ -160,7 +159,7 @@ export default function Dashboard({ registration = null }) {
                                                 className={`text-[13px] font-bold ${
                                                     isPaid
                                                         ? 'text-[#6ee7b7]'
-                                                        : 'text-[#fde68a]'
+                                                        : 'text-[#f9a8d4]'
                                                 }`}
                                             >
                                                 {isPaid
@@ -171,8 +170,8 @@ export default function Dashboard({ registration = null }) {
                                     </div>
 
                                     {!isPaid && (
-                                        <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#fde68a]/40 bg-[#f2bd48]/15 px-3 py-1.5 text-xs font-semibold text-[#fef3c7]">
-                                            <span className="h-2 w-2 shrink-0 rounded-full bg-[#f2bd48] shadow-[0_0_8px_#f2bd48]" />
+                                        <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/95">
+                                            <span className="h-2 w-2 shrink-0 rounded-full bg-[#f472b6] shadow-[0_0_8px_#ec4899]" />
                                             <span>
                                                 Register early &amp; save up to ₹7,500 — Goa Launch Offer starts at ₹12,000 (with Gift)
                                             </span>
@@ -183,7 +182,7 @@ export default function Dashboard({ registration = null }) {
                                         {!isPaid && (
                                             <Link
                                                 href={route('registration.index')}
-                                                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f2bd48] via-[#ffd36e] to-[#ffdf8e] px-5 py-3 text-sm font-extrabold text-[#1b113a] shadow-[0_10px_28px_rgba(242,189,72,0.42)] ring-1 ring-white/40 transition hover:-translate-y-0.5 hover:brightness-105"
+                                                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#a855f7] via-[#d946ef] to-[#ec4899] px-5 py-3 text-sm font-extrabold text-white shadow-[0_10px_28px_rgba(217,70,239,0.42)] ring-1 ring-white/35 transition hover:-translate-y-0.5 hover:brightness-105"
                                             >
                                                 <span>Continue Registration</span>
                                                 <span className="transition-transform group-hover:translate-x-0.5">→</span>
@@ -235,14 +234,14 @@ export default function Dashboard({ registration = null }) {
                                 <div
                                     className="mx-auto mt-4 grid h-[118px] w-[118px] place-items-center rounded-full"
                                     style={{
-                                        background: `conic-gradient(${isLight ? '#3b5bff' : '#f2bd48'} ${progressPercent}%, ${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'} 0)`,
+                                        background: `conic-gradient(${isLight ? '#9333ea' : '#e879f9'} ${progressPercent}%, ${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'} 0)`,
                                     }}
                                     role="img"
                                     aria-label={`${progressPercent} percent complete`}
                                 >
                                     <div
                                         className={`grid h-[92px] w-[92px] place-items-center rounded-full ${
-                                            isLight ? 'bg-white' : 'bg-[#10204d]'
+                                            isLight ? 'bg-white' : 'bg-[#0c0c12]'
                                         }`}
                                     >
                                         <b
@@ -267,15 +266,17 @@ export default function Dashboard({ registration = null }) {
                                             completedStepsCount >= 2
                                                 ? titleTxt
                                                 : isLight
-                                                  ? 'font-semibold text-amber-700'
-                                                  : 'text-[#f2bd48]'
+                                                  ? 'font-semibold text-[#9333ea]'
+                                                  : 'text-[#f0abfc]'
                                         }`}
                                     >
                                         <span
                                             className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full text-[10px] font-bold ${
                                                 completedStepsCount >= 2
                                                     ? 'bg-[#34d399] text-[#042f22]'
-                                                    : 'bg-[#f2bd48] text-[#081230]'
+                                                    : isLight
+                                                      ? 'bg-gradient-to-br from-[#9333ea] to-[#ec4899] text-white'
+                                                      : 'bg-gradient-to-br from-[#a855f7] to-[#ec4899] text-white'
                                             }`}
                                         >
                                             {completedStepsCount >= 2 ? '✓' : '2'}
@@ -290,8 +291,8 @@ export default function Dashboard({ registration = null }) {
                                                 ? titleTxt
                                                 : completedStepsCount === 2
                                                   ? isLight
-                                                      ? 'font-semibold text-amber-700'
-                                                      : 'text-[#f2bd48]'
+                                                      ? 'font-semibold text-[#9333ea]'
+                                                      : 'text-[#f0abfc]'
                                                   : muteTxt
                                         }`}
                                     >
@@ -300,7 +301,9 @@ export default function Dashboard({ registration = null }) {
                                                 completedStepsCount === 3
                                                     ? 'bg-[#34d399] text-[#042f22]'
                                                     : completedStepsCount === 2
-                                                      ? 'bg-[#f2bd48] text-[#081230]'
+                                                      ? isLight
+                                                          ? 'bg-gradient-to-br from-[#9333ea] to-[#ec4899] text-white'
+                                                          : 'bg-gradient-to-br from-[#a855f7] to-[#ec4899] text-white'
                                                       : isLight
                                                         ? 'bg-slate-200 text-slate-600'
                                                         : 'bg-white/10 text-white'
@@ -341,8 +344,8 @@ export default function Dashboard({ registration = null }) {
                                                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                                                     : 'border-[#34d399]/35 bg-[#34d399]/15 text-[#34d399]'
                                                 : isLight
-                                                  ? 'border-amber-200 bg-amber-50 text-amber-700'
-                                                  : 'border-[#f2bd48]/40 bg-[#f2bd48]/15 text-[#f2bd48]'
+                                                  ? 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700'
+                                                  : 'border-[#f472b6]/40 bg-[#ec4899]/15 text-[#f9a8d4]'
                                         }`}
                                     >
                                         {isPaid ? 'Paid' : 'Due'}
@@ -368,7 +371,7 @@ export default function Dashboard({ registration = null }) {
                                     }`}
                                 >
                                     <div
-                                        className="h-full rounded-full bg-gradient-to-r from-[#2dd4bf] to-[#f2bd48] transition-all"
+                                        className="h-full rounded-full bg-gradient-to-r from-[#a855f7] via-[#d946ef] to-[#ec4899] transition-all"
                                         style={{ width: `${paidPercent}%` }}
                                     />
                                 </div>

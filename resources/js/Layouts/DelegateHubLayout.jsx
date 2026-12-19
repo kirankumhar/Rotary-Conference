@@ -2,7 +2,7 @@ import TechnologyPartner from '@/Components/TechnologyPartner';
 import ThemeToggle from '@/Components/ThemeToggle';
 import { toast } from '@/Components/Toaster';
 import { Link, usePage } from '@inertiajs/react';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 const HubThemeContext = createContext({
     theme: 'dark',
@@ -12,6 +12,25 @@ const HubThemeContext = createContext({
 
 export function useHubTheme() {
     return useContext(HubThemeContext);
+}
+
+function VerifiedBadgeIcon({ className = 'h-4 w-4' }) {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            className={className}
+            aria-hidden="true"
+        >
+            <path
+                fill="#10b981"
+                d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"
+            />
+            <path
+                fill="#ffffff"
+                d="M10.54 16.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"
+            />
+        </svg>
+    );
 }
 
 function getInitials(name = 'D') {
@@ -40,6 +59,37 @@ export default function DelegateHubLayout({
     const idCardEnabled = Boolean(features?.id_card_enabled);
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+    const profileMenuRef = useRef(null);
+
+    useEffect(() => {
+        if (!profileMenuOpen) return;
+
+        const handlePointerDown = (event) => {
+            if (
+                profileMenuRef.current &&
+                !profileMenuRef.current.contains(event.target)
+            ) {
+                setProfileMenuOpen(false);
+            }
+        };
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setProfileMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handlePointerDown);
+        document.addEventListener('touchstart', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('mousedown', handlePointerDown);
+            document.removeEventListener('touchstart', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [profileMenuOpen]);
 
     const [theme, setTheme] = useState(() => {
         if (typeof window === 'undefined') return 'light';
@@ -76,8 +126,8 @@ export default function DelegateHubLayout({
 
         return `${base} ${
             isActive
-                ? 'bg-[#f2bd48]/[0.16] font-bold text-white'
-                : 'font-medium text-[#dee6ff]/65 hover:bg-white/[0.07] hover:text-white'
+                ? 'bg-gradient-to-r from-[#a855f7]/25 to-[#ec4899]/20 font-bold text-white'
+                : 'font-medium text-[#c4c0d8]/65 hover:bg-white/[0.07] hover:text-white'
         }`;
     };
 
@@ -94,8 +144,8 @@ export default function DelegateHubLayout({
         }
         return `${base} ${
             isActive
-                ? 'bg-[#f2bd48]/[0.16] font-bold text-white'
-                : 'font-medium text-[#dee6ff]/75 hover:bg-white/[0.08] hover:text-white'
+                ? 'bg-gradient-to-r from-[#a855f7]/25 to-[#ec4899]/20 font-bold text-white'
+                : 'font-medium text-[#c4c0d8]/75 hover:bg-white/[0.08] hover:text-white'
         }`;
     };
 
@@ -103,7 +153,7 @@ export default function DelegateHubLayout({
         active === id ? (
             <span
                 className={`absolute -left-3 bottom-2 top-2 hidden w-1 rounded-full md:block ${
-                    isLight ? 'bg-gradient-to-b from-[#7c3aed] to-[#c026d3]' : 'bg-[#f2bd48]'
+                    isLight ? 'bg-gradient-to-b from-[#7c3aed] to-[#c026d3]' : 'bg-gradient-to-b from-[#a855f7] to-[#ec4899]'
                 }`}
             />
         ) : null;
@@ -111,10 +161,10 @@ export default function DelegateHubLayout({
     return (
         <HubThemeContext.Provider value={{ theme, isLight, toggleTheme }}>
             <div
-                className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
+                className={`relative min-h-screen overflow-x-clip transition-colors duration-300 ${
                     isLight
                         ? 'bg-[#f1ecff] text-[#251e45]'
-                        : 'bg-[#081230] text-[#eef2ff]'
+                        : 'bg-[#050507] text-[#f5f3fa]'
                 }`}
             >
                 {/* Ambient Background */}
@@ -122,22 +172,22 @@ export default function DelegateHubLayout({
                     className={`pointer-events-none fixed inset-0 z-0 transition-colors duration-300 ${
                         isLight
                             ? 'bg-gradient-to-br from-[#e2e8ff] via-[#f4e8ff] to-[#fde4ee]'
-                            : 'bg-gradient-to-br from-[#081230] via-[#0e2150] to-[#06102a]'
+                            : 'bg-gradient-to-br from-[#050507] via-[#09080f] to-[#040406]'
                     }`}
                 >
                     <div
                         className={`absolute -top-36 left-[25%] h-[460px] w-[460px] rounded-full blur-[100px] ${
-                            isLight ? 'bg-[#c4b5fd] opacity-45' : 'bg-[#2dd4bf] opacity-20'
+                            isLight ? 'bg-[#c4b5fd] opacity-45' : 'bg-[#7c3aed] opacity-[0.08]'
                         }`}
                     />
                     <div
                         className={`absolute -bottom-32 -left-16 h-[420px] w-[420px] rounded-full blur-[100px] ${
-                            isLight ? 'bg-[#fbcfe8] opacity-55' : 'bg-[#f2bd48] opacity-20'
+                            isLight ? 'bg-[#fbcfe8] opacity-55' : 'bg-[#ec4899] opacity-[0.06]'
                         }`}
                     />
                     <div
                         className={`absolute -right-32 top-[20%] h-[480px] w-[480px] rounded-full blur-[110px] ${
-                            isLight ? 'bg-[#fed7aa] opacity-40' : 'bg-[#3b5bff] opacity-35'
+                            isLight ? 'bg-[#fed7aa] opacity-40' : 'bg-[#6366f1] opacity-[0.05]'
                         }`}
                     />
                 </div>
@@ -147,10 +197,10 @@ export default function DelegateHubLayout({
                     {/* Left Glassmorphic Rail (Desktop) / Bottom Nav (Mobile) */}
                     <aside
                         aria-label="Main"
-                        className={`fixed bottom-2.5 left-2.5 right-2.5 z-30 flex items-center justify-around rounded-[20px] border p-1.5 backdrop-blur-xl transition-colors md:sticky md:top-[18px] md:bottom-auto md:left-auto md:right-auto md:h-[calc(100vh-36px)] md:flex-col md:items-stretch md:justify-start md:overflow-y-auto md:px-3 md:py-4 print:hidden ${
+                        className={`fixed bottom-2.5 left-2.5 right-2.5 z-30 flex items-center justify-around rounded-[20px] border p-1.5 backdrop-blur-xl transition-colors md:sticky md:top-[18px] md:bottom-auto md:left-auto md:right-auto md:h-[calc(100vh-36px)] md:self-start md:flex-col md:items-stretch md:justify-start md:overflow-y-auto md:px-3 md:py-4 print:hidden ${
                             isLight
                                 ? 'border-white/90 bg-gradient-to-b from-[#ebeaff]/85 via-[#f5ecff]/85 to-[#fdeaf3]/85 shadow-[0_12px_36px_rgba(124,58,237,0.1)]'
-                                : 'border-white/15 bg-[#0b183d]/85 shadow-[0_8px_32px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] md:bg-white/[0.075]'
+                                : 'border-white/[0.08] bg-[#0b0b10]/95 shadow-[0_8px_32px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] md:bg-[#0c0c12]/90'
                         }`}
                     >
                         {/* Brand (Desktop) */}
@@ -177,7 +227,7 @@ export default function DelegateHubLayout({
                                     className={`block text-[11px] ${
                                         isLight
                                             ? 'text-slate-500'
-                                            : 'text-[#dee6ff]/65'
+                                            : 'text-[#c4c0d8]/65'
                                     }`}
                                 >
                                     {user?.role === 'club' ? 'Club Account' : 'Delegate'} · Cloud 9
@@ -187,7 +237,7 @@ export default function DelegateHubLayout({
 
                         <div
                             className={`mx-2.5 mb-1 mt-2 hidden text-[11px] font-bold md:block ${
-                                isLight ? 'text-slate-400' : 'text-[#dee6ff]/60'
+                                isLight ? 'text-slate-400' : 'text-[#c4c0d8]/60'
                             }`}
                         >
                             Overview
@@ -219,13 +269,15 @@ export default function DelegateHubLayout({
                             <span>Registration</span>
                             {registrationStep && !isConfirmed && (
                                 <span
-                                    className={`ml-auto hidden rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none md:inline-block ${
+                                    title="Registration pending"
+                                    className={`ml-auto hidden items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold leading-none md:inline-flex ${
                                         isLight
-                                            ? 'bg-[#3b5bff] text-white'
-                                            : 'bg-[#f2bd48] text-[#081230]'
+                                            ? 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700'
+                                            : 'border-[#f472b6]/35 bg-[#ec4899]/15 text-[#f9a8d4]'
                                     }`}
                                 >
-                                    {registrationStep}
+                                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gradient-to-r from-[#a855f7] to-[#ec4899]" />
+                                    <span>Pending</span>
                                 </span>
                             )}
                         </Link>
@@ -259,7 +311,7 @@ export default function DelegateHubLayout({
 
                         <div
                             className={`mx-2.5 mb-1 mt-3 hidden text-[11px] font-bold md:block ${
-                                isLight ? 'text-slate-400' : 'text-[#dee6ff]/60'
+                                isLight ? 'text-slate-400' : 'text-[#c4c0d8]/60'
                             }`}
                         >
                             Plan your visit
@@ -296,7 +348,7 @@ export default function DelegateHubLayout({
                             className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-center text-[10px] font-medium transition md:flex-none md:flex-row md:justify-start md:gap-2.5 md:px-3 md:py-2.5 md:text-left md:text-[13px] ${
                                 isLight
                                     ? 'text-slate-600 hover:bg-rose-50 hover:text-rose-600'
-                                    : 'text-[#dee6ff]/65 hover:bg-rose-500/15 hover:text-rose-200'
+                                    : 'text-[#c4c0d8]/65 hover:bg-rose-500/15 hover:text-rose-200'
                             }`}
                         >
                             <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -314,7 +366,7 @@ export default function DelegateHubLayout({
                             className={`mt-2.5 hidden rounded-2xl border p-3.5 text-xs md:block ${
                                 isLight
                                     ? 'border-indigo-100 bg-gradient-to-br from-teal-50 to-indigo-50 text-slate-600'
-                                    : 'border-white/15 bg-gradient-to-br from-[#2dd4bf]/20 to-[#3b5bff]/20 text-[#dee6ff]/70'
+                                    : 'border-white/[0.09] bg-gradient-to-br from-[#7c3aed]/15 to-[#ec4899]/10 text-[#c4c0d8]/75'
                             }`}
                         >
                             <b
@@ -334,7 +386,7 @@ export default function DelegateHubLayout({
                                     )
                                 }
                                 className={`mt-1.5 block font-bold hover:underline ${
-                                    isLight ? 'text-teal-700' : 'text-[#2dd4bf]'
+                                    isLight ? 'text-teal-700' : 'text-[#f472b6]'
                                 }`}
                             >
                                 Contact support
@@ -346,10 +398,10 @@ export default function DelegateHubLayout({
                     <main className="grid w-full min-w-0 grid-cols-1 content-start gap-4">
                         {/* Top Bar */}
                         <header
-                            className={`flex items-center justify-between gap-2.5 rounded-[20px] border px-3.5 py-2.5 backdrop-blur-xl transition-colors print:hidden sm:gap-3 sm:px-5 sm:py-3.5 ${
+                            className={`relative z-20 flex items-center justify-between gap-2.5 rounded-[20px] border px-3.5 py-2.5 backdrop-blur-xl transition-colors print:hidden sm:gap-3 sm:px-5 sm:py-3.5 ${
                                 isLight
                                     ? 'border-white/95 bg-white/85 shadow-[0_10px_32px_rgba(124,58,237,0.08)]'
-                                    : 'border-white/15 bg-white/[0.08] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
+                                    : 'border-white/[0.08] bg-[#0c0c12]/90 shadow-[0_8px_32px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]'
                             }`}
                         >
                             <button
@@ -376,28 +428,13 @@ export default function DelegateHubLayout({
                                     >
                                         {title}
                                     </h1>
-                                    {showVerifiedBadge &&
-                                        user?.email_verified_at && (
-                                            <span
-                                                title="Email verified"
-                                                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-[11px] ${
-                                                    isLight
-                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                                        : 'border-[#34d399]/35 bg-[#34d399]/15 text-[#34d399]'
-                                                }`}
-                                            >
-                                                <span className="text-[9px]">✓</span>
-                                                <span className="sm:hidden">Verified</span>
-                                                <span className="hidden sm:inline">Email verified</span>
-                                            </span>
-                                        )}
                                 </div>
                                 {subtitle && (
                                     <p
                                         className={`mt-0.5 hidden truncate text-xs sm:block ${
                                             isLight
                                                 ? 'text-slate-500'
-                                                : 'text-[#dee6ff]/65'
+                                                : 'text-[#c4c0d8]/65'
                                         }`}
                                     >
                                         {subtitle}
@@ -429,23 +466,275 @@ export default function DelegateHubLayout({
                                     <span className="hidden sm:inline">Alerts</span>
                                 </button>
 
-                                <Link
-                                    href={route('profile.edit')}
-                                    title="Manage Profile"
-                                    className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#2dd4bf] to-[#3b82f6] text-xs font-bold text-[#081230] ring-2 transition hover:scale-105 ${
-                                        isLight ? 'ring-indigo-200/80' : 'ring-white/25'
-                                    }`}
-                                >
-                                {user?.profile_photo_url ? (
-                                    <img
-                                        src={user.profile_photo_url}
-                                        alt={user.name}
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    getInitials(user?.name)
-                                )}
-                            </Link>
+                                <div ref={profileMenuRef} className="relative">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setProfileMenuOpen((open) => !open)
+                                        }
+                                        aria-expanded={profileMenuOpen}
+                                        aria-haspopup="menu"
+                                        aria-label="Open account menu"
+                                        title={
+                                            showVerifiedBadge &&
+                                            user?.email_verified_at
+                                                ? 'Account menu · Email verified'
+                                                : 'Account menu'
+                                        }
+                                        className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50"
+                                    >
+                                        <span
+                                            className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#2dd4bf] to-[#3b82f6] text-xs font-bold text-[#081230] ring-2 ${
+                                                isLight
+                                                    ? 'ring-indigo-200/80'
+                                                    : 'ring-white/25'
+                                            }`}
+                                        >
+                                            {user?.profile_photo_url ? (
+                                                <img
+                                                    src={user.profile_photo_url}
+                                                    alt={user.name}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : (
+                                                getInitials(user?.name)
+                                            )}
+                                        </span>
+                                        {showVerifiedBadge &&
+                                            user?.email_verified_at && (
+                                                <span
+                                                    title="Email verified"
+                                                    className={`absolute -bottom-0.5 -right-0.5 flex h-[17px] w-[17px] items-center justify-center rounded-full ${
+                                                        isLight
+                                                            ? 'bg-white shadow-sm'
+                                                            : 'bg-[#0c0c12]'
+                                                    }`}
+                                                >
+                                                    <VerifiedBadgeIcon className="h-[15px] w-[15px]" />
+                                                </span>
+                                            )}
+                                    </button>
+
+                                    {profileMenuOpen && (
+                                        <div
+                                            role="menu"
+                                            aria-label="Account menu"
+                                            className={`absolute right-0 top-12 z-40 w-64 origin-top-right overflow-hidden rounded-2xl border p-1.5 backdrop-blur-2xl transition ${
+                                                isLight
+                                                    ? 'border-purple-100/90 bg-white/95 text-[#251e45] shadow-[0_18px_48px_rgba(76,29,149,0.16)]'
+                                                    : 'border-white/10 bg-[#101016]/98 text-white shadow-[0_18px_48px_rgba(0,0,0,0.75)]'
+                                            }`}
+                                        >
+                                            <div
+                                                className={`mb-1 flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 ${
+                                                    isLight
+                                                        ? 'bg-[#f6f3ff]'
+                                                        : 'bg-white/[0.06]'
+                                                }`}
+                                            >
+                                                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#2dd4bf] to-[#3b82f6] text-xs font-bold text-[#081230]">
+                                                    {user?.profile_photo_url ? (
+                                                        <img
+                                                            src={
+                                                                user.profile_photo_url
+                                                            }
+                                                            alt={user.name}
+                                                            className="h-full w-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        getInitials(user?.name)
+                                                    )}
+                                                </span>
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex items-center gap-1">
+                                                        <p className="truncate text-xs font-bold">
+                                                            {user?.name ||
+                                                                'Delegate'}
+                                                        </p>
+                                                        {showVerifiedBadge &&
+                                                            user?.email_verified_at && (
+                                                                <VerifiedBadgeIcon className="h-3.5 w-3.5 shrink-0" />
+                                                            )}
+                                                    </div>
+                                                    <p
+                                                        className={`truncate text-[11px] ${
+                                                            isLight
+                                                                ? 'text-[#6c648f]'
+                                                                : 'text-[#c4c0d8]/65'
+                                                        }`}
+                                                    >
+                                                        {user?.email}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <Link
+                                                href={route('profile.edit')}
+                                                role="menuitem"
+                                                onClick={() =>
+                                                    setProfileMenuOpen(false)
+                                                }
+                                                className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
+                                                    isLight
+                                                        ? 'text-[#3b335c] hover:bg-purple-50 hover:text-[#4c1d95]'
+                                                        : 'text-[#c4c0d8]/85 hover:bg-white/10 hover:text-white'
+                                                }`}
+                                            >
+                                                <svg
+                                                    className="h-4 w-4 shrink-0 opacity-80"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.8"
+                                                >
+                                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                                    <circle cx="12" cy="7" r="4" />
+                                                </svg>
+                                                <span>Manage Profile</span>
+                                            </Link>
+
+                                            <Link
+                                                href={route('registration.index')}
+                                                role="menuitem"
+                                                onClick={() =>
+                                                    setProfileMenuOpen(false)
+                                                }
+                                                className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
+                                                    isLight
+                                                        ? 'text-[#3b335c] hover:bg-purple-50 hover:text-[#4c1d95]'
+                                                        : 'text-[#c4c0d8]/85 hover:bg-white/10 hover:text-white'
+                                                }`}
+                                            >
+                                                <svg
+                                                    className="h-4 w-4 shrink-0 opacity-80"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.8"
+                                                >
+                                                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                                                    <path d="M14 3v5h5M9 13h6M9 17h4" />
+                                                </svg>
+                                                <span>My Registration</span>
+                                            </Link>
+
+                                            <Link
+                                                href={route(
+                                                    'registration.index',
+                                                    { step: 5 },
+                                                )}
+                                                role="menuitem"
+                                                onClick={() =>
+                                                    setProfileMenuOpen(false)
+                                                }
+                                                className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
+                                                    isLight
+                                                        ? 'text-[#3b335c] hover:bg-purple-50 hover:text-[#4c1d95]'
+                                                        : 'text-[#c4c0d8]/85 hover:bg-white/10 hover:text-white'
+                                                }`}
+                                            >
+                                                <svg
+                                                    className="h-4 w-4 shrink-0 opacity-80"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.8"
+                                                >
+                                                    <rect
+                                                        x="3"
+                                                        y="5"
+                                                        width="18"
+                                                        height="14"
+                                                        rx="3"
+                                                    />
+                                                    <path d="M3 10h18" />
+                                                </svg>
+                                                <span>Payments</span>
+                                            </Link>
+
+                                            {idCardEnabled && (
+                                                <Link
+                                                    href={route('id-card')}
+                                                    role="menuitem"
+                                                    onClick={() =>
+                                                        setProfileMenuOpen(
+                                                            false,
+                                                        )
+                                                    }
+                                                    className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
+                                                        isLight
+                                                            ? 'text-[#3b335c] hover:bg-purple-50 hover:text-[#4c1d95]'
+                                                            : 'text-[#c4c0d8]/85 hover:bg-white/10 hover:text-white'
+                                                    }`}
+                                                >
+                                                    <svg
+                                                        className="h-4 w-4 shrink-0 opacity-80"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="1.8"
+                                                    >
+                                                        <rect
+                                                            x="3"
+                                                            y="5"
+                                                            width="18"
+                                                            height="14"
+                                                            rx="3"
+                                                        />
+                                                        <circle
+                                                            cx="9"
+                                                            cy="11"
+                                                            r="2"
+                                                        />
+                                                        <path d="M14 10h4M14 14h3" />
+                                                    </svg>
+                                                    <span>ID Card</span>
+                                                </Link>
+                                            )}
+
+                                            <div
+                                                className={`my-1 h-px ${
+                                                    isLight
+                                                        ? 'bg-purple-100'
+                                                        : 'bg-white/10'
+                                                }`}
+                                            />
+
+                                            <Link
+                                                href={route('logout')}
+                                                method="post"
+                                                as="button"
+                                                role="menuitem"
+                                                onClick={() =>
+                                                    setProfileMenuOpen(false)
+                                                }
+                                                className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition ${
+                                                    isLight
+                                                        ? 'text-rose-600 hover:bg-rose-50'
+                                                        : 'text-rose-300 hover:bg-rose-500/15 hover:text-rose-200'
+                                                }`}
+                                            >
+                                                <svg
+                                                    className="h-4 w-4 shrink-0"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.8"
+                                                >
+                                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                                    <polyline points="16 17 21 12 16 7" />
+                                                    <line
+                                                        x1="21"
+                                                        y1="12"
+                                                        x2="9"
+                                                        y2="12"
+                                                    />
+                                                </svg>
+                                                <span>Log Out</span>
+                                            </Link>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </header>
 
@@ -455,7 +744,7 @@ export default function DelegateHubLayout({
 
                         <footer
                             className={`flex flex-wrap items-center justify-between gap-3 pt-2 text-[11px] print:hidden ${
-                                isLight ? 'text-slate-500' : 'text-[#dee6ff]/60'
+                                isLight ? 'text-slate-500' : 'text-[#c4c0d8]/60'
                             }`}
                         >
                             <span>Rotary Conference 2027 · Delegate Hub</span>
@@ -485,7 +774,7 @@ export default function DelegateHubLayout({
                         } ${
                             isLight
                                     ? 'border-white/90 bg-gradient-to-b from-[#ebeaff]/95 via-[#f5ecff]/95 to-[#fdeaf3]/95 text-[#251e45]'
-                                    : 'border-white/15 bg-[#0b183d]/95 text-[#eef2ff]'
+                                    : 'border-white/10 bg-[#09090d]/98 text-[#f5f3fa]'
                             }`}
                         >
                             <div className="flex items-center justify-between gap-2 pb-4">
@@ -505,7 +794,7 @@ export default function DelegateHubLayout({
                                         <b className={`block text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>
                                             {user?.role === 'club' ? 'Club Hub' : 'Delegate Hub'}
                                         </b>
-                                        <small className={`block text-[11px] ${isLight ? 'text-slate-500' : 'text-[#dee6ff]/65'}`}>
+                                        <small className={`block text-[11px] ${isLight ? 'text-slate-500' : 'text-[#c4c0d8]/65'}`}>
                                             {user?.role === 'club' ? 'Club Account' : 'Delegate'} · Cloud 9
                                         </small>
                                     </div>
@@ -524,7 +813,7 @@ export default function DelegateHubLayout({
                                 </button>
                             </div>
 
-                            <div className={`mx-2 mb-1 text-[11px] font-bold ${isLight ? 'text-slate-400' : 'text-[#dee6ff]/60'}`}>
+                            <div className={`mx-2 mb-1 text-[11px] font-bold ${isLight ? 'text-slate-400' : 'text-[#c4c0d8]/60'}`}>
                                 Overview
                             </div>
 
@@ -555,11 +844,15 @@ export default function DelegateHubLayout({
                                     <span>Registration</span>
                                     {registrationStep && !isConfirmed && (
                                         <span
-                                            className={`ml-auto rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
-                                                isLight ? 'bg-[#3b5bff] text-white' : 'bg-[#f2bd48] text-[#081230]'
+                                            title="Registration pending"
+                                            className={`ml-auto inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold leading-none ${
+                                                isLight
+                                                    ? 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700'
+                                                    : 'border-[#f472b6]/35 bg-[#ec4899]/15 text-[#f9a8d4]'
                                             }`}
                                         >
-                                            {registrationStep}
+                                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gradient-to-r from-[#a855f7] to-[#ec4899]" />
+                                            <span>Pending</span>
                                         </span>
                                     )}
                                 </Link>
@@ -592,7 +885,7 @@ export default function DelegateHubLayout({
                                 )}
                             </div>
 
-                            <div className={`mx-2 mb-1 mt-4 text-[11px] font-bold ${isLight ? 'text-slate-400' : 'text-[#dee6ff]/60'}`}>
+                            <div className={`mx-2 mb-1 mt-4 text-[11px] font-bold ${isLight ? 'text-slate-400' : 'text-[#c4c0d8]/60'}`}>
                                 Plan your visit
                             </div>
 
@@ -629,7 +922,7 @@ export default function DelegateHubLayout({
                                     className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition ${
                                         isLight
                                             ? 'text-slate-600 hover:bg-rose-50 hover:text-rose-600'
-                                            : 'text-[#dee6ff]/75 hover:bg-rose-500/15 hover:text-rose-200'
+                                            : 'text-[#c4c0d8]/75 hover:bg-rose-500/15 hover:text-rose-200'
                                     }`}
                                 >
                                     <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -660,7 +953,7 @@ export default function DelegateHubLayout({
                                 className={`mt-3 rounded-2xl border p-3.5 text-xs ${
                                     isLight
                                         ? 'border-indigo-100 bg-gradient-to-br from-teal-50 to-indigo-50 text-slate-600'
-                                        : 'border-white/15 bg-gradient-to-br from-[#2dd4bf]/20 to-[#3b5bff]/20 text-[#dee6ff]/70'
+                                        : 'border-white/[0.09] bg-gradient-to-br from-[#7c3aed]/15 to-[#ec4899]/10 text-[#c4c0d8]/75'
                                 }`}
                             >
                                 <b className={`mb-1 block text-[13px] ${isLight ? 'text-slate-900' : 'text-white'}`}>
@@ -674,7 +967,7 @@ export default function DelegateHubLayout({
                                         toast.info('Support desk: support@rotaryconference.com', 'Delegate Helpdesk');
                                     }}
                                     className={`mt-1.5 block font-bold hover:underline ${
-                                        isLight ? 'text-teal-700' : 'text-[#2dd4bf]'
+                                        isLight ? 'text-teal-700' : 'text-[#f472b6]'
                                     }`}
                                 >
                                     Contact support
