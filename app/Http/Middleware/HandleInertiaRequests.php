@@ -36,6 +36,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'admin' => $request->user('admin'),
+                'password_change_required' => fn () => $request->user()
+                    ? $request->user()->needsPasswordChange()
+                    : false,
             ],
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),

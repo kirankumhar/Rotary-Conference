@@ -207,6 +207,7 @@ class HomeController extends Controller
             'club_name' => $role === User::ROLE_CLUB ? ($validated['club_name'] ?? null) : null,
             'club_id' => $role === User::ROLE_CLUB ? ($validated['club_id'] ?? null) : null,
             'password' => $validated['password'],
+            'password_changed_at' => now(),
         ]);
 
         $user->forceFill(['email_verified_at' => now()])->save();
