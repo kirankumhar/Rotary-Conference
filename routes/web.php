@@ -170,7 +170,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/pricing/sessions/{session}', [AdminPricingController::class, 'updateSession'])->name('pricing.sessions.update');
 
         Route::get('/hotels', [AdminHotelController::class, 'index'])->name('hotels.index');
+        Route::get('/hotels/create', [AdminHotelController::class, 'create'])->name('hotels.create');
         Route::post('/hotels', [AdminHotelController::class, 'store'])->name('hotels.store');
+        Route::get('/hotels/{hotel}/edit', [AdminHotelController::class, 'edit'])->name('hotels.edit');
         Route::put('/hotels/{hotel}', [AdminHotelController::class, 'update'])->name('hotels.update');
         Route::delete('/hotels/{hotel}', [AdminHotelController::class, 'destroy'])->name('hotels.destroy');
 

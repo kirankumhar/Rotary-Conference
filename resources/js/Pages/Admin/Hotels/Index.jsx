@@ -1,210 +1,14 @@
 import AdminHubLayout from '@/Layouts/AdminHubLayout';
-import InputError from '@/Components/InputError';
 import { toast } from '@/Components/Toaster';
-import { Head, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { formatInrAmount } from '@/Utils/cloud9Validation';
+import { Head, Link, router } from '@inertiajs/react';
 
-function HotelRow({ hotel }) {
-    const { data, setData, put, processing, errors } = useForm({
-        name: hotel.name || '',
-        distance: hotel.distance || '',
-        per_night_label: hotel.per_night_label || '',
-        total_per_room: hotel.total_per_room ?? 0,
-        total_rooms: hotel.total_rooms ?? '',
-        sort_order: hotel.sort_order ?? 0,
-        is_active: Boolean(hotel.is_active),
-    });
-
-    const save = (e) => {
-        e.preventDefault();
-        put(route('admin.hotels.update', hotel.id), {
-            preserveScroll: true,
-            onSuccess: () => toast.success(`"${data.name}" updated.`),
-        });
-    };
-
-    const handleDelete = () => {
+export default function AdminHotelsIndex({ hotels = [], status }) {
+    const handleDelete = (hotel) => {
         if (!window.confirm(`Delete "${hotel.name}"?`)) return;
         router.delete(route('admin.hotels.destroy', hotel.id), {
             preserveScroll: true,
             onSuccess: () => toast.success('Hotel removed.'),
-        });
-    };
-
-    return (
-        <form
-            onSubmit={save}
-            className="rounded-2xl border border-[#ebe6f7] bg-white p-4 shadow-sm transition hover:border-[#d7cef0]"
-        >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#f3effc] pb-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-lg bg-[#f4f1fb] px-2.5 py-1 text-[11px] font-bold text-[#49328a]">
-                        #{hotel.sort_order} · {hotel.key}
-                    </span>
-                    <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
-                        Booked Rooms: {hotel.booked_rooms ?? 0}
-                        {hotel.total_rooms ? ` / ${hotel.total_rooms}` : ''}
-                    </span>
-                </div>
-                <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                        data.is_active
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-slate-100 text-slate-500'
-                    }`}
-                >
-                    {data.is_active ? 'Active' : 'Inactive'}
-                </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
-                <div className="md:col-span-4">
-                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                        Hotel Name
-                    </label>
-                    <input
-                        type="text"
-                        value={data.name}
-                        onChange={(e) => setData('name', e.target.value)}
-                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-[#faf8fe] px-3 text-xs font-medium text-[#251c42] focus:border-[#5d47c8] focus:bg-white focus:outline-none"
-                    />
-                    <InputError message={errors.name} className="mt-1" />
-                </div>
-
-                <div className="md:col-span-2">
-                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                        Distance
-                    </label>
-                    <input
-                        type="text"
-                        value={data.distance}
-                        onChange={(e) => setData('distance', e.target.value)}
-                        placeholder="e.g. 1.2 km"
-                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-[#faf8fe] px-3 text-xs font-medium text-[#251c42] focus:border-[#5d47c8] focus:bg-white focus:outline-none"
-                    />
-                    <InputError message={errors.distance} className="mt-1" />
-                </div>
-
-                <div className="md:col-span-3">
-                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                        Per Room / Night Label
-                    </label>
-                    <input
-                        type="text"
-                        value={data.per_night_label}
-                        onChange={(e) => setData('per_night_label', e.target.value)}
-                        placeholder="Rs 6,500 + 5% GST"
-                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-[#faf8fe] px-3 text-xs font-medium text-[#251c42] focus:border-[#5d47c8] focus:bg-white focus:outline-none"
-                    />
-                    <InputError message={errors.per_night_label} className="mt-1" />
-                </div>
-
-                <div className="md:col-span-3">
-                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                        Total Per Room (2 Nights, INR)
-                    </label>
-                    <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={data.total_per_room}
-                        onChange={(e) => setData('total_per_room', e.target.value)}
-                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-[#faf8fe] px-3 text-xs font-bold text-[#251c42] focus:border-[#5d47c8] focus:bg-white focus:outline-none"
-                    />
-                    <InputError message={errors.total_per_room} className="mt-1" />
-                </div>
-
-                <div className="md:col-span-3">
-                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                        Max Rooms Cap (Optional)
-                    </label>
-                    <input
-                        type="number"
-                        min="1"
-                        value={data.total_rooms}
-                        onChange={(e) => setData('total_rooms', e.target.value)}
-                        placeholder="Unlimited"
-                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-[#faf8fe] px-3 text-xs font-medium text-[#251c42] focus:border-[#5d47c8] focus:bg-white focus:outline-none"
-                    />
-                    <InputError message={errors.total_rooms} className="mt-1" />
-                </div>
-
-                <div className="md:col-span-2">
-                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                        Sort Order
-                    </label>
-                    <input
-                        type="number"
-                        min="0"
-                        value={data.sort_order}
-                        onChange={(e) => setData('sort_order', e.target.value)}
-                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-[#faf8fe] px-3 text-xs font-medium text-[#251c42] focus:border-[#5d47c8] focus:bg-white focus:outline-none"
-                    />
-                    <InputError message={errors.sort_order} className="mt-1" />
-                </div>
-
-                <div className="flex items-center md:col-span-2 md:pb-2">
-                    <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#3b305c]">
-                        <input
-                            type="checkbox"
-                            checked={data.is_active}
-                            onChange={(e) => setData('is_active', e.target.checked)}
-                            className="h-4 w-4 rounded border-slate-300 text-[#49328a] focus:ring-[#5d47c8]"
-                        />
-                        Active
-                    </label>
-                </div>
-
-                <div className="flex items-center justify-end gap-2 md:col-span-5">
-                    <button
-                        type="button"
-                        onClick={handleDelete}
-                        className="inline-flex h-10 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
-                    >
-                        Delete
-                    </button>
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="inline-flex h-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#49328a] to-[#5d47c8] px-5 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 disabled:opacity-60"
-                    >
-                        {processing ? 'Saving...' : 'Save Changes'}
-                    </button>
-                </div>
-            </div>
-        </form>
-    );
-}
-
-export default function AdminHotelsIndex({ hotels = [], status }) {
-    const [showNewHotel, setShowNewHotel] = useState(false);
-
-    const {
-        data: newHotel,
-        setData: setNewHotel,
-        post: postHotel,
-        processing: creatingHotel,
-        errors: newHotelErrors,
-        reset: resetNewHotel,
-    } = useForm({
-        name: '',
-        distance: '',
-        per_night_label: '',
-        total_per_room: '',
-        total_rooms: '',
-        sort_order: hotels.length + 1,
-        is_active: true,
-    });
-
-    const submitNewHotel = (e) => {
-        e.preventDefault();
-        postHotel(route('admin.hotels.store'), {
-            preserveScroll: true,
-            onSuccess: () => {
-                resetNewHotel();
-                setShowNewHotel(false);
-                toast.success('Hotel added.');
-            },
         });
     };
 
@@ -214,13 +18,12 @@ export default function AdminHotelsIndex({ hotels = [], status }) {
             title="Conference Hotels"
             subtitle="Manage Cloud 9 hotel options, 2-night rates, and room limits."
             headerActions={
-                <button
-                    type="button"
-                    onClick={() => setShowNewHotel((v) => !v)}
+                <Link
+                    href={route('admin.hotels.create')}
                     className="inline-flex h-9 items-center justify-center rounded-xl bg-gradient-to-r from-[#f2bd48] to-[#e5a928] px-4 text-xs font-bold text-[#081230] shadow-sm transition hover:opacity-95"
                 >
-                    {showNewHotel ? 'Close Form' : '+ Add Hotel'}
-                </button>
+                    + Add Hotel
+                </Link>
             }
         >
             {({ isLight }) => (
@@ -239,21 +42,20 @@ export default function AdminHotelsIndex({ hotels = [], status }) {
                                 Accommodation · Cloud 9
                             </p>
                             <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#251c42]">
-                                Conference Hotels
+                                Conference Hotels ({hotels.length})
                             </h2>
                             <p className="mt-1 text-xs text-[#6d6488]">
-                                Manage hotel options, 2-night rates (incl. GST), room limits, and
+                                View all hotel options, 2-night rates (incl. GST), room limits, and
                                 visibility in the delegate registration wizard.
                             </p>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => setShowNewHotel((v) => !v)}
+                        <Link
+                            href={route('admin.hotels.create')}
                             className="inline-flex h-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#49328a] to-[#5d47c8] px-4 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
                         >
-                            {showNewHotel ? 'Close Form' : '+ Add Hotel'}
-                        </button>
+                            + Add Hotel
+                        </Link>
                     </div>
 
                     {status && (
@@ -262,135 +64,129 @@ export default function AdminHotelsIndex({ hotels = [], status }) {
                         </div>
                     )}
 
-                    {showNewHotel && (
-                        <form
-                            onSubmit={submitNewHotel}
-                            className="mt-5 rounded-2xl border border-[#dcd3f3] bg-[#faf8fe] p-5 shadow-sm"
-                        >
-                            <h2 className="text-sm font-bold text-[#251c42]">Add New Hotel</h2>
-                            <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                                <div>
-                                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                                        Hotel Name *
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={newHotel.name}
-                                        onChange={(e) => setNewHotel('name', e.target.value)}
-                                        placeholder="e.g. Hotel Clarks Amer"
-                                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-white px-3 text-xs font-medium text-[#251c42]"
-                                    />
-                                    <InputError message={newHotelErrors.name} className="mt-1" />
-                                </div>
-
-                                <div>
-                                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                                        Distance from Venue
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={newHotel.distance}
-                                        onChange={(e) => setNewHotel('distance', e.target.value)}
-                                        placeholder="e.g. 2.5 km"
-                                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-white px-3 text-xs font-medium text-[#251c42]"
-                                    />
-                                    <InputError
-                                        message={newHotelErrors.distance}
-                                        className="mt-1"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                                        Per Room / Night Label *
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={newHotel.per_night_label}
-                                        onChange={(e) =>
-                                            setNewHotel('per_night_label', e.target.value)
-                                        }
-                                        placeholder="e.g. Rs 7,000 + 5% GST"
-                                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-white px-3 text-xs font-medium text-[#251c42]"
-                                    />
-                                    <InputError
-                                        message={newHotelErrors.per_night_label}
-                                        className="mt-1"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                                        Total Per Room (2 Nights, INR) *
-                                    </label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        min="0"
-                                        value={newHotel.total_per_room}
-                                        onChange={(e) =>
-                                            setNewHotel('total_per_room', e.target.value)
-                                        }
-                                        placeholder="e.g. 14700"
-                                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-white px-3 text-xs font-bold text-[#251c42]"
-                                    />
-                                    <InputError
-                                        message={newHotelErrors.total_per_room}
-                                        className="mt-1"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#7c7399]">
-                                        Max Rooms Cap (Optional)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        value={newHotel.total_rooms}
-                                        onChange={(e) => setNewHotel('total_rooms', e.target.value)}
-                                        placeholder="Unlimited"
-                                        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-white px-3 text-xs font-medium text-[#251c42]"
-                                    />
-                                    <InputError
-                                        message={newHotelErrors.total_rooms}
-                                        className="mt-1"
-                                    />
-                                </div>
-
-                                <div className="flex items-end justify-between gap-3">
-                                    <label className="flex h-10 cursor-pointer items-center gap-2 text-xs font-semibold text-[#3b305c]">
-                                        <input
-                                            type="checkbox"
-                                            checked={newHotel.is_active}
-                                            onChange={(e) =>
-                                                setNewHotel('is_active', e.target.checked)
-                                            }
-                                            className="h-4 w-4 rounded border-slate-300 text-[#49328a]"
-                                        />
-                                        Active
-                                    </label>
-
-                                    <button
-                                        type="submit"
-                                        disabled={creatingHotel}
-                                        className="inline-flex h-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#49328a] to-[#5d47c8] px-5 text-xs font-semibold text-white shadow-sm disabled:opacity-60"
-                                    >
-                                        {creatingHotel ? 'Adding...' : 'Create Hotel'}
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    )}
-
-                    <div className="mt-6 space-y-4">
+                    <div className="mt-6">
                         {hotels.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-[#dcd3f3] bg-[#faf8fe] p-8 text-center text-xs text-[#6d6488]">
-                                No hotels configured yet. Click &ldquo;+ Add Hotel&rdquo; to add
-                                your first hotel option.
+                            <div className="rounded-2xl border border-dashed border-[#dcd3f3] bg-[#faf8fe] p-10 text-center">
+                                <p className="text-sm font-semibold text-[#3b305c]">
+                                    No hotels configured yet
+                                </p>
+                                <p className="mt-1 text-xs text-[#6d6488]">
+                                    Add your first hotel option to display it in the registration
+                                    wizard.
+                                </p>
+                                <Link
+                                    href={route('admin.hotels.create')}
+                                    className="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#49328a] to-[#5d47c8] px-5 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
+                                >
+                                    + Add Hotel
+                                </Link>
                             </div>
                         ) : (
-                            hotels.map((hotel) => <HotelRow key={hotel.id} hotel={hotel} />)
+                            <div className="overflow-x-auto rounded-2xl border border-[#ebe6f7]">
+                                <table className="min-w-full divide-y divide-[#ebe6f7] text-left text-xs">
+                                    <thead className="bg-[#faf8fe] text-[11px] font-bold uppercase tracking-wider text-[#7c7399]">
+                                        <tr>
+                                            <th className="px-4 py-3.5">Hotel</th>
+                                            <th className="px-4 py-3.5">Distance</th>
+                                            <th className="px-4 py-3.5">Rate Label</th>
+                                            <th className="px-4 py-3.5">2-Night Total</th>
+                                            <th className="px-4 py-3.5">Rooms Booked</th>
+                                            <th className="px-4 py-3.5">Status</th>
+                                            <th className="px-4 py-3.5 text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#f3effc] bg-white">
+                                        {hotels.map((hotel) => (
+                                            <tr
+                                                key={hotel.id}
+                                                className="transition hover:bg-[#faf8fe]/80"
+                                            >
+                                                <td className="px-4 py-3.5">
+                                                    <div className="flex items-center gap-3">
+                                                        {hotel.image_url ? (
+                                                            <img
+                                                                src={hotel.image_url}
+                                                                alt={hotel.name}
+                                                                className="h-12 w-16 shrink-0 rounded-xl border border-[#e3dcf5] object-cover"
+                                                            />
+                                                        ) : (
+                                                            <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#d7cef0] bg-[#faf8fe] text-[10px] font-medium text-[#958cb0]">
+                                                                No img
+                                                            </div>
+                                                        )}
+                                                        <div className="min-w-0 max-w-xs">
+                                                            <p className="truncate text-sm font-bold text-[#251c42]">
+                                                                {hotel.name}
+                                                            </p>
+                                                            <p className="mt-0.5 text-[11px] text-[#7c7399]">
+                                                                #{hotel.sort_order} · {hotel.key}
+                                                                {hotel.gallery_count > 0 && (
+                                                                    <span className="ml-2 rounded bg-[#ede9fe] px-1.5 py-0.5 text-[10px] font-semibold text-[#49328a]">
+                                                                        +{hotel.gallery_count} gallery
+                                                                    </span>
+                                                                )}
+                                                            </p>
+                                                            {hotel.description && (
+                                                                <p className="mt-0.5 line-clamp-1 text-[11px] text-[#6d6488]">
+                                                                    {hotel.description}
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3.5 font-medium text-[#4c4270]">
+                                                    {hotel.distance || '—'}
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3.5 font-medium text-[#4c4270]">
+                                                    {hotel.per_night_label}
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3.5 font-bold text-[#251c42]">
+                                                    {formatInrAmount(hotel.total_per_room)}
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3.5">
+                                                    <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                                                        {hotel.booked_rooms ?? 0}
+                                                        {hotel.total_rooms
+                                                            ? ` / ${hotel.total_rooms}`
+                                                            : ''}
+                                                    </span>
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3.5">
+                                                    <span
+                                                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                                            hotel.is_active
+                                                                ? 'bg-emerald-50 text-emerald-700'
+                                                                : 'bg-slate-100 text-slate-500'
+                                                        }`}
+                                                    >
+                                                        {hotel.is_active ? 'Active' : 'Inactive'}
+                                                    </span>
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                                                    <div className="inline-flex items-center gap-2">
+                                                        <Link
+                                                            href={route(
+                                                                'admin.hotels.edit',
+                                                                hotel.id,
+                                                            )}
+                                                            className="inline-flex h-8 items-center justify-center rounded-lg border border-[#dcd3f3] bg-[#faf8fe] px-3 text-xs font-semibold text-[#49328a] transition hover:bg-[#ede9fe]"
+                                                        >
+                                                            Edit
+                                                        </Link>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDelete(hotel)}
+                                                            className="inline-flex h-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         )}
                     </div>
                 </div>
