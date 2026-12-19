@@ -51,7 +51,7 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
     return (
         <form onSubmit={submit} className="space-y-5">
             <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#e8a817]">
+                <div className={`text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? 'text-[#9333ea]' : 'text-[#f472b6]'}`}>
                     Step 4 of 4
                 </div>
                 <h2 className="mt-1.5 text-[22px] font-bold tracking-tight">
@@ -63,7 +63,7 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
             </div>
 
             {isStandaloneChild && (
-                <div className="rounded-2xl border border-amber-300/60 bg-amber-50/90 p-3.5 text-xs font-semibold text-amber-900">
+                <div className="rounded-2xl border border-fuchsia-300/60 bg-fuchsia-50/90 p-3.5 text-xs font-semibold text-fuchsia-900">
                     Standalone child registrations share the parent&apos;s room — hotel booking is disabled.
                 </div>
             )}
@@ -77,7 +77,7 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                     !data.hotel_option
                         ? isLight
                             ? 'border-[#4c46e5] bg-white shadow-[0_0_0_4px_rgba(124,58,237,0.14)]'
-                            : 'border-[#f2bd48] bg-white/[0.1] shadow-[0_0_0_4px_rgba(242,189,72,0.18)]'
+                            : 'border-[#ec4899]/70 bg-gradient-to-br from-[#a855f7]/15 to-[#ec4899]/15 shadow-[0_0_0_4px_rgba(236,72,153,0.18)]'
                         : isLight
                           ? 'border-[#786ec8]/20 bg-white/85 hover:border-[#4c46e5]/50'
                           : 'border-white/15 bg-white/[0.06] hover:border-white/30'
@@ -89,7 +89,7 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                             !data.hotel_option
                                 ? isLight
                                     ? 'border-[#4c46e5] bg-[#4c46e5] text-white'
-                                    : 'border-[#f2bd48] bg-[#f2bd48] text-[#081230]'
+                                    : 'border-[#ec4899] bg-gradient-to-br from-[#a855f7] to-[#ec4899] text-white'
                                 : isLight
                                   ? 'border-slate-300'
                                   : 'border-white/30'
@@ -115,8 +115,8 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                 </span>
             </button>
 
-            {/* Hotel Cards Grid matching Cloud 9 Registration Form.html */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Hotel Cards Grid: compact row on mobile, vertical cards on sm+ */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {hotels.map((hotel, idx) => {
                     const selected = data.hotel_option === hotel.key;
                     return (
@@ -126,33 +126,35 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                             disabled={isStandaloneChild}
                             aria-pressed={selected}
                             onClick={() => selectHotel(hotel.key)}
-                            className={`flex flex-col overflow-hidden rounded-[18px] border-2 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                            className={`flex flex-row items-center gap-3 overflow-hidden rounded-[18px] border-2 p-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0 ${
                                 selected
                                     ? isLight
                                         ? 'border-[#4c46e5] bg-white shadow-[0_0_0_4px_rgba(124,58,237,0.14)]'
-                                        : 'border-[#f2bd48] bg-white/[0.1] shadow-[0_0_0_4px_rgba(242,189,72,0.18)]'
+                                        : 'border-[#ec4899]/70 bg-gradient-to-br from-[#a855f7]/15 to-[#ec4899]/15 shadow-[0_0_0_4px_rgba(236,72,153,0.18)]'
                                     : isLight
                                       ? 'border-[#786ec8]/20 bg-white/85 hover:border-[#4c46e5]/50'
                                       : 'border-white/15 bg-white/[0.06] hover:border-white/30'
                             }`}
                         >
                             <div
-                                className={`grid h-[84px] place-items-center text-3xl ${
+                                className={`grid h-14 w-14 shrink-0 place-items-center rounded-xl text-2xl sm:h-[76px] sm:w-full sm:rounded-none sm:text-3xl ${
                                     isLight
-                                        ? 'bg-gradient-to-br from-[#4c46e5]/20 to-[#e8a817]/25'
-                                        : 'bg-gradient-to-br from-[#4c46e5]/35 to-[#f2bd48]/25'
+                                        ? 'bg-gradient-to-br from-[#7c3aed]/20 to-[#ec4899]/20'
+                                        : 'bg-gradient-to-br from-[#7c3aed]/35 to-[#ec4899]/25'
                                 }`}
                             >
                                 {HOTEL_ICONS[idx % HOTEL_ICONS.length]}
                             </div>
-                            <div className="grid gap-1 px-4 py-3">
-                                <b className="text-sm font-bold leading-snug">{hotel.name}</b>
+                            <div className="grid min-w-0 flex-1 gap-0.5 sm:gap-1 sm:px-4 sm:py-3">
+                                <b className="truncate text-sm font-bold leading-snug sm:whitespace-normal">
+                                    {hotel.name}
+                                </b>
                                 <small className={isLight ? 'text-xs text-[#6b6f93]' : 'text-xs text-[#a4abd0]'}>
                                     {hotel.distance} · {hotel.per_night_label}
                                 </small>
                                 <em
-                                    className={`mt-1 text-sm font-bold not-italic ${
-                                        isLight ? 'text-[#4c46e5]' : 'text-[#f2bd48]'
+                                    className={`mt-0.5 text-sm font-bold not-italic sm:mt-1 ${
+                                        isLight ? 'text-[#7c3aed]' : 'text-[#f472b6]'
                                     }`}
                                 >
                                     {formatInrAmount(hotel.total_per_room)} / 2 nights
@@ -184,7 +186,7 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                             className={`h-12 w-full rounded-[13px] border px-3.5 text-sm font-bold transition focus:outline-none ${
                                 isLight
                                     ? 'border-[#786ec8]/25 bg-white/85 text-[#14163a] focus:border-[#4c46e5] focus:ring-4 focus:ring-[#7c3aed]/15'
-                                    : 'border-white/15 bg-white/[0.07] text-[#eef2ff] focus:border-[#f2bd48] focus:ring-4 focus:ring-[#f2bd48]/15'
+                                    : 'border-white/15 bg-white/[0.07] text-[#f3f1f8] focus:border-[#ec4899] focus:ring-4 focus:ring-[#ec4899]/15'
                             }`}
                         />
                     </div>
@@ -210,8 +212,8 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
             <div
                 className={`rounded-2xl border p-4 text-[13px] leading-relaxed ${
                     isLight
-                        ? 'border-[#e8a817]/35 bg-[#e8a817]/10 text-[#14163a]'
-                        : 'border-[#f2bd48]/35 bg-[#f2bd48]/10 text-[#eef2ff]'
+                        ? 'border-fuchsia-300/50 bg-fuchsia-50/80 text-[#14163a]'
+                        : 'border-[#f472b6]/35 bg-[#ec4899]/10 text-[#f3f1f8]'
                 }`}
             >
                 <b>Good to know:</b> The hotel room prices shown are Early bird prices and are
@@ -278,7 +280,7 @@ export default function StepSelectHotel({ registration, cloud9, isLight = true, 
                     className={`inline-flex items-center justify-center rounded-xl px-6 py-3 text-[13px] font-bold shadow-lg transition hover:brightness-105 disabled:opacity-50 ${
                         isLight
                             ? 'bg-gradient-to-br from-[#4c46e5] to-[#7c3aed] text-white shadow-[0_8px_22px_rgba(76,70,229,0.3)]'
-                            : 'bg-gradient-to-br from-[#f2bd48] to-[#2dd4bf] text-[#081230] shadow-[0_8px_22px_rgba(242,189,72,0.3)]'
+                            : 'bg-gradient-to-r from-[#a855f7] via-[#d946ef] to-[#ec4899] text-white shadow-[0_8px_22px_rgba(217,70,239,0.35)]'
                     }`}
                 >
                     {processing ? 'Saving...' : 'Submit registration ✓'}

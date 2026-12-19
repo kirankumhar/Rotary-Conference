@@ -21,6 +21,7 @@ export default function DesignationSelect({
     onChange,
     ariaRequired = false,
     ariaDescribedBy,
+    isLight = true,
 }) {
     const isPreset = DESIGNATION_OPTIONS.includes(value);
     const [otherSelected, setOtherSelected] = useState(
@@ -50,8 +51,9 @@ export default function DesignationSelect({
         }
     };
 
-    const inputClass =
-        'h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10';
+    const inputClass = isLight
+        ? 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:outline-none focus:ring-4 focus:ring-[#5b2d86]/10'
+        : 'h-11 w-full rounded-xl border border-white/15 bg-[#15151f] px-3.5 text-sm text-white focus:border-[#ec4899] focus:outline-none focus:ring-4 focus:ring-[#ec4899]/20';
 
     return (
         <div className="space-y-2">
@@ -63,13 +65,21 @@ export default function DesignationSelect({
                 aria-describedby={!otherSelected ? ariaDescribedBy : undefined}
                 className={inputClass}
             >
-                <option value="">Select designation</option>
+                <option value="" className={isLight ? '' : 'bg-[#15151f] text-white'}>
+                    Select designation
+                </option>
                 {DESIGNATION_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
+                    <option
+                        key={opt}
+                        value={opt}
+                        className={isLight ? '' : 'bg-[#15151f] text-white'}
+                    >
                         {opt}
                     </option>
                 ))}
-                <option value="Other">Other</option>
+                <option value="Other" className={isLight ? '' : 'bg-[#15151f] text-white'}>
+                    Other
+                </option>
             </select>
 
             {otherSelected && (

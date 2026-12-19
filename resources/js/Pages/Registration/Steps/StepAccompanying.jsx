@@ -231,10 +231,34 @@ export default function StepAccompanying({ registration, user, isLight = true, o
         ),
     );
 
+    const sectionCls = isLight
+        ? 'space-y-4 rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5'
+        : 'space-y-4 rounded-2xl border border-white/10 bg-[#12121a] p-4 sm:p-5';
+    const subCardCls = isLight
+        ? 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm'
+        : 'rounded-xl border border-white/10 bg-[#171722] p-4';
+    const headingCls = isLight ? 'text-[#1c1548]' : 'text-white';
+    const subTxtCls = isLight ? 'text-slate-500' : 'text-white/60';
+    const labelCls = isLight ? 'text-slate-700' : 'text-white/90';
+    const inputCls = isLight
+        ? 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#5b2d86] focus:outline-none focus:ring-4 focus:ring-[#5b2d86]/10'
+        : 'h-11 w-full rounded-xl border border-white/15 bg-[#191924] px-3.5 text-sm text-white placeholder:text-white/40 focus:border-[#ec4899] focus:outline-none focus:ring-4 focus:ring-[#ec4899]/20';
+    const inputSmCls = isLight
+        ? 'h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#5b2d86] focus:outline-none focus:ring-4 focus:ring-[#5b2d86]/10'
+        : 'h-10 w-full rounded-xl border border-white/15 bg-[#191924] px-3 text-sm text-white placeholder:text-white/40 focus:border-[#ec4899] focus:outline-none focus:ring-4 focus:ring-[#ec4899]/20';
+    const toggleBtnCls = (active) =>
+        active
+            ? isLight
+                ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
+                : 'border-[#ec4899]/70 bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow-sm'
+            : isLight
+              ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+              : 'border-white/15 bg-[#191924] text-white/80 hover:border-white/30 hover:text-white';
+
     return (
         <form onSubmit={submit} className="space-y-6">
             <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#e8a817]">
+                <div className={`text-[11px] font-bold uppercase tracking-[0.12em] ${isLight ? 'text-[#9333ea]' : 'text-[#f472b6]'}`}>
                     Step 2 of 4
                 </div>
                 <h2 className="mt-1.5 text-[22px] font-bold tracking-tight">
@@ -257,28 +281,45 @@ export default function StepAccompanying({ registration, user, isLight = true, o
             )}
 
             {/* 2. Spouse Details */}
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+            <div className={sectionCls}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 className="text-sm font-bold uppercase tracking-wide text-[#1c1548]">
-                            2. Spouse Details <span className="font-normal text-slate-500">(if accompanying)</span>
+                        <h3 className={`text-sm font-bold uppercase tracking-wide ${headingCls}`}>
+                            2. Spouse Details{' '}
+                            <span className={`font-normal ${subTxtCls}`}>
+                                (if accompanying)
+                            </span>
                         </h3>
                     </div>
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">
+                    <label
+                        className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-sm transition ${
+                            isLight
+                                ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                : 'border-white/15 bg-[#191924] text-white/90 hover:border-[#ec4899]/60'
+                        }`}
+                    >
                         <input
                             type="checkbox"
                             checked={data.has_spouse}
                             onChange={(e) => setData('has_spouse', e.target.checked)}
-                            className="h-4 w-4 rounded border-slate-300 text-[#5b2d86] focus:ring-[#5b2d86]"
+                            className={`h-4 w-4 rounded ${
+                                isLight
+                                    ? 'border-slate-300 accent-[#5b2d86] focus:ring-[#5b2d86]'
+                                    : 'border-white/25 bg-[#191924] accent-[#ec4899] focus:ring-[#ec4899]'
+                            }`}
                         />
                         Spouse accompanying
                     </label>
                 </div>
 
                 {data.has_spouse && (
-                    <div className="space-y-4 border-t border-slate-200/80 pt-4">
+                    <div
+                        className={`space-y-4 border-t pt-4 ${
+                            isLight ? 'border-slate-200/80' : 'border-white/10'
+                        }`}
+                    >
                         <div>
-                            <label className="mb-2 block text-xs font-semibold text-slate-700">
+                            <label className={`mb-2 block text-xs font-semibold ${labelCls}`}>
                                 Spouse Rotary Membership
                             </label>
                             <div className="flex flex-wrap gap-2">
@@ -298,11 +339,9 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                                     : { club: '', designation_2027_28: '' }),
                                             })
                                         }
-                                        className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                                            data.spouse.is_rotarian === opt.value
-                                                ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
-                                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                                        }`}
+                                        className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${toggleBtnCls(
+                                            data.spouse.is_rotarian === opt.value,
+                                        )}`}
                                     >
                                         {opt.label}
                                     </button>
@@ -312,7 +351,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
-                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>
                                     Spouse Name <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -325,13 +364,13 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         clearFieldError('spouse.full_name');
                                     }}
                                     placeholder="Full name of spouse"
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                    className={inputCls}
                                 />
                                 <InputError message={mergedErrors['spouse.full_name']} className="mt-1" />
                             </div>
 
                             <div>
-                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>
                                     Call Name <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -344,7 +383,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         clearFieldError('spouse.call_name');
                                     }}
                                     placeholder="Name on badge"
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                    className={inputCls}
                                 />
                                 <InputError message={mergedErrors['spouse.call_name']} className="mt-1" />
                             </div>
@@ -352,10 +391,11 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                             {data.spouse.is_rotarian && (
                                 <>
                                     <div>
-                                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                        <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>
                                             Club <span className="text-rose-500">*</span>
                                         </label>
                                         <ClubSelect
+                                            isLight={isLight}
                                             value={data.spouse.club}
                                             onChange={(val) => {
                                                 setData('spouse', {
@@ -369,10 +409,11 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                     </div>
 
                                     <div>
-                                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                        <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>
                                             Designation 2027-28 <span className="text-rose-500">*</span>
                                         </label>
                                         <DesignationSelect
+                                            isLight={isLight}
                                             value={data.spouse.designation_2027_28}
                                             onChange={(val) => {
                                                 setData('spouse', {
@@ -388,7 +429,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                             )}
 
                             <div>
-                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>
                                     WhatsApp <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -401,13 +442,13 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         clearFieldError('spouse.whatsapp');
                                     }}
                                     placeholder="10-digit WhatsApp number"
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                    className={inputCls}
                                 />
                                 <InputError message={mergedErrors['spouse.whatsapp']} className="mt-1" />
                             </div>
 
                             <div>
-                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>
                                     Alternate contact
                                 </label>
                                 <input
@@ -423,14 +464,14 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         clearFieldError('spouse.alternate_contact');
                                     }}
                                     placeholder="Optional 10-digit mobile"
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                    className={inputCls}
                                 />
                                 <InputError message={mergedErrors['spouse.alternate_contact']} className="mt-1" />
                             </div>
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-xs font-semibold text-slate-700">
+                            <label className={`mb-2 block text-xs font-semibold ${labelCls}`}>
                                 Meal <span className="text-rose-500">*</span>
                             </label>
                             <div className="flex flex-wrap gap-2">
@@ -444,11 +485,9 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                                 dietary_restriction: option,
                                             })
                                         }
-                                        className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
-                                            data.spouse.dietary_restriction === option
-                                                ? 'border-[#1c1548] bg-[#1c1548] text-white shadow-sm'
-                                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                                        }`}
+                                        className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${toggleBtnCls(
+                                            data.spouse.dietary_restriction === option,
+                                        )}`}
                                     >
                                         {option}
                                     </button>
@@ -460,13 +499,16 @@ export default function StepAccompanying({ registration, user, isLight = true, o
             </div>
 
             {/* 3. Children Details */}
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+            <div className={sectionCls}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 className="text-sm font-bold uppercase tracking-wide text-[#1c1548]">
-                            3. Children Details <span className="font-normal text-slate-500">(if accompanying)</span>
+                        <h3 className={`text-sm font-bold uppercase tracking-wide ${headingCls}`}>
+                            3. Children Details{' '}
+                            <span className={`font-normal ${subTxtCls}`}>
+                                (if accompanying)
+                            </span>
                         </h3>
-                        <p className="mt-0.5 text-[11px] text-slate-500">
+                        <p className={`mt-0.5 text-[11px] ${subTxtCls}`}>
                             Max 2 children. Age counted as on 31 December 2027 (Up to 5: Free · 5 to 12: Child fee · Above 12: Rotarian). Aadhaar with date of birth is required as proof.
                         </p>
                     </div>
@@ -474,7 +516,11 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                         <button
                             type="button"
                             onClick={addChild}
-                            className="rounded-xl border border-[#5b2d86]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#5b2d86] shadow-sm transition hover:bg-[#5b2d86]/5"
+                            className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                                isLight
+                                    ? 'border-[#5b2d86]/30 bg-white text-[#5b2d86] shadow-sm hover:bg-[#5b2d86]/5'
+                                    : 'border-[#f472b6]/40 bg-[#ec4899]/15 text-[#f9a8d4] hover:bg-[#ec4899]/25'
+                            }`}
                         >
                             + Add Child
                         </button>
@@ -482,7 +528,13 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                 </div>
 
                 {data.children.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-3 text-xs text-slate-500">
+                    <p
+                        className={`rounded-xl border border-dashed px-4 py-3 text-xs ${
+                            isLight
+                                ? 'border-slate-200 bg-white text-slate-500'
+                                : 'border-white/15 bg-[#171722] text-white/60'
+                        }`}
+                    >
                         No children added. Click &ldquo;+ Add Child&rdquo; if children are accompanying you.
                     </p>
                 ) : (
@@ -499,17 +551,20 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         : `Age ${age} (Above 12 · Rotarian fee)`;
 
                             return (
-                                <div
-                                    key={idx}
-                                    className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-                                >
+                                <div key={idx} className={subCardCls}>
                                     <div className="mb-3 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-xs font-bold text-[#1c1548]">
+                                            <span className={`text-xs font-bold ${headingCls}`}>
                                                 Child #{idx + 1}
                                             </span>
                                             {ageBadge && (
-                                                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                                                <span
+                                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                                        isLight
+                                                            ? 'bg-fuchsia-50 text-fuchsia-700'
+                                                            : 'bg-fuchsia-500/20 text-[#f9a8d4]'
+                                                    }`}
+                                                >
                                                     {ageBadge}
                                                 </span>
                                             )}
@@ -517,7 +572,11 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         <button
                                             type="button"
                                             onClick={() => removeChild(idx)}
-                                            className="text-xs font-semibold text-rose-600 hover:text-rose-700"
+                                            className={`text-xs font-semibold ${
+                                                isLight
+                                                    ? 'text-rose-600 hover:text-rose-700'
+                                                    : 'text-rose-400 hover:text-rose-300'
+                                            }`}
                                         >
                                             Remove
                                         </button>
@@ -525,7 +584,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
 
                                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                         <div>
-                                            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                            <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>
                                                 Child Name <span className="text-rose-500">*</span>
                                             </label>
                                             <input
@@ -537,7 +596,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                                     clearFieldError(`children.${idx}.full_name`);
                                                 }}
                                                 placeholder="Child full name"
-                                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                                className={inputSmCls}
                                             />
                                             <InputError
                                                 message={mergedErrors[`children.${idx}.full_name`]}
@@ -546,7 +605,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         </div>
 
                                         <div>
-                                            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                            <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>
                                                 Date of birth <span className="text-rose-500">*</span>
                                             </label>
                                             <input
@@ -558,7 +617,11 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                                     updateChild(idx, 'date_of_birth', e.target.value);
                                                     clearFieldError(`children.${idx}.date_of_birth`);
                                                 }}
-                                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-[#5b2d86] focus:ring-4 focus:ring-[#5b2d86]/10"
+                                                className={`${inputSmCls} ${
+                                                    isLight
+                                                        ? ''
+                                                        : '[color-scheme:dark] [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-90'
+                                                }`}
                                             />
                                             <InputError
                                                 message={mergedErrors[`children.${idx}.date_of_birth`]}
@@ -567,7 +630,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         </div>
 
                                         <div>
-                                            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                            <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>
                                                 Meal <span className="text-rose-500">*</span>
                                             </label>
                                             <div className="flex gap-1.5">
@@ -582,11 +645,9 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                                                 option,
                                                             )
                                                         }
-                                                        className={`flex-1 rounded-xl border px-2 py-2 text-xs font-semibold transition ${
-                                                            child.dietary_restriction === option
-                                                                ? 'border-[#1c1548] bg-[#1c1548] text-white'
-                                                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                                                        }`}
+                                                        className={`flex-1 rounded-xl border px-2 py-2 text-xs font-semibold transition ${toggleBtnCls(
+                                                            child.dietary_restriction === option,
+                                                        )}`}
                                                     >
                                                         {option}
                                                     </button>
@@ -605,7 +666,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                 className={`rounded-2xl border p-4 ${
                     isLight
                         ? 'border-slate-200 bg-white/80'
-                        : 'border-white/15 bg-white/[0.04]'
+                        : 'border-white/10 bg-[#12121a]'
                 }`}
             >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -623,7 +684,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                         className={`rounded-xl border px-3.5 py-1.5 text-xs font-bold transition ${
                             isLight
                                 ? 'border-[#5b2d86]/30 bg-[#5b2d86]/10 text-[#5b2d86] hover:bg-[#5b2d86]/20'
-                                : 'border-[#f2bd48]/40 bg-[#f2bd48]/15 text-[#f2bd48] hover:bg-[#f2bd48]/25'
+                                : 'border-[#f472b6]/40 bg-[#ec4899]/15 text-[#f9a8d4] hover:bg-[#ec4899]/25'
                         }`}
                     >
                         + Add Guest
@@ -636,7 +697,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                             <div
                                 key={idx}
                                 className={`rounded-xl border p-3.5 ${
-                                    isLight ? 'border-slate-200 bg-slate-50/70' : 'border-white/10 bg-white/[0.03]'
+                                    isLight ? 'border-slate-200 bg-slate-50/70' : 'border-white/10 bg-[#171722]'
                                 }`}
                             >
                                 <div className="mb-3 flex items-center justify-between gap-2">
@@ -647,16 +708,22 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                                         <select
                                             value={guest.guest_type}
                                             onChange={(e) => updateOtherGuest(idx, 'guest_type', e.target.value)}
-                                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800"
+                                            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                                                isLight
+                                                    ? 'border-slate-200 bg-white text-slate-800'
+                                                    : 'border-white/15 bg-[#191924] text-white'
+                                            }`}
                                         >
-                                            <option value="rotaract">Rotaract Member</option>
-                                            <option value="non_rotarian">Non-Rotarian Guest</option>
+                                            <option value="rotaract" className={isLight ? '' : 'bg-[#15151f] text-white'}>Rotaract Member</option>
+                                            <option value="non_rotarian" className={isLight ? '' : 'bg-[#15151f] text-white'}>Non-Rotarian Guest</option>
                                         </select>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={() => removeOtherGuest(idx)}
-                                        className="text-xs font-semibold text-rose-600 hover:underline"
+                                        className={`text-xs font-semibold hover:underline ${
+                                            isLight ? 'text-rose-600' : 'text-rose-400'
+                                        }`}
                                     >
                                         Remove
                                     </button>
@@ -664,68 +731,66 @@ export default function StepAccompanying({ registration, user, isLight = true, o
 
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <div>
-                                        <label className="mb-1.5 block text-sm font-semibold">Full Name *</label>
+                                        <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>Full Name *</label>
                                         <input
                                             type="text"
                                             maxLength={80}
                                             value={guest.full_name}
                                             onChange={(e) => updateOtherGuest(idx, 'full_name', filterLiveName(e.target.value))}
                                             placeholder="Enter full name"
-                                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                                            className={inputSmCls}
                                         />
                                         <InputError message={mergedErrors[`other_guests.${idx}.full_name`]} className="mt-1" />
                                     </div>
                                     <div>
-                                        <label className="mb-1.5 block text-sm font-semibold">Call Name *</label>
+                                        <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>Call Name *</label>
                                         <input
                                             type="text"
                                             maxLength={40}
                                             value={guest.call_name}
                                             onChange={(e) => updateOtherGuest(idx, 'call_name', filterLiveName(e.target.value))}
                                             placeholder="Name as on badge"
-                                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                                            className={inputSmCls}
                                         />
                                         <InputError message={mergedErrors[`other_guests.${idx}.call_name`]} className="mt-1" />
                                     </div>
                                     {guest.guest_type === 'rotaract' && (
                                         <div>
-                                            <label className="mb-1.5 block text-sm font-semibold">Rotaract Club *</label>
+                                            <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>Rotaract Club *</label>
                                             <input
                                                 type="text"
                                                 maxLength={100}
                                                 value={guest.club}
                                                 onChange={(e) => updateOtherGuest(idx, 'club', e.target.value)}
                                                 placeholder="Rotaract Club name"
-                                                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                                                className={inputSmCls}
                                             />
                                             <InputError message={mergedErrors[`other_guests.${idx}.club`]} className="mt-1" />
                                         </div>
                                     )}
                                     <div>
-                                        <label className="mb-1.5 block text-sm font-semibold">WhatsApp *</label>
+                                        <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>WhatsApp *</label>
                                         <input
                                             type="tel"
                                             maxLength={10}
                                             value={guest.whatsapp}
                                             onChange={(e) => updateOtherGuest(idx, 'whatsapp', filterLivePhone(e.target.value))}
                                             placeholder="10-digit mobile"
-                                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                                            className={inputSmCls}
                                         />
                                         <InputError message={mergedErrors[`other_guests.${idx}.whatsapp`]} className="mt-1" />
                                     </div>
                                     <div>
-                                        <label className="mb-1.5 block text-sm font-semibold">Meal Preference *</label>
+                                        <label className={`mb-1.5 block text-sm font-semibold ${labelCls}`}>Meal Preference *</label>
                                         <div className="flex flex-wrap gap-2">
                                             {MEAL_OPTIONS.map((meal) => (
                                                 <button
                                                     key={meal}
                                                     type="button"
                                                     onClick={() => updateOtherGuest(idx, 'dietary_restriction', meal)}
-                                                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                                                        guest.dietary_restriction === meal
-                                                            ? 'border-[#5b2d86] bg-[#5b2d86] text-white'
-                                                            : 'border-slate-200 bg-white text-slate-700'
-                                                    }`}
+                                                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${toggleBtnCls(
+                                                        guest.dietary_restriction === meal,
+                                                    )}`}
                                                 >
                                                     {meal}
                                                 </button>
@@ -761,7 +826,7 @@ export default function StepAccompanying({ registration, user, isLight = true, o
                     className={`inline-flex items-center justify-center rounded-xl px-6 py-3 text-[13px] font-bold shadow-lg transition hover:brightness-105 disabled:opacity-50 ${
                         isLight
                             ? 'bg-gradient-to-br from-[#4c46e5] to-[#7c3aed] text-white shadow-[0_8px_22px_rgba(76,70,229,0.3)]'
-                            : 'bg-gradient-to-br from-[#f2bd48] to-[#2dd4bf] text-[#081230] shadow-[0_8px_22px_rgba(242,189,72,0.3)]'
+                            : 'bg-gradient-to-r from-[#a855f7] via-[#d946ef] to-[#ec4899] text-white shadow-[0_8px_22px_rgba(217,70,239,0.35)]'
                     }`}
                 >
                     {processing ? 'Saving...' : 'Save & continue →'}
