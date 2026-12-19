@@ -9,6 +9,9 @@ export default function StepPricing({ registration, cloud9, isLight = true, onGo
     const guests = registration.guests || [];
     const hasSpouse = guests.some((g) => g.guest_type === 'spouse' || g.relationship === 'Spouse');
     const children = guests.filter((g) => g.guest_type === 'child' || g.relationship === 'Child');
+    const otherGuests = guests.filter(
+        (g) => g.guest_type === 'rotaract' || g.guest_type === 'non_rotarian',
+    );
 
     const defaultRegType =
         registration.participant_type === 'non_rotarian' && !hasSpouse
@@ -35,6 +38,12 @@ export default function StepPricing({ registration, cloud9, isLight = true, onGo
     const rotarianFee = Number(
         types.find((t) => t.key === 'rotarian')?.prices?.[data.pricing_phase] ?? 0,
     );
+    const rotaractorFee = Number(
+        types.find((t) => t.key === 'rotaractor')?.prices?.[data.pricing_phase] ?? 0,
+    );
+    const nonRotarianGuestFee = Number(
+        types.find((t) => t.key === 'non_rotarian_guest')?.prices?.[data.pricing_phase] ?? 0,
+    );
 
     const childrenBreakdown = useMemo(() => {
         return children.map((child) => {
@@ -56,8 +65,20 @@ export default function StepPricing({ registration, cloud9, isLight = true, onGo
         });
     }, [children, child5To12Fee, rotarianFee]);
 
+    const otherGuestsBreakdown = useMemo(() => {
+        return otherGuests.map((guest) => {
+            const isRotaract = guest.guest_type === 'rotaract';
+            return {
+                name: guest.full_name,
+                label: isRotaract ? 'Rotaractor' : 'Non-Rotarian Guest',
+                fee: isRotaract ? rotaractorFee : nonRotarianGuestFee,
+            };
+        });
+    }, [otherGuests, rotaractorFee, nonRotarianGuestFee]);
+
     const childrenTotal = childrenBreakdown.reduce((sum, item) => sum + item.fee, 0);
-    const totalRegistrationCharge = primaryFee + childrenTotal;
+    const otherGuestsTotal = otherGuestsBreakdown.reduce((sum, item) => sum + item.fee, 0);
+    const totalRegistrationCharge = primaryFee + childrenTotal + otherGuestsTotal;
 
     const activeTypeKeys = useMemo(() => {
         const keys = new Set([data.registration_type]);
@@ -256,6 +277,34 @@ export default function StepPricing({ registration, cloud9, isLight = true, onGo
                                     }`}
                                 >
                                     {formatInr(c.fee)}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {otherGuestsBreakdown.length > 0 && (
+                    <div
+                        className={`mt-2 space-y-1 border-t pt-2 ${
+                            isLight ? 'border-slate-200/80' : 'border-white/10'
+                        }`}
+                    >
+                        {otherGuestsBreakdown.map((g, idx) => (
+                            <div
+                                key={idx}
+                                className={`flex items-center justify-between text-xs ${
+                                    isLight ? 'text-slate-600' : 'text-[#a4abd0]'
+                                }`}
+                            >
+                                <span>
+                                    {g.label}: {g.name}
+                                </span>
+                                <span
+                                    className={`font-semibold ${
+                                        isLight ? 'text-slate-800' : 'text-[#eef2ff]'
+                                    }`}
+                                >
+                                    {formatInr(g.fee)}
                                 </span>
                             </div>
                         ))}

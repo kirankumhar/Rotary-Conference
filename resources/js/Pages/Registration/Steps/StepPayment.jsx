@@ -26,7 +26,14 @@ function loadAtomScript(src) {
 
 export default function StepPayment({ registration, isLight = true, onGoToStep }) {
     const [initiating, setInitiating] = useState(false);
-    const [error, setError] = useState('');
+    const [error, setError] = useState(() => {
+        if (typeof window === 'undefined') return '';
+        const statusParam = new URLSearchParams(window.location.search).get('payment_status');
+        if (statusParam === 'failed') return 'Payment was not successful. Please try again.';
+        if (statusParam === 'cancelled') return 'Payment was cancelled. You can retry anytime.';
+        if (statusParam === 'error') return 'Payment verification failed. Please contact support if amount was debited.';
+        return '';
+    });
     const [simData, setSimData] = useState(null);
     const [simSubmitting, setSimSubmitting] = useState(false);
 
@@ -60,7 +67,7 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
                     custMobile: data.custMobile,
                     returnUrl: data.returnUrl,
                 },
-                'uat',
+                data.atomEnv || 'uat',
             );
         } catch (err) {
             const msg =

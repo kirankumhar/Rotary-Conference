@@ -408,8 +408,10 @@ export default function DelegateHubLayout({
                             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                                 {headerActions}
 
-                                {/* Dark / Light Mode Toggle */}
-                                <ThemeToggle isLight={isLight} onToggle={toggleTheme} />
+                                {/* Dark / Light Mode Toggle (desktop top bar; inside burger menu on mobile) */}
+                                <div className="hidden md:block">
+                                    <ThemeToggle isLight={isLight} onToggle={toggleTheme} />
+                                </div>
 
                                 <button
                                     type="button"
@@ -642,7 +644,20 @@ export default function DelegateHubLayout({
                             <div className="flex-1" />
 
                             <div
-                                className={`mt-4 rounded-2xl border p-3.5 text-xs ${
+                                className={`mt-4 flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 ${
+                                    isLight
+                                        ? 'border-indigo-100 bg-white/80 text-slate-700'
+                                        : 'border-white/15 bg-white/[0.06] text-[#eef2ff]'
+                                }`}
+                            >
+                                <span className="text-[13px] font-medium">
+                                    {isLight ? 'Light Mode' : 'Dark Mode'}
+                                </span>
+                                <ThemeToggle isLight={isLight} onToggle={toggleTheme} />
+                            </div>
+
+                            <div
+                                className={`mt-3 rounded-2xl border p-3.5 text-xs ${
                                     isLight
                                         ? 'border-indigo-100 bg-gradient-to-br from-teal-50 to-indigo-50 text-slate-600'
                                         : 'border-white/15 bg-gradient-to-br from-[#2dd4bf]/20 to-[#3b5bff]/20 text-[#dee6ff]/70'

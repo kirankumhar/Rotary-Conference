@@ -189,20 +189,22 @@ export default function ClubSelect({
                 className={inputClass}
             >
                 <option value="">Select Rotary Club</option>
-                <optgroup label="Regular Clubs">
-                    {REGULAR_CLUBS.map((club) => (
-                        <option key={club} value={club}>
-                            {club}
-                        </option>
-                    ))}
-                </optgroup>
-                <optgroup label="Satellite Clubs">
-                    {SATELLITE_CLUBS.map((club) => (
-                        <option key={club} value={club}>
-                            {club}
-                        </option>
-                    ))}
-                </optgroup>
+                <option value="__header_regular__" disabled>
+                    — Regular Clubs —
+                </option>
+                {REGULAR_CLUBS.map((club) => (
+                    <option key={club} value={club}>
+                        {club}
+                    </option>
+                ))}
+                <option value="__header_satellite__" disabled>
+                    — Satellite Clubs —
+                </option>
+                {SATELLITE_CLUBS.map((club) => (
+                    <option key={club} value={club}>
+                        {club}
+                    </option>
+                ))}
                 <option value="Other">Other (Specify)</option>
             </select>
 
