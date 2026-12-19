@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\AdminUser;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -86,5 +87,18 @@ class PasswordExpiryTest extends TestCase
         $this->assertFalse($user->needsPasswordChange());
 
         $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    }
+
+    public function test_admin_dashboard_loads_without_needs_password_change_error(): void
+    {
+        $admin = AdminUser::create([
+            'name' => 'Admin Tester',
+            'email' => 'admin-expiry-test@example.com',
+            'password' => Hash::make('password123'),
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.dashboard'))
+            ->assertOk();
     }
 }
