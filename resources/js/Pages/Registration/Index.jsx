@@ -49,7 +49,7 @@ export default function RegistrationIndex({
                             className={`mb-4 flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm ${
                                 isLight
                                     ? 'border-indigo-200/70 bg-indigo-50/70 text-[#1c1548]'
-                                    : 'border-white/15 bg-white/[0.06] text-[#eef2ff]'
+                                    : 'border-white/[0.08] bg-[#0c0c12]/90 text-[#f5f3fa]'
                             }`}
                         >
                             <span>
@@ -75,7 +75,7 @@ export default function RegistrationIndex({
                             className={`grid w-full min-w-0 grid-cols-5 gap-1.5 rounded-[20px] border p-2 backdrop-blur-xl sm:gap-2.5 sm:p-3.5 ${
                                 isLight
                                     ? 'border-white/90 bg-white/65 shadow-[0_10px_40px_rgba(80,60,160,0.12)]'
-                                    : 'border-white/15 bg-white/[0.07] shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
+                                    : 'border-white/[0.08] bg-[#0c0c12]/90 shadow-[0_10px_40px_rgba(0,0,0,0.55)]'
                             }`}
                         >
                             {STEPS.map((step) => {
@@ -97,7 +97,7 @@ export default function RegistrationIndex({
                                                 active
                                                     ? isLight
                                                         ? 'border-[#4c46e5] bg-white/90 text-[#14163a] shadow-sm'
-                                                        : 'border-[#f2bd48] bg-white/[0.12] text-[#eef2ff] shadow-sm'
+                                                        : 'border-[#ec4899]/70 bg-gradient-to-r from-[#a855f7]/20 to-[#ec4899]/15 text-[#f3f1f8] shadow-sm'
                                                     : unlocked
                                                       ? isLight
                                                           ? 'border-transparent text-[#14163a] hover:bg-white/60'
@@ -112,7 +112,7 @@ export default function RegistrationIndex({
                                                     active
                                                         ? isLight
                                                             ? 'bg-[#4c46e5] text-white'
-                                                            : 'bg-[#f2bd48] text-[#081230]'
+                                                            : 'bg-gradient-to-br from-[#a855f7] to-[#ec4899] text-white'
                                                         : completed
                                                           ? isLight
                                                               ? 'bg-[#059669] text-white'
@@ -138,7 +138,7 @@ export default function RegistrationIndex({
                             className={`w-full min-w-0 rounded-[20px] border p-4 backdrop-blur-xl sm:p-7 ${
                                 isLight
                                     ? 'border-white/90 bg-white/80 text-[#14163a] shadow-[0_10px_40px_rgba(80,60,160,0.14)]'
-                                    : 'border-white/15 bg-white/[0.07] text-[#eef2ff] shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
+                                    : 'border-white/[0.08] bg-[#0c0c12]/92 text-[#f5f3fa] shadow-[0_10px_40px_rgba(0,0,0,0.55)]'
                             }`}
                         >
                             {activeStep === 1 && (
