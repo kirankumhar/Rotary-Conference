@@ -51,6 +51,7 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'phone' => $request->phone,
             'password' => Hash::make($request->password),
+            'password_changed_at' => now(),
         ]);
 
         event(new Registered($user));
