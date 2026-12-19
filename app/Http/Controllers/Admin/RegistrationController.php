@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Hotel;
 use App\Models\Registration;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -72,8 +73,27 @@ class RegistrationController extends Controller
     {
         $registration->load(['user', 'guests', 'sessions', 'payments', 'downloadLogs.user']);
 
+        $hotel = null;
+        if ($registration->hotel_option) {
+            $hotelRecord = Hotel::where('key', $registration->hotel_option)->first();
+            $hotel = $hotelRecord ? [
+                'name' => $hotelRecord->name,
+                'distance' => $hotelRecord->distance,
+                'per_night_label' => $hotelRecord->per_night_label,
+                'total_per_room' => (float) $hotelRecord->total_per_room,
+                'image_url' => $hotelRecord->image_url,
+            ] : [
+                'name' => str_replace('_', ' ', ucwords($registration->hotel_option, '_')),
+                'distance' => null,
+                'per_night_label' => null,
+                'total_per_room' => null,
+                'image_url' => null,
+            ];
+        }
+
         return Inertia::render('Admin/Registrations/Show', [
             'registration' => $registration,
+            'hotel' => $hotel,
         ]);
     }
 }
