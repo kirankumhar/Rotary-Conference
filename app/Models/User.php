@@ -36,6 +36,7 @@ class User extends Authenticatable
         'club_name',
         'club_id',
         'password',
+        'password_changed_at',
     ];
 
     public function isClub(): bool
@@ -90,8 +91,37 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'password_changed_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Get the number of days since the user's password was last changed.
+     */
+    public function passwordDaysSinceChange(): int
+    {
+        $lastChanged = $this->password_changed_at ?? $this->created_at;
+
+        if (! $lastChanged) {
+            return (int) config('conference.password_expiry_days', 90);
+        }
+
+        return (int) max(0, $lastChanged->diffInDays(now()));
+    }
+
+    /**
+     * Determine whether the user must change their password due to expiry.
+     */
+    public function needsPasswordChange(?int $days = null): bool
+    {
+        $expiryDays = $days ?? (int) config('conference.password_expiry_days', 90);
+
+        if ($expiryDays <= 0) {
+            return false;
+        }
+
+        return $this->passwordDaysSinceChange() >= $expiryDays;
     }
 
     /**
