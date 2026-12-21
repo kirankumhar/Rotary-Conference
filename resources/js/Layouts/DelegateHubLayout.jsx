@@ -398,7 +398,7 @@ export default function DelegateHubLayout({
                     <main className="grid w-full min-w-0 grid-cols-1 content-start gap-4">
                         {/* Top Bar */}
                         <header
-                            className={`relative z-20 flex items-center justify-between gap-2.5 rounded-[20px] border px-3.5 py-2.5 backdrop-blur-xl transition-colors print:hidden sm:gap-3 sm:px-5 sm:py-3.5 ${
+                            className={`relative z-40 flex items-center justify-between gap-2.5 rounded-[20px] border px-3.5 py-2.5 backdrop-blur-xl transition-colors print:hidden sm:gap-3 sm:px-5 sm:py-3.5 ${
                                 isLight
                                     ? 'border-white/95 bg-white/85 shadow-[0_10px_32px_rgba(124,58,237,0.08)]'
                                     : 'border-white/[0.08] bg-[#0c0c12]/90 shadow-[0_8px_32px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]'
@@ -519,10 +519,10 @@ export default function DelegateHubLayout({
                                         <div
                                             role="menu"
                                             aria-label="Account menu"
-                                            className={`absolute right-0 top-12 z-40 w-64 origin-top-right overflow-hidden rounded-2xl border p-1.5 backdrop-blur-2xl transition ${
+                                            className={`absolute right-0 top-12 z-50 w-64 origin-top-right overflow-hidden rounded-2xl border p-1.5 backdrop-blur-2xl transition ${
                                                 isLight
                                                     ? 'border-purple-100/90 bg-white/95 text-[#251e45] shadow-[0_18px_48px_rgba(76,29,149,0.16)]'
-                                                    : 'border-white/10 bg-[#101016]/98 text-white shadow-[0_18px_48px_rgba(0,0,0,0.75)]'
+                                                    : 'border-white/15 bg-[#101016]/95 text-white shadow-[0_18px_48px_rgba(0,0,0,0.8)]'
                                             }`}
                                         >
                                             <div
@@ -774,7 +774,7 @@ export default function DelegateHubLayout({
                         } ${
                             isLight
                                     ? 'border-white/90 bg-gradient-to-b from-[#ebeaff]/95 via-[#f5ecff]/95 to-[#fdeaf3]/95 text-[#251e45]'
-                                    : 'border-white/10 bg-[#09090d]/98 text-[#f5f3fa]'
+                                    : 'border-white/10 bg-[#09090d]/95 text-[#f5f3fa]'
                             }`}
                         >
                             <div className="flex items-center justify-between gap-2 pb-4">
