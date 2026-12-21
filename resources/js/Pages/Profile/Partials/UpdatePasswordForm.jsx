@@ -1,7 +1,5 @@
 import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
 import { useHubTheme } from '@/Layouts/DelegateHubLayout';
 import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
@@ -47,11 +45,11 @@ export default function UpdatePasswordForm({ className = '' }) {
     };
 
     const labelClass = isLight
-        ? 'text-xs font-semibold text-slate-700'
-        : 'text-xs font-semibold text-[#dee6ff]/85';
+        ? 'mb-1.5 block text-xs font-semibold text-slate-700'
+        : 'mb-1.5 block text-xs font-semibold text-[#dee6ff]/90';
     const inputClass = isLight
-        ? 'mt-1.5 block h-11 w-full rounded-xl border-slate-200 bg-slate-50 text-sm text-slate-900 focus:border-[#3b5bff] focus:bg-white focus:ring-[#3b5bff]/15'
-        : 'mt-1.5 block h-11 w-full rounded-xl border-white/15 bg-white/[0.08] text-sm text-white placeholder-white/45 focus:border-[#f2bd48] focus:ring-[#f2bd48]/20';
+        ? 'block h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#3b5bff] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#3b5bff]/15'
+        : 'block h-11 w-full rounded-xl border border-white/15 bg-white/[0.08] px-3.5 text-sm text-white placeholder-white/45 transition focus:border-[#f2bd48] focus:bg-white/[0.14] focus:outline-none focus:ring-4 focus:ring-[#f2bd48]/15';
 
     return (
         <section className={className}>
@@ -66,7 +64,7 @@ export default function UpdatePasswordForm({ className = '' }) {
 
                 <p
                     className={`mt-1 text-xs ${
-                        isLight ? 'text-slate-500' : 'text-[#dee6ff]/65'
+                        isLight ? 'text-slate-500' : 'text-[#dee6ff]/75'
                     }`}
                 >
                     Ensure your account is using a long, random password to stay
@@ -76,13 +74,14 @@ export default function UpdatePasswordForm({ className = '' }) {
 
             <form onSubmit={updatePassword} className="mt-5 space-y-4">
                 <div>
-                    <InputLabel
+                    <label
                         htmlFor="current_password"
-                        value="Current Password"
                         className={labelClass}
-                    />
+                    >
+                        Current Password
+                    </label>
 
-                    <TextInput
+                    <input
                         id="current_password"
                         ref={currentPasswordInput}
                         value={data.current_password}
@@ -101,13 +100,14 @@ export default function UpdatePasswordForm({ className = '' }) {
                 </div>
 
                 <div>
-                    <InputLabel
+                    <label
                         htmlFor="password"
-                        value="New Password"
                         className={labelClass}
-                    />
+                    >
+                        New Password
+                    </label>
 
-                    <TextInput
+                    <input
                         id="password"
                         ref={passwordInput}
                         value={data.password}
@@ -121,13 +121,14 @@ export default function UpdatePasswordForm({ className = '' }) {
                 </div>
 
                 <div>
-                    <InputLabel
+                    <label
                         htmlFor="password_confirmation"
-                        value="Confirm Password"
                         className={labelClass}
-                    />
+                    >
+                        Confirm Password
+                    </label>
 
-                    <TextInput
+                    <input
                         id="password_confirmation"
                         value={data.password_confirmation}
                         onChange={(e) =>
