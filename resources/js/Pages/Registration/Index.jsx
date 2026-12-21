@@ -1,5 +1,6 @@
 import DelegateHubLayout from '@/Layouts/DelegateHubLayout';
 import { Head, router, usePage } from '@inertiajs/react';
+import RegistrationSummary from './RegistrationSummary';
 import StepAccompanying from './Steps/StepAccompanying';
 import StepPayment from './Steps/StepPayment';
 import StepPersonalDetails from './Steps/StepPersonalDetails';
@@ -22,6 +23,7 @@ export default function RegistrationIndex({
 }) {
     const { auth } = usePage().props;
     const user = auth.user;
+    const isFinalSubmitted = registration.final_submitted_at !== null;
 
     const goToStep = (step) => {
         if (step > registration.current_step) return;
@@ -34,17 +36,35 @@ export default function RegistrationIndex({
 
     return (
         <>
-            <Head title="Cloud 9 Registration · Delegate Hub" />
+            <Head
+                title={
+                    isFinalSubmitted
+                        ? 'My Registration · Delegate Hub'
+                        : 'Cloud 9 Registration · Delegate Hub'
+                }
+            />
 
             <DelegateHubLayout
                 active="registration"
-                title="Cloud 9 Registration"
+                title={
+                    isFinalSubmitted
+                        ? 'My Registration'
+                        : 'Cloud 9 Registration'
+                }
                 subtitle="Rotary District Conference 2028 · 7–9 Jan 2028 · Birla Auditorium, Jaipur"
                 registrationStep={Math.min(5, registration.current_step)}
                 isConfirmed={registration.status !== 'draft'}
             >
-                {({ isLight }) => (
-                    <>
+                {({ isLight }) =>
+                    isFinalSubmitted ? (
+                        <RegistrationSummary
+                            registration={registration}
+                            user={user}
+                            cloud9={cloud9}
+                            isLight={isLight}
+                        />
+                    ) : (
+                        <>
                         <div
                             className={`mb-4 flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm ${
                                 isLight
@@ -181,7 +201,8 @@ export default function RegistrationIndex({
                             )}
                         </section>
                     </>
-                )}
+                )
+                }
             </DelegateHubLayout>
         </>
     );
