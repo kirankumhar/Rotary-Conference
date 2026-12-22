@@ -33,6 +33,7 @@ class User extends Authenticatable
         'profile_photo_path',
         'status',
         'email',
+        'google_id',
         'role',
         'club_name',
         'club_id',
@@ -116,6 +117,10 @@ class User extends Authenticatable
      */
     public function needsPasswordChange(?int $days = null): bool
     {
+        if ($this->google_id && ! $this->password_changed_at) {
+            return false;
+        }
+
         $expiryDays = $days ?? (int) config('conference.password_expiry_days', 90);
 
         if ($expiryDays <= 0) {
