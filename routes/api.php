@@ -8,6 +8,10 @@ Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:10,1')
     ->name('api.login');
 
+Route::post('/auth/google', [AuthController::class, 'google'])
+    ->middleware('throttle:10,1')
+    ->name('api.auth.google');
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me'])->name('api.me');
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
