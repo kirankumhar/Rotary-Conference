@@ -7,7 +7,11 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -61,6 +65,177 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Login successful.',
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'password_change_required' => $user->needsPasswordChange($expiryDays),
+            'password_days_since_change' => $user->passwordDaysSinceChange(),
+            'user' => $this->formatUser($user),
+        ]);
+    }
+
+    /**
+     * Authenticate a mobile app user with Google (id_token or access_token)
+     * and issue a Sanctum Bearer token.
+     */
+    public function google(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'id_token' => ['nullable', 'string', 'required_without:access_token'],
+            'access_token' => ['nullable', 'string', 'required_without:id_token'],
+            'device_name' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+        $googleProfile = null;
+
+        try {
+            if (! empty($validated['id_token'])) {
+                $response = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
+                    'id_token' => $validated['id_token'],
+                ]);
+
+                if (! $response->ok()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid Google ID token.',
+                    ], 401);
+                }
+
+                $payload = $response->json();
+
+                $allowedClientIds = array_values(array_filter([
+                    config('services.google.client_id'),
+                    config('services.google.android_client_id'),
+                    config('services.google.ios_client_id'),
+                ]));
+
+                if (! empty($allowedClientIds) && ! in_array($payload['aud'] ?? null, $allowedClientIds, true)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Google token audience mismatch.',
+                    ], 401);
+                }
+
+                $emailVerified = filter_var($payload['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                if (! $emailVerified) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Your Google email address is not verified.',
+                    ], 401);
+                }
+
+                $googleProfile = [
+                    'id' => (string) ($payload['sub'] ?? ''),
+                    'email' => strtolower(trim((string) ($payload['email'] ?? ''))),
+                    'name' => trim((string) ($payload['name'] ?? '')),
+                ];
+            } else {
+                $response = Http::timeout(10)
+                    ->withToken($validated['access_token'])
+                    ->get('https://www.googleapis.com/oauth2/v3/userinfo');
+
+                if (! $response->ok()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid Google access token.',
+                    ], 401);
+                }
+
+                $payload = $response->json();
+
+                $emailVerified = filter_var($payload['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                if (! $emailVerified) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Your Google email address is not verified.',
+                    ], 401);
+                }
+
+                $googleProfile = [
+                    'id' => (string) ($payload['sub'] ?? ''),
+                    'email' => strtolower(trim((string) ($payload['email'] ?? ''))),
+                    'name' => trim((string) ($payload['name'] ?? '')),
+                ];
+            }
+        } catch (Throwable $e) {
+            Log::warning('Mobile Google OAuth verification failed.', [
+                'message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to verify Google login right now. Please try again.',
+            ], 502);
+        }
+
+        $email = $googleProfile['email'] ?? '';
+        $googleId = $googleProfile['id'] ?? '';
+
+        if ($email === '' || $googleId === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Google did not provide a valid email address.',
+            ], 422);
+        }
+
+        $user = User::where('google_id', $googleId)
+            ->orWhereRaw('LOWER(email) = ?', [$email])
+            ->first();
+
+        if ($user) {
+            if ($user->status !== null && strtolower((string) $user->status) !== 'active') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Your account is not active. Please contact support.',
+                ], 403);
+            }
+
+            $updates = [];
+
+            if (! $user->google_id) {
+                $updates['google_id'] = $googleId;
+            }
+
+            if (! $user->email_verified_at) {
+                $updates['email_verified_at'] = now();
+            }
+
+            if (! empty($updates)) {
+                $user->forceFill($updates)->save();
+            }
+        } else {
+            $name = ($googleProfile['name'] ?? '') ?: Str::before($email, '@');
+
+            $user = User::create([
+                'name' => $name,
+                'email' => $email,
+                'google_id' => $googleId,
+                'role' => User::ROLE_DELEGATE,
+                'status' => 'active',
+                'country' => 'India',
+                'password' => Hash::make(Str::random(40)),
+            ]);
+
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        $deviceName = trim((string) ($validated['device_name'] ?? 'mobile-app-google')) ?: 'mobile-app-google';
+        $token = $user->createToken($deviceName)->plainTextToken;
+
+        $expiryDays = (int) config('conference.password_expiry_days', 90);
+        $user->load('registration');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Google login successful.',
             'token' => $token,
             'token_type' => 'Bearer',
             'password_change_required' => $user->needsPasswordChange($expiryDays),
