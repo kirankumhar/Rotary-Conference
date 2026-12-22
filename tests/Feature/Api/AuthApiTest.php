@@ -107,4 +107,13 @@ class AuthApiTest extends TestCase
         ])->assertOk()
             ->assertJsonPath('password_change_required', true);
     }
+
+    public function test_missing_email_returns_json_422_even_without_accept_json_header(): void
+    {
+        $this->post(route('api.login'), [
+            'password' => 'Secret@123',
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure(['success', 'message', 'errors' => ['email']]);
+    }
 }
