@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
     'ntt_atom' => [
         'mode' => env('NTT_ATOM_MODE', 'uat'),
         'mid' => env('NTT_ATOM_MID', '317159'),
