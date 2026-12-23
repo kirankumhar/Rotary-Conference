@@ -80,7 +80,7 @@ export default function Login({ status, canResetPassword }) {
                         Guide
                     </Link>
                     <Link
-                        href={route('home')}
+                        href={route('register')}
                         className="group relative inline-flex items-center gap-2 rounded-full border border-white/95 bg-white/85 px-4 py-2 text-xs font-medium text-[#6c648f] shadow-[0_8px_24px_rgba(124,58,237,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_28px_rgba(124,58,237,0.18)]"
                     >
                         <span>New delegate?</span>
@@ -511,7 +511,7 @@ export default function Login({ status, canResetPassword }) {
                                 <p className="mt-6 border-t border-[#efe9fb] pt-4 text-center text-xs text-[#6c648f]">
                                     Don&apos;t have an account?{' '}
                                     <Link
-                                        href={route('home')}
+                                        href={route('register')}
                                         className="font-bold text-[#7c3aed] hover:text-[#c026d3] hover:underline hover:underline-offset-4"
                                     >
                                         Register

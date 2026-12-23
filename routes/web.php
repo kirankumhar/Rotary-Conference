@@ -15,7 +15,16 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/', function (\Illuminate\Http\Request $request) {
+    if ($request->user('web')) {
+        return redirect()->route('dashboard');
+    }
+
+    return Inertia::render('Auth/Login', [
+        'canResetPassword' => Route::has('password.request'),
+        'status' => session('status'),
+    ]);
+})->name('home');
 
 Route::get('/registration-guide', fn () => Inertia::render('Guide'))->name('guide');
 
