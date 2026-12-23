@@ -5,6 +5,10 @@ use App\Http\Controllers\Api\HotelController;
 use App\Http\Controllers\Api\OtpController;
 use Illuminate\Support\Facades\Route;
 
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware('throttle:6,1')
+    ->name('api.register');
+
 Route::post('/register/otp/send', [OtpController::class, 'send'])
     ->middleware('throttle:6,1')
     ->name('api.register.otp.send');

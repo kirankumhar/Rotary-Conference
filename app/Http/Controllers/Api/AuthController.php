@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Cloud9Validation;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -11,10 +13,83 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Throwable;
 
 class AuthController extends Controller
 {
+    /**
+     * Register a new mobile app user and issue a Sanctum Bearer token.
+     */
+    public function register(Request $request): JsonResponse
+    {
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email'))),
+            'phone' => Cloud9Validation::normalizePhone($request->input('phone')),
+        ]);
+
+        $validator = Validator::make($request->all(), [
+            'role' => ['nullable', 'string', 'in:delegate,club'],
+            'club_name' => ['required_if:role,club', 'nullable', 'string', 'max:150'],
+            'club_id' => ['nullable', 'string', 'max:60'],
+            'country' => ['nullable', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'phone' => ['required', 'string', 'regex:'.Cloud9Validation::PHONE_REGEX, 'unique:'.User::class],
+            'password' => ['required', 'confirmed', Password::defaults()],
+            'device_name' => ['nullable', 'string', 'max:100'],
+        ], [
+            'club_name.required_if' => 'Please enter your Rotary / Rotaract Club name.',
+            'name.regex' => 'Numbers are not allowed in the name field.',
+            'phone.required' => 'Mobile number is required.',
+            'phone.regex' => 'Enter a valid 10-digit mobile number.',
+            'phone.unique' => 'This mobile number is already registered.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+        $role = ($validated['role'] ?? User::ROLE_DELEGATE) === User::ROLE_CLUB
+            ? User::ROLE_CLUB
+            : User::ROLE_DELEGATE;
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'country' => trim((string) ($validated['country'] ?? 'India')) ?: 'India',
+            'role' => $role,
+            'club_name' => $role === User::ROLE_CLUB ? ($validated['club_name'] ?? null) : null,
+            'club_id' => $role === User::ROLE_CLUB ? ($validated['club_id'] ?? null) : null,
+            'status' => 'active',
+            'password' => Hash::make($validated['password']),
+            'password_changed_at' => now(),
+        ]);
+
+        event(new Registered($user));
+
+        $deviceName = trim((string) ($validated['device_name'] ?? 'mobile-app')) ?: 'mobile-app';
+        $token = $user->createToken($deviceName)->plainTextToken;
+
+        $user->load('registration');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Registration successful.',
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'password_change_required' => false,
+            'password_days_since_change' => 0,
+            'user' => $this->formatUser($user),
+        ], 201);
+    }
+
     /**
      * Authenticate a mobile app user and issue a Sanctum Bearer token.
      */
