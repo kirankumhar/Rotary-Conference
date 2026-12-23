@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\OtpVerification;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -119,6 +120,14 @@ class AuthApiTest extends TestCase
 
     public function test_mobile_user_can_register_and_receive_bearer_token(): void
     {
+        OtpVerification::create([
+            'email' => 'rahul@example.com',
+            'otp_hash' => Hash::make('123456'),
+            'expires_at' => now()->addMinutes(10),
+            'verified_at' => now(),
+            'attempts' => 0,
+        ]);
+
         $response = $this->postJson(route('api.register'), [
             'name' => 'Rahul Sharma',
             'email' => 'rahul@example.com',
@@ -135,12 +144,35 @@ class AuthApiTest extends TestCase
             ->assertJsonPath('token_type', 'Bearer')
             ->assertJsonPath('user.email', 'rahul@example.com')
             ->assertJsonPath('user.phone', '9876543210')
+            ->assertJsonPath('user.email_verified', true)
             ->assertJsonStructure(['success', 'message', 'token', 'token_type', 'user']);
 
         $this->assertDatabaseHas('users', [
             'email' => 'rahul@example.com',
             'phone' => '9876543210',
             'role' => 'delegate',
+        ]);
+        $this->assertDatabaseMissing('otp_verifications', [
+            'email' => 'rahul@example.com',
+        ]);
+    }
+
+    public function test_register_without_otp_verification_returns_422(): void
+    {
+        $this->postJson(route('api.register'), [
+            'name' => 'No Otp User',
+            'email' => 'nootp@example.com',
+            'phone' => '9876543211',
+            'country' => 'India',
+            'role' => 'delegate',
+            'password' => 'Secret@123',
+            'password_confirmation' => 'Secret@123',
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'Please verify your email address with OTP before submitting.');
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'nootp@example.com',
         ]);
     }
 

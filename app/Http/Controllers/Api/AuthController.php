@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\OtpService;
 use App\Support\Cloud9Validation;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class AuthController extends Controller
@@ -21,7 +23,7 @@ class AuthController extends Controller
     /**
      * Register a new mobile app user and issue a Sanctum Bearer token.
      */
-    public function register(Request $request): JsonResponse
+    public function register(Request $request, OtpService $otpService): JsonResponse
     {
         $request->merge([
             'email' => strtolower(trim((string) $request->input('email'))),
@@ -55,6 +57,25 @@ class AuthController extends Controller
         }
 
         $validated = $validator->validated();
+
+        $verificationTarget = strtolower(trim((string) $request->input('verification_channel', 'email'))) === 'phone'
+            ? $validated['phone']
+            : $validated['email'];
+
+        try {
+            $otpService->ensureRecentlyVerified($verificationTarget);
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            $firstMessage = collect($errors)->flatten()->first()
+                ?: 'Please verify your email address with OTP before submitting.';
+
+            return response()->json([
+                'success' => false,
+                'message' => $firstMessage,
+                'errors' => $errors,
+            ], 422);
+        }
+
         $role = ($validated['role'] ?? User::ROLE_DELEGATE) === User::ROLE_CLUB
             ? User::ROLE_CLUB
             : User::ROLE_DELEGATE;
@@ -71,6 +92,9 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
             'password_changed_at' => now(),
         ]);
+
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $otpService->clear($verificationTarget);
 
         event(new Registered($user));
 
