@@ -116,4 +116,43 @@ class AuthApiTest extends TestCase
             ->assertJsonPath('success', false)
             ->assertJsonStructure(['success', 'message', 'errors' => ['email']]);
     }
+
+    public function test_mobile_user_can_register_and_receive_bearer_token(): void
+    {
+        $response = $this->postJson(route('api.register'), [
+            'name' => 'Rahul Sharma',
+            'email' => 'rahul@example.com',
+            'phone' => '9876543210',
+            'country' => 'India',
+            'role' => 'delegate',
+            'password' => 'Secret@123',
+            'password_confirmation' => 'Secret@123',
+            'device_name' => 'android-app',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('token_type', 'Bearer')
+            ->assertJsonPath('user.email', 'rahul@example.com')
+            ->assertJsonPath('user.phone', '9876543210')
+            ->assertJsonStructure(['success', 'message', 'token', 'token_type', 'user']);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'rahul@example.com',
+            'phone' => '9876543210',
+            'role' => 'delegate',
+        ]);
+    }
+
+    public function test_register_validation_returns_json_422_without_accept_json_header(): void
+    {
+        $this->post(route('api.register'), [
+            'name' => 'Rahul123',
+            'email' => 'bad-email',
+            'phone' => '123',
+            'password' => 'Secret@123',
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure(['success', 'message', 'errors' => ['name', 'email', 'phone', 'password']]);
+    }
 }
