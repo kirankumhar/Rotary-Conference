@@ -2,11 +2,20 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HotelController;
+use App\Http\Controllers\Api\OtpController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register'])
     ->middleware('throttle:6,1')
     ->name('api.register');
+
+Route::post('/register/otp/send', [OtpController::class, 'send'])
+    ->middleware('throttle:6,1')
+    ->name('api.register.otp.send');
+
+Route::post('/register/otp/verify', [OtpController::class, 'verify'])
+    ->middleware('throttle:10,1')
+    ->name('api.register.otp.verify');
 
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:10,1')
