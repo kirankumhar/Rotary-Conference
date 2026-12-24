@@ -9,6 +9,7 @@ use App\Http\Controllers\NttAtomPaymentController;
 use App\Http\Controllers\PassController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\ScannerController;
 use App\Models\Registration;
 use App\Models\RegistrationDownloadLog;
 use App\Models\RegistrationSetting;
@@ -66,6 +67,11 @@ Route::get('/id-card', function (\Illuminate\Http\Request $request) {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/passes', [PassController::class, 'index'])->name('passes.index');
     Route::get('/passes/{pass}/pdf', [PassController::class, 'pdf'])->name('passes.pdf');
+});
+
+Route::middleware(['auth', 'scanner'])->prefix('scanner')->name('scanner.')->group(function () {
+    Route::get('/', [ScannerController::class, 'index'])->name('index');
+    Route::post('/scan', [ScannerController::class, 'scan'])->name('scan');
 });
 
 Route::middleware(['auth', 'verified'])->prefix('registration')->name('registration.')->group(function () {
