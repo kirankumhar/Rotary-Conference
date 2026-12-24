@@ -220,6 +220,19 @@ export default function RegistrationSummary({
                         Download Confirmation PDF
                     </a>
 
+                    {isPaid && (
+                        <Link
+                            href={route('passes.index')}
+                            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
+                                isLight
+                                    ? 'border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50'
+                                    : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                            }`}
+                        >
+                            View My Passes
+                        </Link>
+                    )}
+
                     {features?.id_card_enabled && (
                         <Link
                             href={route('id-card')}
