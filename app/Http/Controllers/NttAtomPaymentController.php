@@ -63,6 +63,10 @@ class NttAtomPaymentController extends Controller
             $payment = $this->atomService->handleCallback($encData, (string) $request->ip());
 
             if ($payment->status === 'success') {
+                if ($payment->registration) {
+                    app(\App\Services\PassService::class)->issueForRegistration($payment->registration->refresh());
+                }
+
                 return redirect()
                     ->route('registration.index', ['step' => 5, 'payment_status' => 'success'])
                     ->with('status', 'Payment verified & successful! Your registration is confirmed.');

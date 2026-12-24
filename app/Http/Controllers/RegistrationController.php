@@ -772,6 +772,10 @@ class RegistrationController extends Controller
             'current_step' => 6,
         ]);
 
+        if ($isPayNow) {
+            app(\App\Services\PassService::class)->issueForRegistration($registration->refresh());
+        }
+
         return redirect()
             ->route('registration.index', ['step' => 6])
             ->with('status', $isPayNow ? 'Payment successful! Registration confirmed.' : 'Registration submitted with Pay Later.');
