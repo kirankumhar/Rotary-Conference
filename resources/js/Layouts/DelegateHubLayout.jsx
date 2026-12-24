@@ -294,6 +294,20 @@ export default function DelegateHubLayout({
                             <span>Payments</span>
                         </Link>
 
+                        <Link
+                            href={route('passes.index')}
+                            className={navItemClass('passes', true)}
+                        >
+                            <ActiveBar id="passes" />
+                            <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                <rect x="3" y="3" width="7" height="7" rx="1" />
+                                <rect x="14" y="3" width="7" height="7" rx="1" />
+                                <rect x="3" y="14" width="7" height="7" rx="1" />
+                                <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" />
+                            </svg>
+                            <span>My Passes</span>
+                        </Link>
+
                         {idCardEnabled && (
                             <Link
                                 href={route('id-card')}
@@ -652,6 +666,27 @@ export default function DelegateHubLayout({
                                                 <span>Payments</span>
                                             </Link>
 
+                                            <Link
+                                                href={route('passes.index')}
+                                                role="menuitem"
+                                                onClick={() =>
+                                                    setProfileMenuOpen(false)
+                                                }
+                                                className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
+                                                    isLight
+                                                        ? 'text-[#3c3558] hover:bg-[#f4f0ff] hover:text-[#4c1d95]'
+                                                        : 'text-[#e8e6f0]/85 hover:bg-white/[0.07] hover:text-white'
+                                                }`}
+                                            >
+                                                <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                                                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                                                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                                                    <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" />
+                                                </svg>
+                                                <span>My Passes</span>
+                                            </Link>
+
                                             {idCardEnabled && (
                                                 <Link
                                                     href={route('id-card')}
@@ -867,6 +902,20 @@ export default function DelegateHubLayout({
                                         <path d="M3 10h18" />
                                     </svg>
                                     <span>Payments</span>
+                                </Link>
+
+                                <Link
+                                    href={route('passes.index')}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={drawerItemClass('passes')}
+                                >
+                                    <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                                        <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" />
+                                    </svg>
+                                    <span>My Passes</span>
                                 </Link>
 
                                 {idCardEnabled && (
