@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PricingController as AdminPricingController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NttAtomPaymentController;
+use App\Http\Controllers\PassController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Models\Registration;
@@ -61,6 +62,11 @@ Route::get('/id-card', function (\Illuminate\Http\Request $request) {
         'registration' => $registration,
     ]);
 })->middleware(['auth', 'verified'])->name('id-card');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/passes', [PassController::class, 'index'])->name('passes.index');
+    Route::get('/passes/{pass}/pdf', [PassController::class, 'pdf'])->name('passes.pdf');
+});
 
 Route::middleware(['auth', 'verified'])->prefix('registration')->name('registration.')->group(function () {
     Route::get('/', [RegistrationController::class, 'index'])->name('index');

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HotelController;
 use App\Http\Controllers\Api\OtpController;
+use App\Http\Controllers\Api\PassController as ApiPassController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register'])
@@ -28,6 +29,9 @@ Route::post('/auth/google', [AuthController::class, 'google'])
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me'])->name('api.me');
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
+
+    Route::get('/passes', [ApiPassController::class, 'index'])->name('api.passes.index');
+    Route::get('/passes/{pass}', [ApiPassController::class, 'show'])->name('api.passes.show');
 });
 
 Route::prefix('hotels')->name('api.hotels.')->group(function () {
