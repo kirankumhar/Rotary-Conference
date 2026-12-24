@@ -96,6 +96,11 @@ class Registration extends Model
         return $this->hasMany(RegistrationDownloadLog::class)->latest('downloaded_at');
     }
 
+    public function passes(): HasMany
+    {
+        return $this->hasMany(Pass::class);
+    }
+
     /**
      * Recalculate total amount from Cloud 9 registration charges, hotel, or legacy fees.
      */

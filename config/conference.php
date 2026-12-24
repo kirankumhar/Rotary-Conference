@@ -18,4 +18,15 @@ return [
     | reminder and be redirected to the password change page.
     */
     'password_expiry_days' => (int) env('PASSWORD_EXPIRY_DAYS', 90),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pass Scan Checkpoints
+    |--------------------------------------------------------------------------
+    | Flexible list of scan checkpoints for volunteer/scanner accounts.
+    | Add or modify checkpoints here anytime without changing DB schema.
+    */
+    'pass_checkpoints' => [
+        'main_gate' => 'Main Gate Entry',
+    ],
 ];

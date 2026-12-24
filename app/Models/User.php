@@ -20,6 +20,7 @@ class User extends Authenticatable
 
     public const ROLE_DELEGATE = 'delegate';
     public const ROLE_CLUB = 'club';
+    public const ROLE_SCANNER = 'scanner';
 
     /**
      * The attributes that are mass assignable.
@@ -49,6 +50,11 @@ class User extends Authenticatable
     public function isDelegate(): bool
     {
         return ($this->role ?? self::ROLE_DELEGATE) === self::ROLE_DELEGATE;
+    }
+
+    public function isScanner(): bool
+    {
+        return $this->role === self::ROLE_SCANNER;
     }
 
     /**
