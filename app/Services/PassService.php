@@ -203,6 +203,21 @@ class PassService
         return (string) ($checkpoints[$checkpoint] ?? Str::headline(str_replace('_', ' ', $checkpoint)));
     }
 
+    /**
+     * Generate a pure SVG base64 data URI for the given pass token.
+     */
+    public function qrDataUri(string $token, int $size = 220): string
+    {
+        $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+            new \BaconQrCode\Renderer\RendererStyle\RendererStyle($size, 1),
+            new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
+        );
+        $writer = new \BaconQrCode\Writer($renderer);
+        $svg = $writer->writeString($token);
+
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
+    }
+
     private function logScan(
         ?Pass $pass,
         ?User $scanner,
