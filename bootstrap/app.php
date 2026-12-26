@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\EnsurePasswordNotExpired::class,
         ]);
 
+        $middleware->alias([
+            'scanner' => \App\Http\Middleware\EnsureScannerRole::class,
+        ]);
+
         $middleware->validateCsrfTokens(except: [
             'payments/ntt-atom/callback',
         ]);

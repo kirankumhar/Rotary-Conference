@@ -52,6 +52,7 @@ class HandleInertiaRequests extends Middleware
                 : [],
             'features' => [
                 'id_card_enabled' => (bool) config('conference.id_card_enabled', false),
+                'hotel_booking_enabled' => (bool) config('conference.hotel_booking_enabled', false),
             ],
         ];
     }

@@ -528,6 +528,40 @@ class RegistrationController extends Controller
      */
     public function saveHotel(Request $request): RedirectResponse
     {
+        $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
+
+        if (! config('conference.hotel_booking_enabled', false)) {
+            $validated = $request->validate([
+                'hotel_booking_requested' => ['nullable', 'boolean'],
+                'hotel_booking_notes' => ['nullable', 'string', 'max:500'],
+            ]);
+
+            $requested = (bool) ($validated['hotel_booking_requested'] ?? false);
+
+            $registration->update([
+                'hotel_option' => null,
+                'hotel_rooms' => 0,
+                'hotel_amount' => 0.0,
+                'hotel_booking_requested' => $requested,
+                'hotel_booking_notes' => $requested
+                    ? (trim((string) ($validated['hotel_booking_notes'] ?? '')) ?: null)
+                    : null,
+                'current_step' => max($registration->current_step, 5),
+            ]);
+
+            $registration->recalculateTotal();
+
+            return redirect()
+                ->route('registration.index', ['step' => 5])
+                ->with(
+                    'status',
+                    $requested
+                        ? 'Hotel booking request saved. Our team will contact you with options.'
+                        : 'Accommodation preference saved. Proceed to complete your payment.'
+                );
+        }
+
         $hotels = Hotel::where('is_active', true)->get()->keyBy('key');
         $maxRooms = (int) config('cloud9.max_rooms', 5);
 
@@ -540,9 +574,6 @@ class RegistrationController extends Controller
             'hotel_rooms.max' => "Enter a number of rooms between 1 and {$maxRooms}.",
             'hotel_rooms.integer' => "Enter a number of rooms between 1 and {$maxRooms}.",
         ]);
-
-        $registration = $this->getUserRegistration($request);
-        $this->ensureNotFinalSubmitted($registration);
 
         $hotelKey = $validated['hotel_option'] ?? null;
         $rooms = (int) ($validated['hotel_rooms'] ?? 0);
@@ -771,6 +802,10 @@ class RegistrationController extends Controller
             'confirmed_at' => now(),
             'current_step' => 6,
         ]);
+
+        if ($isPayNow) {
+            app(\App\Services\PassService::class)->issueForRegistration($registration->refresh());
+        }
 
         return redirect()
             ->route('registration.index', ['step' => 6])
