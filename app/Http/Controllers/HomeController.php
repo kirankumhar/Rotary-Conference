@@ -170,7 +170,6 @@ class HomeController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['required', 'string', 'regex:'.Cloud9Validation::PHONE_REGEX, 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'captcha' => ['required', 'string'],
         ], [
             'club_name.required_if' => 'Please enter your Rotary / Rotaract Club name.',
             'name.regex' => 'Numbers are not allowed in the name field.',
@@ -178,16 +177,6 @@ class HomeController extends Controller
             'phone.regex' => 'Enter a valid 10-digit mobile number.',
             'phone.unique' => 'This mobile number is already registered.',
         ]);
-
-        $expectedCaptcha = (string) $request->session()->get('registration_captcha_answer', '');
-
-        if ($expectedCaptcha === '' || trim($validated['captcha']) !== $expectedCaptcha) {
-            $this->generateCaptcha($request);
-
-            throw ValidationException::withMessages([
-                'captcha' => 'Incorrect captcha code. Please try the new code (case-sensitive).',
-            ]);
-        }
 
         $verificationTarget = $request->input('verification_channel') === 'phone'
             ? $validated['phone']
