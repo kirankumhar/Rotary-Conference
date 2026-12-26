@@ -89,8 +89,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
     const basicInfoDone = Boolean(data.country && data.name.trim().length >= 2);
     const securityDone = Boolean(
         data.password.length >= 8 &&
-            data.password === data.password_confirmation &&
-            data.captcha.trim().length > 0,
+            data.password === data.password_confirmation,
     );
 
     const handleEmailChange = (value) => {
@@ -183,8 +182,9 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
         }
     };
 
-    const handleVerifyOtp = async () => {
-        if (!data.otp) {
+    const handleVerifyOtp = async (otpOverride = null) => {
+        const otpValue = typeof otpOverride === 'string' ? otpOverride : data.otp;
+        if (!otpValue || otpValue.length < 6) {
             setOtpError('Enter the 6-digit OTP.');
             return;
         }
@@ -196,8 +196,8 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
 
         try {
             const payload = isPhone
-                ? { channel: 'phone', phone: data.phone, otp: data.otp }
-                : { channel: 'email', email: data.email, otp: data.otp };
+                ? { channel: 'phone', phone: data.phone, otp: otpValue }
+                : { channel: 'email', email: data.email, otp: otpValue };
             const response = await axios.post(
                 route('home.otp.verify'),
                 payload,
@@ -266,25 +266,18 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
             toast.error(msg);
             return;
         }
-        if (!data.captcha.trim()) {
-            const msg = 'Please enter the security captcha code.';
-            setPreviewError(msg);
-            toast.error(msg);
-            return;
-        }
 
-        setShowPreview(true);
+        post(route('home.register'), {
+            onFinish: () => reset('password', 'password_confirmation'),
+        });
     };
 
     const submit = (e) => {
         e.preventDefault();
 
         post(route('home.register'), {
-            onError: async (formErrors) => {
+            onError: () => {
                 setShowPreview(false);
-                if (formErrors.captcha) {
-                    await handleRefreshCaptcha();
-                }
             },
             onFinish: () => reset('password', 'password_confirmation'),
         });
@@ -424,14 +417,6 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                                     ••••••••
                                                 </dd>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-[#e9e2f8] bg-white px-3.5 py-2.5">
-                                                <dt className="text-[#6c648f]">
-                                                    Security Captcha
-                                                </dt>
-                                                <dd className="font-mono font-semibold text-[#7c3aed]">
-                                                    {data.captcha}
-                                                </dd>
-                                            </div>
                                         </dl>
                                     </div>
 
@@ -459,6 +444,44 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                     onSubmit={handleOpenPreview}
                                     className="space-y-4"
                                 >
+                                {/* Quick 1-Click Google Signup */}
+                                <a
+                                    href={route('google.redirect')}
+                                    className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-[#e4dcf7] bg-white text-xs font-semibold text-[#251e45] shadow-sm transition hover:border-[#c8b8f0] hover:bg-[#faf8ff] focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15"
+                                >
+                                    <svg
+                                        className="h-4 w-4 shrink-0"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            fill="#4285F4"
+                                            d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                                        />
+                                        <path
+                                            fill="#34A853"
+                                            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                                        />
+                                        <path
+                                            fill="#FBBC05"
+                                            d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+                                        />
+                                        <path
+                                            fill="#EA4335"
+                                            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                                        />
+                                    </svg>
+                                    <span>Continue with Google (Fastest)</span>
+                                </a>
+
+                                <div className="flex items-center gap-3">
+                                    <span className="h-px flex-1 bg-[#e4dcf7]" />
+                                    <span className="text-[11px] font-medium uppercase tracking-wider text-[#8e84b3]">
+                                        or register with email
+                                    </span>
+                                    <span className="h-px flex-1 bg-[#e4dcf7]" />
+                                </div>
+
                                 {/* 1 & 2. Country & Full Name */}
                                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                     <div>
@@ -768,7 +791,8 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                         )}
                                 </div>
 
-                                {/* 4. OTP Verification Code */}
+                                {/* 4. OTP Verification Code (shown only after OTP is sent) */}
+                                {otpSent && !otpVerified && (
                                 <div>
                                     <label
                                         htmlFor="otp"
@@ -795,30 +819,24 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                                 maxLength={6}
                                                 name="otp"
                                                 value={data.otp}
-                                                disabled={
-                                                    !otpSent || otpVerified
-                                                }
-                                                readOnly={
-                                                    data.verification_channel ===
-                                                        'email' && otpVerified
-                                                }
-                                                placeholder={
-                                                    otpSent
-                                                        ? 'Enter 6-digit OTP'
-                                                        : 'Click Verify above to get OTP'
-                                                }
+                                                placeholder="Enter 6-digit OTP"
                                                 autoComplete="one-time-code"
+                                                autoFocus
                                                 onChange={(e) => {
-                                                    setData(
-                                                        'otp',
-                                                        e.target.value.replace(
-                                                            /\D/g,
-                                                            '',
-                                                        ),
-                                                    );
+                                                    const digits = e.target.value
+                                                        .replace(/\D/g, '')
+                                                        .slice(0, 6);
+                                                    setData('otp', digits);
                                                     setOtpError('');
+                                                    if (
+                                                        digits.length === 6 &&
+                                                        !otpVerifying &&
+                                                        !otpVerified
+                                                    ) {
+                                                        handleVerifyOtp(digits);
+                                                    }
                                                 }}
-                                                className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm tracking-[0.2em] text-[#251e45] placeholder-[#9b93b8] placeholder:tracking-normal transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 disabled:cursor-not-allowed disabled:opacity-55 ${
+                                                className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm tracking-[0.2em] text-[#251e45] placeholder-[#9b93b8] placeholder:tracking-normal transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
                                                     otpError
                                                         ? 'border-rose-400'
                                                         : 'border-[#e4dcf7]'
@@ -828,18 +846,12 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                         <button
                                             type="button"
                                             onClick={handleVerifyOtp}
-                                            disabled={
-                                                !otpSent ||
-                                                otpVerified ||
-                                                otpVerifying
-                                            }
+                                            disabled={otpVerifying}
                                             className="h-11 shrink-0 rounded-xl border border-[#dfd6f5] bg-[#f5f1ff] px-4 text-xs font-semibold text-[#5b21b6] transition hover:bg-[#ebe3ff] disabled:cursor-not-allowed disabled:opacity-50"
                                         >
-                                            {otpVerified
-                                                ? 'Verified ✓'
-                                                : otpVerifying
-                                                  ? 'Checking...'
-                                                  : 'Verify OTP'}
+                                            {otpVerifying
+                                                ? 'Checking...'
+                                                : 'Verify OTP'}
                                         </button>
                                     </div>
                                     {otpError && (
@@ -848,6 +860,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                         </p>
                                     )}
                                 </div>
+                                )}
 
                                 {/* 5 & 6. Password & Confirm Password */}
                                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -1016,74 +1029,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                     </div>
                                 </div>
 
-                                {/* 7. Security Captcha */}
-                                <div>
-                                    <div className="mb-1.5 flex items-center justify-between">
-                                        <label
-                                            htmlFor="captcha"
-                                            className="block text-xs font-semibold text-[#4c4270]"
-                                        >
-                                            Security Captcha
-                                        </label>
-                                        <span className="text-[11px] font-medium text-[#6c648f]">
-                                            Case-sensitive
-                                        </span>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <div className="flex h-11 shrink-0 items-center gap-2.5 rounded-xl border border-[#dfd6f5] bg-gradient-to-r from-[#2d1b69] to-[#6d28d9] px-3.5 text-sm font-bold text-[#fde68a]">
-                                            <span className="select-none font-mono text-base tracking-[0.2em]">
-                                                {captchaQuestion}
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={handleRefreshCaptcha}
-                                                aria-label="New captcha"
-                                                className="rounded-lg p-1 text-white/80 transition hover:bg-white/15 hover:text-white"
-                                            >
-                                                <svg
-                                                    className="h-4 w-4"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2.2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                >
-                                                    <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
-                                                </svg>
-                                            </button>
-                                        </div>
-                                        <input
-                                            id="captcha"
-                                            type="text"
-                                            name="captcha"
-                                            value={data.captcha}
-                                            placeholder="Enter code (case-sensitive)"
-                                            autoComplete="off"
-                                            autoCapitalize="none"
-                                            spellCheck={false}
-                                            onChange={(e) => {
-                                                setData(
-                                                    'captcha',
-                                                    e.target.value,
-                                                );
-                                                clearErrors('captcha');
-                                            }}
-                                            className={`h-11 w-full rounded-xl border bg-[#faf8ff] px-3.5 text-sm text-[#251e45] placeholder-[#9b93b8] transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
-                                                errors.captcha
-                                                    ? 'border-rose-400'
-                                                    : 'border-[#e4dcf7]'
-                                            }`}
-                                        />
-                                    </div>
-                                    {errors.captcha && (
-                                        <p className="mt-1 text-xs font-medium text-rose-600">
-                                            {errors.captcha}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* 8. Preview Button */}
+                                {/* 7. Preview Button */}
                                 <div className="pt-1.5">
                                     {previewError && (
                                         <p className="mb-2 text-center text-xs font-medium text-rose-600">
@@ -1095,12 +1041,12 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                         loadingText="Creating account..."
                                         disabled={!otpVerified}
                                     >
-                                        Preview &amp; Continue
+                                        Continue
                                     </GlowButton>
                                     <p className="mt-2.5 text-center text-[11px] text-[#6c648f]">
                                         {otpVerified
-                                            ? 'Review your details on the next step before final submit.'
-                                            : 'Verify your email with OTP above to unlock Preview.'}
+                                            ? 'Click Continue to create your account.'
+                                            : 'Verify your email with OTP above to continue.'}
                                     </p>
                                 </div>
                             </form>
