@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\DiscountCodeController as AdminDiscountCodeController;
 use App\Http\Controllers\Admin\HotelController as AdminHotelController;
 use App\Http\Controllers\Admin\PricingController as AdminPricingController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
@@ -79,6 +80,8 @@ Route::middleware(['auth', 'verified'])->prefix('registration')->name('registrat
     Route::post('/personal-info', [RegistrationController::class, 'savePersonalInfo'])->name('personal-info');
     Route::post('/accompanying', [RegistrationController::class, 'saveAccompanying'])->name('accompanying');
     Route::post('/pricing', [RegistrationController::class, 'savePricing'])->name('pricing');
+    Route::post('/discount/apply', [RegistrationController::class, 'applyDiscount'])->name('discount.apply');
+    Route::delete('/discount/remove', [RegistrationController::class, 'removeDiscount'])->name('discount.remove');
     Route::post('/hotel', [RegistrationController::class, 'saveHotel'])->name('hotel');
     Route::post('/guests', [RegistrationController::class, 'storeGuest'])->name('guests.store');
     Route::delete('/guests/{guest}', [RegistrationController::class, 'destroyGuest'])->name('guests.destroy');
@@ -196,6 +199,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/hotels/{hotel}/edit', [AdminHotelController::class, 'edit'])->name('hotels.edit');
         Route::put('/hotels/{hotel}', [AdminHotelController::class, 'update'])->name('hotels.update');
         Route::delete('/hotels/{hotel}', [AdminHotelController::class, 'destroy'])->name('hotels.destroy');
+
+        Route::get('/discount-codes', [AdminDiscountCodeController::class, 'index'])->name('discount-codes.index');
+        Route::post('/discount-codes', [AdminDiscountCodeController::class, 'store'])->name('discount-codes.store');
+        Route::put('/discount-codes/{discountCode}', [AdminDiscountCodeController::class, 'update'])->name('discount-codes.update');
+        Route::delete('/discount-codes/{discountCode}', [AdminDiscountCodeController::class, 'destroy'])->name('discount-codes.destroy');
 
         Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
     });
