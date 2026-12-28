@@ -83,7 +83,7 @@ export default function Index({ registrations, summary, filters }) {
         >
             {({ isLight }) => (
                 <div
-                    className={`rounded-[20px] border p-5 sm:p-7 ${
+                    className={`w-full min-w-0 overflow-hidden rounded-[20px] border p-4 sm:p-7 ${
                         isLight
                             ? 'border-slate-200/90 bg-white text-slate-900 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
                             : 'border-white/[0.08] bg-[#0c0c12]/90 text-[#f5f3fa] shadow-[0_16px_44px_rgba(0,0,0,0.65)] backdrop-blur-xl'
@@ -273,12 +273,12 @@ export default function Index({ registrations, summary, filters }) {
 
                     {/* Registrations Table */}
                     <div
-                        className={`mt-5 overflow-hidden rounded-2xl border ${
+                        className={`mt-5 w-full min-w-0 overflow-hidden rounded-2xl border ${
                             isLight ? 'border-slate-200' : 'border-white/[0.08]'
                         }`}
                     >
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs">
+                        <div className="w-full overflow-x-auto">
+                            <table className="w-full min-w-[720px] text-left text-xs">
                                 <thead
                                     className={`border-b ${
                                         isLight
