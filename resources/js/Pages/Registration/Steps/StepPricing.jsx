@@ -1,7 +1,7 @@
 import InputError from '@/Components/InputError';
 import { ageOnCutoff, formatInr, formatInrAmount } from '@/Utils/cloud9Validation';
-import { useForm } from '@inertiajs/react';
-import { useMemo } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
 
 export default function StepPricing({ registration, cloud9, isLight = true, onGoToStep }) {
     const phases = cloud9?.phases || [];
@@ -24,6 +24,31 @@ export default function StepPricing({ registration, cloud9, isLight = true, onGo
         pricing_phase: registration.pricing_phase || 'goa_launch',
         registration_type: defaultRegType,
     });
+
+    const discountForm = useForm({
+        code: '',
+        registration_type: defaultRegType,
+    });
+    const [removingDiscount, setRemovingDiscount] = useState(false);
+
+    const appliedCode = registration.discount_code || null;
+    const discountAmount = Number(registration.discount_amount || 0);
+
+    const handleApplyDiscount = () => {
+        if (!discountForm.data.code.trim()) return;
+        discountForm.post(route('registration.discount.apply'), {
+            preserveScroll: true,
+            onSuccess: () => discountForm.setData('code', ''),
+        });
+    };
+
+    const handleRemoveDiscount = () => {
+        setRemovingDiscount(true);
+        router.delete(route('registration.discount.remove'), {
+            preserveScroll: true,
+            onFinish: () => setRemovingDiscount(false),
+        });
+    };
 
     const selectedTypeObj = useMemo(
         () => types.find((t) => t.key === data.registration_type) || types[0],
@@ -392,8 +417,102 @@ export default function StepPricing({ registration, cloud9, isLight = true, onGo
                     }`}
                 >
                     <span>Total Registration Charges</span>
-                    <span>{formatInrAmount(totalRegistrationCharge)}</span>
+                    <span>
+                        {formatInrAmount(
+                            Math.max(0, totalRegistrationCharge - discountAmount),
+                        )}
+                    </span>
                 </div>
+            </div>
+
+            {/* Discount / Promo Code Box */}
+            <div
+                className={`rounded-2xl border p-4 ${
+                    isLight
+                        ? 'border-indigo-200/80 bg-indigo-50/50'
+                        : 'border-white/15 bg-white/[0.05]'
+                }`}
+            >
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span
+                        className={`text-xs font-bold uppercase tracking-wider ${
+                            isLight ? 'text-[#4c1d95]' : 'text-[#f2bd48]'
+                        }`}
+                    >
+                        Have a Discount / Promo Code?
+                    </span>
+                    {appliedCode && (
+                        <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                            Applied: {appliedCode}
+                        </span>
+                    )}
+                </div>
+
+                {appliedCode ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p
+                            className={`text-xs font-medium ${
+                                isLight ? 'text-emerald-800' : 'text-emerald-200'
+                            }`}
+                        >
+                            Code <strong>{appliedCode}</strong> is active on your registration
+                            {discountAmount > 0
+                                ? ` (−${formatInr(discountAmount)} discount).`
+                                : ' — special phase rates unlocked.'}
+                        </p>
+                        <button
+                            type="button"
+                            disabled={removingDiscount}
+                            onClick={handleRemoveDiscount}
+                            className="rounded-lg border border-rose-300/60 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-rose-500/20 disabled:opacity-50"
+                        >
+                            {removingDiscount ? 'Removing...' : 'Remove'}
+                        </button>
+                    </div>
+                ) : (
+                    <div>
+                        <div className="flex gap-2">
+                            <input
+                                type="text"
+                                value={discountForm.data.code}
+                                onChange={(e) => {
+                                    discountForm.setData(
+                                        'code',
+                                        e.target.value.toUpperCase(),
+                                    );
+                                    discountForm.clearErrors('code');
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        handleApplyDiscount();
+                                    }
+                                }}
+                                placeholder="Enter code (e.g. GOA2028)"
+                                className={`h-10 flex-1 rounded-xl border px-3 text-xs font-semibold uppercase tracking-wider transition focus:outline-none focus:ring-4 ${
+                                    isLight
+                                        ? 'border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:border-[#4c46e5] focus:ring-[#4c46e5]/15'
+                                        : 'border-white/15 bg-white/[0.08] text-white placeholder-white/45 focus:border-[#f2bd48] focus:ring-[#f2bd48]/15'
+                                }`}
+                            />
+                            <button
+                                type="button"
+                                disabled={
+                                    discountForm.processing ||
+                                    !discountForm.data.code.trim()
+                                }
+                                onClick={handleApplyDiscount}
+                                className="h-10 shrink-0 rounded-xl bg-gradient-to-r from-[#6d28d9] to-[#c026d3] px-4 text-xs font-bold text-white shadow-sm transition hover:opacity-95 disabled:opacity-50"
+                            >
+                                {discountForm.processing ? 'Applying...' : 'Apply'}
+                            </button>
+                        </div>
+                        <InputError
+                            message={discountForm.errors.code}
+                            className="mt-1.5"
+                        />
+                    </div>
+                )}
             </div>
 
             <div

@@ -51,6 +51,17 @@ const ADMIN_NAV_ITEMS = [
         ),
     },
     {
+        id: 'discount-codes',
+        label: 'Discount Codes',
+        routeName: 'admin.discount-codes.index',
+        icon: (
+            <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                <circle cx="7" cy="7" r="1.5" />
+            </svg>
+        ),
+    },
+    {
         id: 'hotels',
         label: 'Hotels',
         routeName: 'admin.hotels.index',
@@ -123,38 +134,38 @@ export default function AdminHubLayout({
             />
         ) : null;
 
-    return (
-        <div
-            className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
-                isLight
-                    ? 'bg-[#f1ecff] text-[#251e45]'
-                    : 'bg-[#081230] text-[#eef2ff]'
-            }`}
-        >
-            {/* Ambient Background matching DelegateHubLayout */}
+        return (
             <div
-                className={`pointer-events-none fixed inset-0 z-0 transition-colors duration-300 ${
+                className={`relative min-h-screen overflow-x-clip transition-colors duration-300 ${
                     isLight
-                        ? 'bg-gradient-to-br from-[#e2e8ff] via-[#f4e8ff] to-[#fde4ee]'
-                        : 'bg-gradient-to-br from-[#081230] via-[#0e2150] to-[#06102a]'
+                        ? 'bg-[#f1ecff] text-[#251e45]'
+                        : 'bg-[#050507] text-[#f5f3fa]'
                 }`}
             >
+                {/* Ambient Background matching DelegateHubLayout */}
                 <div
-                    className={`absolute -top-36 left-[25%] h-[460px] w-[460px] rounded-full blur-[100px] ${
-                        isLight ? 'bg-[#c4b5fd] opacity-45' : 'bg-[#2dd4bf] opacity-20'
+                    className={`pointer-events-none fixed inset-0 z-0 transition-colors duration-300 ${
+                        isLight
+                            ? 'bg-gradient-to-br from-[#e2e8ff] via-[#f4e8ff] to-[#fde4ee]'
+                            : 'bg-gradient-to-br from-[#050507] via-[#09080f] to-[#040406]'
                     }`}
-                />
-                <div
-                    className={`absolute -bottom-32 -left-16 h-[420px] w-[420px] rounded-full blur-[100px] ${
-                        isLight ? 'bg-[#fbcfe8] opacity-55' : 'bg-[#f2bd48] opacity-20'
-                    }`}
-                />
-                <div
-                    className={`absolute -right-32 top-[20%] h-[480px] w-[480px] rounded-full blur-[110px] ${
-                        isLight ? 'bg-[#fed7aa] opacity-40' : 'bg-[#3b5bff] opacity-35'
-                    }`}
-                />
-            </div>
+                >
+                    <div
+                        className={`absolute -top-36 left-[25%] h-[460px] w-[460px] rounded-full blur-[100px] ${
+                            isLight ? 'bg-[#c4b5fd] opacity-45' : 'bg-[#7c3aed] opacity-[0.08]'
+                        }`}
+                    />
+                    <div
+                        className={`absolute -bottom-32 -left-16 h-[420px] w-[420px] rounded-full blur-[100px] ${
+                            isLight ? 'bg-[#fbcfe8] opacity-55' : 'bg-[#ec4899] opacity-[0.06]'
+                        }`}
+                    />
+                    <div
+                        className={`absolute -right-32 top-[20%] h-[480px] w-[480px] rounded-full blur-[110px] ${
+                            isLight ? 'bg-[#fed7aa] opacity-40' : 'bg-[#6366f1] opacity-[0.05]'
+                        }`}
+                    />
+                </div>
 
             {/* Shell */}
             <div className="relative z-10 mx-auto grid max-w-[1440px] grid-cols-1 gap-[18px] p-3 pb-24 md:grid-cols-[235px_1fr] md:p-[18px]">
@@ -164,7 +175,7 @@ export default function AdminHubLayout({
                     className={`fixed bottom-2.5 left-2.5 right-2.5 z-30 flex items-center justify-around rounded-[20px] border p-1.5 backdrop-blur-xl transition-colors md:sticky md:top-[18px] md:bottom-auto md:left-auto md:right-auto md:h-[calc(100vh-36px)] md:flex-col md:items-stretch md:justify-start md:overflow-y-auto md:px-3 md:py-4 print:hidden ${
                         isLight
                             ? 'border-white/90 bg-gradient-to-b from-[#ebeaff]/85 via-[#f5ecff]/85 to-[#fdeaf3]/85 shadow-[0_12px_36px_rgba(124,58,237,0.1)]'
-                            : 'border-white/15 bg-[#0b183d]/85 shadow-[0_8px_32px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] md:bg-white/[0.075]'
+                            : 'border-white/[0.08] bg-[#0b0b10]/95 shadow-[0_8px_32px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] md:bg-[#0c0c12]/90'
                     }`}
                 >
                     {/* Brand (Desktop) */}
@@ -243,7 +254,7 @@ export default function AdminHubLayout({
                         className={`mt-2.5 hidden rounded-2xl border p-3.5 text-xs md:block ${
                             isLight
                                 ? 'border-indigo-100 bg-gradient-to-br from-teal-50 to-indigo-50 text-slate-600'
-                                : 'border-white/15 bg-gradient-to-br from-[#2dd4bf]/20 to-[#3b5bff]/20 text-[#dee6ff]/70'
+                                : 'border-white/[0.08] bg-white/[0.04] text-[#c4c0d8]/75'
                         }`}
                     >
                         <b
@@ -272,7 +283,7 @@ export default function AdminHubLayout({
                         className={`flex flex-wrap items-center gap-3 rounded-[20px] border px-5 py-3.5 backdrop-blur-xl transition-colors print:hidden ${
                             isLight
                                 ? 'border-white/90 bg-white/75 shadow-[0_10px_32px_rgba(124,58,237,0.08)]'
-                                : 'border-white/15 bg-white/[0.075] shadow-[0_8px_32px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]'
+                                : 'border-white/[0.08] bg-[#0c0c12]/90 shadow-[0_8px_32px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]'
                         }`}
                     >
                         <div>

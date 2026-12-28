@@ -2,12 +2,18 @@ import AdminHubLayout from '@/Layouts/AdminHubLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
-function StatusBadge({ status }) {
-    const styles = {
-        confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-        submitted: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-        draft: 'bg-slate-100 text-slate-600 ring-slate-500/20',
-    };
+function StatusBadge({ status, isLight }) {
+    const styles = isLight
+        ? {
+              confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+              submitted: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+              draft: 'bg-slate-100 text-slate-600 ring-slate-500/20',
+          }
+        : {
+              confirmed: 'bg-emerald-500/20 text-emerald-300 ring-emerald-400/30',
+              submitted: 'bg-amber-500/20 text-amber-300 ring-amber-400/30',
+              draft: 'bg-white/10 text-[#c4c0d8] ring-white/15',
+          };
 
     return (
         <span
@@ -20,12 +26,18 @@ function StatusBadge({ status }) {
     );
 }
 
-function PaymentBadge({ status }) {
-    const styles = {
-        paid: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-        pending: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-        unpaid: 'bg-rose-50 text-rose-700 ring-rose-600/20',
-    };
+function PaymentBadge({ status, isLight }) {
+    const styles = isLight
+        ? {
+              paid: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+              pending: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+              unpaid: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+          }
+        : {
+              paid: 'bg-emerald-500/20 text-emerald-300 ring-emerald-400/30',
+              pending: 'bg-amber-500/20 text-amber-300 ring-amber-400/30',
+              unpaid: 'bg-rose-500/20 text-rose-300 ring-rose-400/30',
+          };
 
     return (
         <span
@@ -71,20 +83,32 @@ export default function Index({ registrations, summary, filters }) {
         >
             {({ isLight }) => (
                 <div
-                    className={`rounded-[20px] border bg-white p-5 text-slate-900 sm:p-7 ${
+                    className={`rounded-[20px] border p-5 sm:p-7 ${
                         isLight
-                            ? 'border-slate-200/90 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
-                            : 'border-white/15 shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
+                            ? 'border-slate-200/90 bg-white text-slate-900 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
+                            : 'border-white/[0.08] bg-[#0c0c12]/90 text-[#f5f3fa] shadow-[0_16px_44px_rgba(0,0,0,0.65)] backdrop-blur-xl'
                     }`}
                 >
                     <Head title="Admin — Registrations" />
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
+                    <div
+                        className={`flex flex-wrap items-center justify-between gap-4 border-b pb-6 ${
+                            isLight ? 'border-slate-100' : 'border-white/10'
+                        }`}
+                    >
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-[#251c42]">
+                            <h1
+                                className={`text-2xl font-bold tracking-tight ${
+                                    isLight ? 'text-[#251c42]' : 'text-white'
+                                }`}
+                            >
                                 Conference Registrations
                             </h1>
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p
+                                className={`mt-1 text-xs ${
+                                    isLight ? 'text-slate-500' : 'text-[#c4c0d8]/65'
+                                }`}
+                            >
                                 View and inspect all attendee registrations,
                                 guests, sessions, and payments.
                             </p>
@@ -92,7 +116,11 @@ export default function Index({ registrations, summary, filters }) {
 
                         <Link
                             href={route('admin.dashboard')}
-                            className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-[#49328a] transition hover:bg-slate-100"
+                            className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                                isLight
+                                    ? 'border-slate-200 bg-slate-50 text-[#49328a] hover:bg-slate-100'
+                                    : 'border-white/10 bg-white/[0.06] text-[#e5e2f0] hover:bg-white/10'
+                            }`}
                         >
                             ← Back to Dashboard
                         </Link>
@@ -100,35 +128,91 @@ export default function Index({ registrations, summary, filters }) {
 
                     {/* Summary Cards */}
                     <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <div
+                            className={`rounded-2xl border p-4 ${
+                                isLight
+                                    ? 'border-slate-200/80 bg-slate-50/50'
+                                    : 'border-white/[0.08] bg-[#13131b]'
+                            }`}
+                        >
+                            <p
+                                className={`text-[11px] font-semibold uppercase tracking-wider ${
+                                    isLight ? 'text-slate-400' : 'text-[#c4c0d8]/60'
+                                }`}
+                            >
                                 Total Registrations
                             </p>
-                            <p className="mt-2 text-2xl font-bold text-[#251c42]">
+                            <p
+                                className={`mt-2 text-2xl font-bold ${
+                                    isLight ? 'text-[#251c42]' : 'text-white'
+                                }`}
+                            >
                                 {summary.total}
                             </p>
                         </div>
-                        <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/50 p-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                        <div
+                            className={`rounded-2xl border p-4 ${
+                                isLight
+                                    ? 'border-emerald-200/70 bg-emerald-50/50'
+                                    : 'border-emerald-500/25 bg-emerald-500/10'
+                            }`}
+                        >
+                            <p
+                                className={`text-[11px] font-semibold uppercase tracking-wider ${
+                                    isLight ? 'text-emerald-700' : 'text-emerald-300'
+                                }`}
+                            >
                                 Confirmed (Paid)
                             </p>
-                            <p className="mt-2 text-2xl font-bold text-emerald-800">
+                            <p
+                                className={`mt-2 text-2xl font-bold ${
+                                    isLight ? 'text-emerald-800' : 'text-emerald-200'
+                                }`}
+                            >
                                 {summary.confirmed}
                             </p>
                         </div>
-                        <div className="rounded-2xl border border-amber-200/70 bg-amber-50/50 p-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-700">
+                        <div
+                            className={`rounded-2xl border p-4 ${
+                                isLight
+                                    ? 'border-amber-200/70 bg-amber-50/50'
+                                    : 'border-amber-500/25 bg-amber-500/10'
+                            }`}
+                        >
+                            <p
+                                className={`text-[11px] font-semibold uppercase tracking-wider ${
+                                    isLight ? 'text-amber-700' : 'text-amber-300'
+                                }`}
+                            >
                                 Pay Later (Submitted)
                             </p>
-                            <p className="mt-2 text-2xl font-bold text-amber-800">
+                            <p
+                                className={`mt-2 text-2xl font-bold ${
+                                    isLight ? 'text-amber-800' : 'text-amber-200'
+                                }`}
+                            >
                                 {summary.submitted}
                             </p>
                         </div>
-                        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <div
+                            className={`rounded-2xl border p-4 ${
+                                isLight
+                                    ? 'border-slate-200/80 bg-slate-50/50'
+                                    : 'border-white/[0.08] bg-[#13131b]'
+                            }`}
+                        >
+                            <p
+                                className={`text-[11px] font-semibold uppercase tracking-wider ${
+                                    isLight ? 'text-slate-400' : 'text-[#c4c0d8]/60'
+                                }`}
+                            >
                                 In Progress (Draft)
                             </p>
-                            <p className="mt-2 text-2xl font-bold text-slate-700">
+                            <p
+                                className={`mt-2 text-2xl font-bold ${
+                                    isLight ? 'text-slate-700' : 'text-white'
+                                }`}
+                            >
                                 {summary.draft}
                             </p>
                         </div>
@@ -145,8 +229,12 @@ export default function Index({ registrations, summary, filters }) {
                                         onClick={() => handleStatusChange(item)}
                                         className={`rounded-xl px-3.5 py-2 text-xs font-semibold capitalize transition ${
                                             status === item
-                                                ? 'bg-[#49328a] text-white shadow-sm'
-                                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                                ? isLight
+                                                    ? 'bg-[#49328a] text-white shadow-sm'
+                                                    : 'bg-[#7c3aed] text-white shadow-sm'
+                                                : isLight
+                                                  ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                                  : 'bg-white/[0.06] text-[#c4c0d8] hover:bg-white/10 hover:text-white'
                                         }`}
                                     >
                                         {item}
@@ -164,11 +252,19 @@ export default function Index({ registrations, summary, filters }) {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search name, email, code, city..."
-                                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-xs text-slate-800 focus:border-[#49328a] focus:bg-white focus:ring-2 focus:ring-[#49328a]/15 sm:w-64"
+                                className={`h-10 w-full rounded-xl border px-3.5 text-xs focus:outline-none focus:ring-2 sm:w-64 ${
+                                    isLight
+                                        ? 'border-slate-200 bg-slate-50 text-slate-800 focus:border-[#49328a] focus:bg-white focus:ring-[#49328a]/15'
+                                        : 'border-white/10 bg-white/[0.06] text-white placeholder-white/45 focus:border-[#a855f7] focus:ring-[#a855f7]/20'
+                                }`}
                             />
                             <button
                                 type="submit"
-                                className="h-10 rounded-xl bg-[#49328a] px-4 text-xs font-semibold text-white transition hover:bg-[#3a2575]"
+                                className={`h-10 rounded-xl px-4 text-xs font-semibold text-white transition ${
+                                    isLight
+                                        ? 'bg-[#49328a] hover:bg-[#3a2575]'
+                                        : 'bg-[#7c3aed] hover:bg-[#6d28d9]'
+                                }`}
                             >
                                 Search
                             </button>
@@ -176,10 +272,20 @@ export default function Index({ registrations, summary, filters }) {
                     </div>
 
                     {/* Registrations Table */}
-                    <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
+                    <div
+                        className={`mt-5 overflow-hidden rounded-2xl border ${
+                            isLight ? 'border-slate-200' : 'border-white/[0.08]'
+                        }`}
+                    >
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-xs">
-                                <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                                <thead
+                                    className={`border-b ${
+                                        isLight
+                                            ? 'border-slate-200 bg-slate-50 text-slate-500'
+                                            : 'border-white/[0.08] bg-[#13131b] text-[#c4c0d8]/75'
+                                    }`}
+                                >
                                     <tr>
                                         <th className="px-4 py-3 font-semibold">
                                             Delegate
@@ -207,12 +313,20 @@ export default function Index({ registrations, summary, filters }) {
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100 bg-white">
+                                <tbody
+                                    className={`divide-y ${
+                                        isLight
+                                            ? 'divide-slate-100 bg-white'
+                                            : 'divide-white/[0.06] bg-transparent'
+                                    }`}
+                                >
                                     {registrations.data.length === 0 ? (
                                         <tr>
                                             <td
                                                 colSpan={8}
-                                                className="px-4 py-8 text-center text-slate-500"
+                                                className={`px-4 py-8 text-center ${
+                                                    isLight ? 'text-slate-500' : 'text-[#c4c0d8]/65'
+                                                }`}
                                             >
                                                 No registrations found.
                                             </td>
@@ -221,31 +335,59 @@ export default function Index({ registrations, summary, filters }) {
                                         registrations.data.map((reg) => (
                                             <tr
                                                 key={reg.id}
-                                                className="transition hover:bg-slate-50/70"
+                                                className={`transition ${
+                                                    isLight
+                                                        ? 'hover:bg-slate-50/70'
+                                                        : 'hover:bg-white/[0.04]'
+                                                }`}
                                             >
                                                 <td className="px-4 py-3.5">
-                                                    <p className="font-semibold text-slate-900">
+                                                    <p
+                                                        className={`font-semibold ${
+                                                            isLight ? 'text-slate-900' : 'text-white'
+                                                        }`}
+                                                    >
                                                         {reg.user?.name ||
                                                             reg.call_name}
                                                     </p>
-                                                    <p className="text-[11px] text-slate-500">
+                                                    <p
+                                                        className={`text-[11px] ${
+                                                            isLight ? 'text-slate-500' : 'text-[#c4c0d8]/65'
+                                                        }`}
+                                                    >
                                                         {reg.user?.email} •{' '}
                                                         {reg.country || 'India'}
                                                     </p>
                                                 </td>
-                                                <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-[#49328a]">
+                                                <td
+                                                    className={`px-4 py-3.5 font-mono text-[11px] font-semibold ${
+                                                        isLight ? 'text-[#49328a]' : 'text-[#d8b4fe]'
+                                                    }`}
+                                                >
                                                     {reg.registration_code ||
                                                         '—'}
                                                 </td>
-                                                <td className="px-4 py-3.5 text-slate-600">
+                                                <td
+                                                    className={`px-4 py-3.5 ${
+                                                        isLight ? 'text-slate-600' : 'text-[#c4c0d8]'
+                                                    }`}
+                                                >
                                                     {reg.current_step} / 6
                                                 </td>
-                                                <td className="px-4 py-3.5 text-slate-600">
+                                                <td
+                                                    className={`px-4 py-3.5 ${
+                                                        isLight ? 'text-slate-600' : 'text-[#c4c0d8]'
+                                                    }`}
+                                                >
                                                     {reg.guests_count} guests •{' '}
                                                     {reg.sessions_count}{' '}
                                                     sessions
                                                 </td>
-                                                <td className="px-4 py-3.5 font-semibold text-slate-900">
+                                                <td
+                                                    className={`px-4 py-3.5 font-semibold ${
+                                                        isLight ? 'text-slate-900' : 'text-white'
+                                                    }`}
+                                                >
                                                     {Number(
                                                         reg.total_amount || 0,
                                                     ).toFixed(2)}{' '}
@@ -254,6 +396,7 @@ export default function Index({ registrations, summary, filters }) {
                                                 <td className="px-4 py-3.5">
                                                     <StatusBadge
                                                         status={reg.status}
+                                                        isLight={isLight}
                                                     />
                                                 </td>
                                                 <td className="px-4 py-3.5">
@@ -261,6 +404,7 @@ export default function Index({ registrations, summary, filters }) {
                                                         status={
                                                             reg.payment_status
                                                         }
+                                                        isLight={isLight}
                                                     />
                                                 </td>
                                                 <td className="px-4 py-3.5 text-right">
@@ -269,7 +413,11 @@ export default function Index({ registrations, summary, filters }) {
                                                             'admin.registrations.show',
                                                             reg.id,
                                                         )}
-                                                        className="inline-flex items-center rounded-lg bg-[#49328a]/10 px-3 py-1.5 text-[11px] font-semibold text-[#49328a] transition hover:bg-[#49328a] hover:text-white"
+                                                        className={`inline-flex items-center rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${
+                                                            isLight
+                                                                ? 'bg-[#49328a]/10 text-[#49328a] hover:bg-[#49328a] hover:text-white'
+                                                                : 'bg-white/10 text-[#e5e2f0] hover:bg-[#7c3aed] hover:text-white'
+                                                        }`}
                                                     >
                                                         View →
                                                     </Link>
@@ -292,10 +440,16 @@ export default function Index({ registrations, summary, filters }) {
                                     preserveState
                                     className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
                                         link.active
-                                            ? 'bg-[#49328a] text-white'
+                                            ? isLight
+                                                ? 'bg-[#49328a] text-white'
+                                                : 'bg-[#7c3aed] text-white'
                                             : link.url
-                                              ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                              : 'cursor-not-allowed bg-slate-50 text-slate-300'
+                                              ? isLight
+                                                  ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                                  : 'bg-white/[0.06] text-[#c4c0d8] hover:bg-white/10 hover:text-white'
+                                              : isLight
+                                                ? 'cursor-not-allowed bg-slate-50 text-slate-300'
+                                                : 'cursor-not-allowed bg-white/[0.03] text-white/25'
                                     }`}
                                     dangerouslySetInnerHTML={{
                                         __html: link.label,
