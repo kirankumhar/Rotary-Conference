@@ -42,6 +42,9 @@ class Registration extends Model
         'pricing_phase',
         'registration_type',
         'registration_charge',
+        'discount_code_id',
+        'discount_code',
+        'discount_amount',
         'hotel_option',
         'hotel_rooms',
         'hotel_amount',
@@ -67,6 +70,7 @@ class Registration extends Model
             'final_submitted_at' => 'datetime',
             'base_fee' => 'decimal:2',
             'registration_charge' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
             'hotel_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
         ];
@@ -104,13 +108,21 @@ class Registration extends Model
         return $this->hasMany(Pass::class);
     }
 
+    public function discountCode(): BelongsTo
+    {
+        return $this->belongsTo(DiscountCode::class);
+    }
+
     /**
      * Recalculate total amount from Cloud 9 registration charges, hotel, or legacy fees.
      */
     public function recalculateTotal(): void
     {
         if ($this->registration_type !== null) {
-            $total = (float) $this->registration_charge + (float) $this->hotel_amount;
+            $total = max(
+                0.0,
+                (float) $this->registration_charge + (float) $this->hotel_amount - (float) $this->discount_amount
+            );
             $this->update([
                 'total_amount' => round($total, 2),
             ]);
@@ -122,7 +134,10 @@ class Registration extends Model
         $sessionsTotal = (float) $this->sessions()->sum('registration_sessions.price_at_booking');
 
         $this->update([
-            'total_amount' => round((float) $this->base_fee + $guestsTotal + $sessionsTotal, 2),
+            'total_amount' => round(
+                max(0.0, (float) $this->base_fee + $guestsTotal + $sessionsTotal - (float) $this->discount_amount),
+                2
+            ),
         ]);
     }
 }

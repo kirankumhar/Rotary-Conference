@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\RegistrationFinalSubmittedMail;
 use App\Models\ConferenceSession;
+use App\Models\DiscountCode;
 use App\Models\Hotel;
 use App\Models\Payment;
 use App\Models\Registration;
@@ -475,6 +476,14 @@ class RegistrationController extends Controller
 
         $phase = $validated['pricing_phase'];
         $typeKey = $validated['registration_type'];
+
+        $appliedDiscount = $registration->discount_code_id
+            ? DiscountCode::find($registration->discount_code_id)
+            : null;
+        if ($appliedDiscount && $appliedDiscount->discount_type === DiscountCode::TYPE_PHASE_OVERRIDE && $appliedDiscount->target_phase) {
+            $phase = $appliedDiscount->target_phase;
+        }
+
         $selectedType = $types->get($typeKey);
         $primaryFee = (float) ($selectedType['prices'][$phase] ?? 0);
 
@@ -516,11 +525,185 @@ class RegistrationController extends Controller
             'current_step' => max($registration->current_step, 4),
         ]);
 
+        $this->refreshFlatOrPercentDiscount($registration->refresh());
         $registration->recalculateTotal();
 
         return redirect()
             ->route('registration.index', ['step' => 4])
             ->with('status', 'Registration pricing selected.');
+    }
+
+    /**
+     * Step 3: Apply a promo / discount code (supports phase override like Goa Launch / Early Bird).
+     */
+    public function applyDiscount(Request $request): RedirectResponse
+    {
+        $request->merge([
+            'code' => DiscountCode::normalize((string) $request->input('code')),
+        ]);
+
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+            'registration_type' => ['nullable', 'string', 'max:60'],
+        ], [
+            'code.required' => 'Please enter a discount code.',
+        ]);
+
+        $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
+
+        $discount = DiscountCode::where('code', $validated['code'])->first();
+
+        if (! $discount) {
+            throw ValidationException::withMessages([
+                'code' => 'Invalid discount code. Please check and try again.',
+            ]);
+        }
+
+        if (! $discount->isValidNow()) {
+            throw ValidationException::withMessages([
+                'code' => 'This discount code is inactive or expired.',
+            ]);
+        }
+
+        $isSameCode = (int) $registration->discount_code_id === (int) $discount->id;
+
+        if (! $isSameCode && ! $discount->hasUsesRemaining()) {
+            throw ValidationException::withMessages([
+                'code' => 'This discount code has reached its maximum usage limit.',
+            ]);
+        }
+
+        // Release previously applied code count if switching codes
+        if ($registration->discount_code_id && ! $isSameCode) {
+            $oldDiscount = DiscountCode::find($registration->discount_code_id);
+            if ($oldDiscount && $oldDiscount->used_count > 0) {
+                $oldDiscount->decrement('used_count');
+            }
+        }
+
+        if (! $isSameCode) {
+            $discount->increment('used_count');
+        }
+
+        $updates = [
+            'discount_code_id' => $discount->id,
+            'discount_code' => $discount->code,
+            'discount_amount' => 0.0,
+        ];
+
+        $message = "Discount code {$discount->code} applied successfully!";
+
+        if ($discount->discount_type === DiscountCode::TYPE_PHASE_OVERRIDE && $discount->target_phase) {
+            $phase = $discount->target_phase;
+            $typeKey = $validated['registration_type'] ?: ($registration->registration_type ?: 'rotarian');
+
+            $dbTiers = RegistrationPricingTier::where('is_active', true)->orderBy('sort_order')->get();
+            $types = $dbTiers->isNotEmpty()
+                ? $dbTiers->map(fn (RegistrationPricingTier $tier) => $tier->toCloud9Array())->keyBy('key')
+                : collect(config('cloud9.registration_types'))->keyBy('key');
+
+            $selectedType = $types->get($typeKey) ?: $types->first();
+            $primaryFee = (float) ($selectedType['prices'][$phase] ?? 0);
+            $child5To12Fee = (float) ($types->get('child_5_12')['prices'][$phase] ?? 0);
+            $rotarianFee = (float) ($types->get('rotarian')['prices'][$phase] ?? 0);
+            $rotaractorFee = (float) ($types->get('rotaractor')['prices'][$phase] ?? 0);
+            $nonRotarianGuestFee = (float) ($types->get('non_rotarian_guest')['prices'][$phase] ?? 0);
+
+            $childrenTotal = 0.0;
+            $otherGuestsTotal = 0.0;
+
+            foreach ($registration->guests()->where('guest_type', 'child')->get() as $child) {
+                $childFee = 0.0;
+                if ($child->date_of_birth) {
+                    $ageOnCutoff = \Carbon\Carbon::parse($child->date_of_birth)
+                        ->diffInYears(\Carbon\Carbon::create(2027, 12, 31));
+                    if ($ageOnCutoff > 12) {
+                        $childFee = $rotarianFee;
+                    } elseif ($ageOnCutoff >= 5) {
+                        $childFee = $child5To12Fee;
+                    }
+                }
+                $child->update(['fee' => $childFee]);
+                $childrenTotal += $childFee;
+            }
+
+            foreach ($registration->guests()->whereIn('guest_type', ['rotaract', 'non_rotarian'])->get() as $guest) {
+                $guestFee = $guest->guest_type === 'rotaract' ? $rotaractorFee : $nonRotarianGuestFee;
+                $guest->update(['fee' => $guestFee]);
+                $otherGuestsTotal += $guestFee;
+            }
+
+            $updates['pricing_phase'] = $phase;
+            $updates['registration_type'] = $selectedType['key'] ?? $typeKey;
+            $updates['base_fee'] = $primaryFee;
+            $updates['registration_charge'] = $primaryFee + $childrenTotal + $otherGuestsTotal;
+
+            $phaseLabel = $discount->phaseLabel();
+            $message = "Code {$discount->code} applied! {$phaseLabel} rates are now active.";
+        }
+
+        $registration->update($updates);
+        $this->refreshFlatOrPercentDiscount($registration->refresh());
+        $registration->recalculateTotal();
+
+        return redirect()
+            ->route('registration.index', ['step' => 3])
+            ->with('status', $message);
+    }
+
+    /**
+     * Step 3: Remove any applied discount code from the registration.
+     */
+    public function removeDiscount(Request $request): RedirectResponse
+    {
+        $registration = $this->getUserRegistration($request);
+        $this->ensureNotFinalSubmitted($registration);
+
+        if ($registration->discount_code_id) {
+            $oldDiscount = DiscountCode::find($registration->discount_code_id);
+            if ($oldDiscount && $oldDiscount->used_count > 0) {
+                $oldDiscount->decrement('used_count');
+            }
+        }
+
+        $registration->update([
+            'discount_code_id' => null,
+            'discount_code' => null,
+            'discount_amount' => 0.0,
+        ]);
+
+        $registration->recalculateTotal();
+
+        return redirect()
+            ->route('registration.index', ['step' => 3])
+            ->with('status', 'Discount code removed.');
+    }
+
+    private function refreshFlatOrPercentDiscount(Registration $registration): void
+    {
+        if (! $registration->discount_code_id) {
+            return;
+        }
+
+        $discount = DiscountCode::find($registration->discount_code_id);
+        if (! $discount || $discount->discount_type === DiscountCode::TYPE_PHASE_OVERRIDE) {
+            $registration->update(['discount_amount' => 0.0]);
+
+            return;
+        }
+
+        $base = (float) $registration->registration_charge;
+        $amount = 0.0;
+
+        if ($discount->discount_type === DiscountCode::TYPE_FLAT) {
+            $amount = min($base, max(0.0, (float) $discount->discount_value));
+        } elseif ($discount->discount_type === DiscountCode::TYPE_PERCENT) {
+            $pct = min(100.0, max(0.0, (float) $discount->discount_value));
+            $amount = round($base * ($pct / 100), 2);
+        }
+
+        $registration->update(['discount_amount' => $amount]);
     }
 
     /**

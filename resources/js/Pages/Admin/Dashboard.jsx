@@ -86,10 +86,10 @@ export default function Dashboard({
         >
             {({ isLight }) => (
                 <div
-                    className={`flex flex-col overflow-hidden rounded-[20px] border text-slate-900 backdrop-blur-xl lg:flex-row ${
+                    className={`flex flex-col overflow-hidden rounded-[20px] border backdrop-blur-xl lg:flex-row ${
                         isLight
-                            ? 'border-white/95 bg-white/85 shadow-[0_14px_40px_rgba(124,58,237,0.09)]'
-                            : 'border-white/15 bg-white shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
+                            ? 'border-white/95 bg-white/85 text-slate-900 shadow-[0_14px_40px_rgba(124,58,237,0.09)]'
+                            : 'border-white/[0.08] bg-[#0c0c12]/90 text-[#f5f3fa] shadow-[0_16px_44px_rgba(0,0,0,0.65)]'
                     }`}
                 >
                     <Head title="Admin Dashboard" />
@@ -98,14 +98,14 @@ export default function Dashboard({
                     <div className="relative flex-1 overflow-hidden px-5 py-6 sm:px-8 sm:py-7">
                     {/* Subtle organic wave backdrop */}
                     <svg
-                        className="pointer-events-none absolute inset-0 h-full w-full opacity-40"
+                        className={`pointer-events-none absolute inset-0 h-full w-full ${isLight ? 'opacity-40' : 'opacity-[0.04]'}`}
                         viewBox="0 0 800 600"
                         fill="none"
                         preserveAspectRatio="none"
                     >
                         <path
                             d="M-50 220 C 180 120, 360 340, 620 180 C 740 105, 820 140, 860 190 L 860 650 L -50 650 Z"
-                            fill="#f6f3fc"
+                            fill={isLight ? '#f6f3fc' : '#a855f7'}
                         />
                     </svg>
 
@@ -113,18 +113,38 @@ export default function Dashboard({
                         {/* Top Greeting Bar */}
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div>
-                                <h1 className="text-xl font-bold tracking-tight text-[#251c42] sm:text-2xl">
+                                <h1
+                                    className={`text-xl font-bold tracking-tight sm:text-2xl ${
+                                        isLight ? 'text-[#251c42]' : 'text-white'
+                                    }`}
+                                >
                                     {getGreeting()}, {firstName}!
                                 </h1>
-                                <p className="mt-0.5 text-xs text-[#8f88a8]">
+                                <p
+                                    className={`mt-0.5 text-xs ${
+                                        isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/65'
+                                    }`}
+                                >
                                     Rotary Conference 2026 — Registration &amp; Delegate Overview
                                 </p>
                             </div>
 
                             <div className="flex items-center gap-2.5">
-                                <span className="inline-flex items-center gap-2 rounded-xl border border-[#ebe6f7] bg-[#f8f6fd] px-3.5 py-2 text-xs font-medium text-[#524675]">
+                                <span
+                                    className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium ${
+                                        isLight
+                                            ? 'border-[#ebe6f7] bg-[#f8f6fd] text-[#524675]'
+                                            : 'border-white/10 bg-white/[0.06] text-[#e5e2f0]'
+                                    }`}
+                                >
                                     Rotary Conference
-                                    <svg className="h-3.5 w-3.5 text-[#8f88a8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <svg
+                                        className={`h-3.5 w-3.5 ${isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/70'}`}
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                    >
                                         <path d="M6 9l6 6 6-6" />
                                     </svg>
                                 </span>
@@ -311,7 +331,11 @@ export default function Dashboard({
                                 {/* Manage Pricing & Sessions Card */}
                                 <Link
                                     href={route('admin.pricing.index')}
-                                    className="flex h-20 w-full flex-col items-center justify-center rounded-2xl border border-dashed border-[#cfc7e8] bg-[#faf8fe] text-xs font-medium text-[#7b7396] transition hover:border-[#49328a] hover:bg-[#f3effb] hover:text-[#49328a]"
+                                    className={`flex h-20 w-full flex-col items-center justify-center rounded-2xl border border-dashed text-xs font-medium transition ${
+                                        isLight
+                                            ? 'border-[#cfc7e8] bg-[#faf8fe] text-[#7b7396] hover:border-[#49328a] hover:bg-[#f3effb] hover:text-[#49328a]'
+                                            : 'border-white/20 bg-white/[0.04] text-[#c4c0d8]/80 hover:border-[#a855f7] hover:bg-white/[0.08] hover:text-white'
+                                    }`}
                                 >
                                     <span className="text-base leading-none">+</span>
                                     <span className="mt-1">Manage Pricing &amp; Sessions</span>
@@ -322,25 +346,41 @@ export default function Dashboard({
                             <div className="xl:col-span-8">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <h2 className="text-base font-bold text-[#251c42]">
+                                        <h2
+                                            className={`text-base font-bold ${
+                                                isLight ? 'text-[#251c42]' : 'text-white'
+                                            }`}
+                                        >
                                             Recent Registrations
                                         </h2>
-                                        <p className="mt-0.5 text-xs text-[#9c95b5]">
+                                        <p
+                                            className={`mt-0.5 text-xs ${
+                                                isLight ? 'text-[#9c95b5]' : 'text-[#c4c0d8]/65'
+                                            }`}
+                                        >
                                             This Week Summary
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-2 text-[#6b628c]">
+                                    <div
+                                        className={`flex items-center gap-2 ${
+                                            isLight ? 'text-[#6b628c]' : 'text-[#c4c0d8]/75'
+                                        }`}
+                                    >
                                         <button
                                             type="button"
                                             aria-label="Previous"
-                                            className="rounded-lg p-1.5 transition hover:bg-[#f2eefb]"
+                                            className={`rounded-lg p-1.5 transition ${
+                                                isLight ? 'hover:bg-[#f2eefb]' : 'hover:bg-white/10'
+                                            }`}
                                         >
                                             ←
                                         </button>
                                         <button
                                             type="button"
                                             aria-label="Next"
-                                            className="rounded-lg p-1.5 transition hover:bg-[#f2eefb]"
+                                            className={`rounded-lg p-1.5 transition ${
+                                                isLight ? 'hover:bg-[#f2eefb]' : 'hover:bg-white/10'
+                                            }`}
                                         >
                                             →
                                         </button>
@@ -353,10 +393,18 @@ export default function Dashboard({
                                         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e6f9f2] text-xs font-bold text-[#1ea672]">
                                             R
                                         </span>
-                                        <span className="text-2xl font-extrabold text-[#251c42]">
+                                        <span
+                                            className={`text-2xl font-extrabold ${
+                                                isLight ? 'text-[#251c42]' : 'text-white'
+                                            }`}
+                                        >
                                             {stats.thisWeekDelegates}
                                         </span>
-                                        <span className="text-sm font-medium text-[#8f88a8]">
+                                        <span
+                                            className={`text-sm font-medium ${
+                                                isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/70'
+                                            }`}
+                                        >
                                             This Week
                                         </span>
                                     </div>
@@ -364,17 +412,33 @@ export default function Dashboard({
                                     <div className="flex items-center gap-5 text-xs font-semibold">
                                         <span className="text-[#1ea672]">
                                             ↑ {stats.verifiedDelegates}{' '}
-                                            <span className="font-normal text-[#9c95b5]">Verified</span>
+                                            <span
+                                                className={`font-normal ${
+                                                    isLight ? 'text-[#9c95b5]' : 'text-[#c4c0d8]/65'
+                                                }`}
+                                            >
+                                                Verified
+                                            </span>
                                         </span>
                                         <span className="text-[#e05d73]">
                                             ↓ {pendingCount}{' '}
-                                            <span className="font-normal text-[#9c95b5]">Pending</span>
+                                            <span
+                                                className={`font-normal ${
+                                                    isLight ? 'text-[#9c95b5]' : 'text-[#c4c0d8]/65'
+                                                }`}
+                                            >
+                                                Pending
+                                            </span>
                                         </span>
                                         <Link
                                             href={route(
                                                 'admin.registrations.index',
                                             )}
-                                            className="rounded-lg bg-[#49328a]/10 px-2.5 py-1 text-[11px] font-semibold text-[#49328a] transition hover:bg-[#49328a] hover:text-white"
+                                            className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                                                isLight
+                                                    ? 'bg-[#49328a]/10 text-[#49328a] hover:bg-[#49328a] hover:text-white'
+                                                    : 'bg-white/10 text-[#d8b4fe] hover:bg-[#7c3aed] hover:text-white'
+                                            }`}
                                         >
                                             View All →
                                         </Link>
@@ -384,7 +448,13 @@ export default function Dashboard({
                                 {/* Registration List */}
                                 <div className="mt-4 space-y-2.5">
                                     {recentDelegates.length === 0 ? (
-                                        <div className="rounded-2xl border border-dashed border-[#dcd5f2] bg-[#faf8fe] px-5 py-8 text-center text-xs text-[#8f88a8]">
+                                        <div
+                                            className={`rounded-2xl border border-dashed px-5 py-8 text-center text-xs ${
+                                                isLight
+                                                    ? 'border-[#dcd5f2] bg-[#faf8fe] text-[#8f88a8]'
+                                                    : 'border-white/15 bg-white/[0.04] text-[#c4c0d8]/65'
+                                            }`}
+                                        >
                                             No delegates registered yet. New registrations from the home page will appear here.
                                         </div>
                                     ) : (
@@ -396,8 +466,12 @@ export default function Dashboard({
                                                     onClick={() => setSelectedRowId(delegate.id)}
                                                     className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3 transition ${
                                                         isSelected
-                                                            ? 'bg-white shadow-[0_14px_34px_rgba(73,50,138,0.14)] ring-1 ring-[#ebe6f7]'
-                                                            : 'hover:bg-white/80'
+                                                            ? isLight
+                                                                ? 'bg-white shadow-[0_14px_34px_rgba(73,50,138,0.14)] ring-1 ring-[#ebe6f7]'
+                                                                : 'bg-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.4)] ring-1 ring-white/15'
+                                                            : isLight
+                                                              ? 'hover:bg-white/80'
+                                                              : 'hover:bg-white/[0.05]'
                                                     }`}
                                                 >
                                                     <div className="flex min-w-0 items-center gap-3">
@@ -409,10 +483,18 @@ export default function Dashboard({
                                                             {getInitials(delegate.name)}
                                                         </div>
                                                         <div className="min-w-0">
-                                                            <p className="truncate text-sm font-semibold text-[#251c42]">
+                                                            <p
+                                                                className={`truncate text-sm font-semibold ${
+                                                                    isLight ? 'text-[#251c42]' : 'text-white'
+                                                                }`}
+                                                            >
                                                                 {delegate.name}
                                                             </p>
-                                                            <p className="truncate text-[11px] text-[#9c95b5]">
+                                                            <p
+                                                                className={`truncate text-[11px] ${
+                                                                    isLight ? 'text-[#9c95b5]' : 'text-[#c4c0d8]/65'
+                                                                }`}
+                                                            >
                                                                 {delegate.country} • {delegate.joined_at}
                                                             </p>
                                                         </div>
@@ -422,8 +504,12 @@ export default function Dashboard({
                                                         <span
                                                             className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
                                                                 delegate.payment_status === 'paid'
-                                                                    ? 'bg-emerald-50 text-emerald-700'
-                                                                    : 'bg-amber-50 text-amber-700'
+                                                                    ? isLight
+                                                                        ? 'bg-emerald-50 text-emerald-700'
+                                                                        : 'bg-emerald-500/20 text-emerald-300'
+                                                                    : isLight
+                                                                      ? 'bg-amber-50 text-amber-700'
+                                                                      : 'bg-amber-500/20 text-amber-300'
                                                             }`}
                                                         >
                                                             {delegate.final_submitted
@@ -439,7 +525,11 @@ export default function Dashboard({
                                                                 onClick={(e) =>
                                                                     e.stopPropagation()
                                                                 }
-                                                                className="rounded-lg bg-[#f4f1fb] px-2.5 py-1 text-[11px] font-semibold text-[#49328a] transition hover:bg-[#49328a] hover:text-white"
+                                                                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                                                                    isLight
+                                                                        ? 'bg-[#f4f1fb] text-[#49328a] hover:bg-[#49328a] hover:text-white'
+                                                                        : 'bg-white/10 text-[#e5e2f0] hover:bg-[#7c3aed] hover:text-white'
+                                                                }`}
                                                             >
                                                                 View →
                                                             </Link>
@@ -456,12 +546,20 @@ export default function Dashboard({
                         {/* Bottom Row: Quick Summary */}
                         <div className="mt-8">
                             <div className="flex items-center justify-between">
-                                <h2 className="text-base font-bold text-[#251c42]">
+                                <h2
+                                    className={`text-base font-bold ${
+                                        isLight ? 'text-[#251c42]' : 'text-white'
+                                    }`}
+                                >
                                     Quick Summary On Conference
                                 </h2>
                                 <Link
                                     href={route('admin.registrations.index')}
-                                    className="text-xs font-medium text-[#7b7396] hover:text-[#49328a]"
+                                    className={`text-xs font-medium ${
+                                        isLight
+                                            ? 'text-[#7b7396] hover:text-[#49328a]'
+                                            : 'text-[#c4c0d8]/75 hover:text-white'
+                                    }`}
                                 >
                                     View All
                                 </Link>
@@ -469,16 +567,36 @@ export default function Dashboard({
 
                             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                                 {/* Card 1: Total Delegates (Area Wave) */}
-                                <div className="flex flex-col justify-between overflow-hidden rounded-2xl bg-white pt-4 shadow-[0_10px_28px_rgba(73,50,138,0.08)] ring-1 ring-[#f0ecf9]">
+                                <div
+                                    className={`flex flex-col justify-between overflow-hidden rounded-2xl pt-4 ring-1 ${
+                                        isLight
+                                            ? 'bg-white shadow-[0_10px_28px_rgba(73,50,138,0.08)] ring-[#f0ecf9]'
+                                            : 'bg-[#13131b] shadow-[0_10px_28px_rgba(0,0,0,0.45)] ring-white/[0.08]'
+                                    }`}
+                                >
                                     <div className="px-4">
-                                        <div className="flex items-center justify-between text-[11px] text-[#8f88a8]">
+                                        <div
+                                            className={`flex items-center justify-between text-[11px] ${
+                                                isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/70'
+                                            }`}
+                                        >
                                             <span>Delegates</span>
                                             <span className="text-[#1ea672]">↗</span>
                                         </div>
-                                        <div className="mt-1 text-xl font-extrabold text-[#251c42]">
+                                        <div
+                                            className={`mt-1 text-xl font-extrabold ${
+                                                isLight ? 'text-[#251c42]' : 'text-white'
+                                            }`}
+                                        >
                                             {stats.totalDelegates}
                                         </div>
-                                        <div className="text-[10px] text-[#a7a0be]">Total</div>
+                                        <div
+                                            className={`text-[10px] ${
+                                                isLight ? 'text-[#a7a0be]' : 'text-[#c4c0d8]/55'
+                                            }`}
+                                        >
+                                            Total
+                                        </div>
                                     </div>
                                     <svg className="mt-2 h-12 w-full" viewBox="0 0 140 48" preserveAspectRatio="none">
                                         <path
@@ -489,16 +607,36 @@ export default function Dashboard({
                                 </div>
 
                                 {/* Card 2: Verified (Cyan Line) */}
-                                <div className="flex flex-col justify-between overflow-hidden rounded-2xl bg-white pt-4 shadow-[0_10px_28px_rgba(73,50,138,0.08)] ring-1 ring-[#f0ecf9]">
+                                <div
+                                    className={`flex flex-col justify-between overflow-hidden rounded-2xl pt-4 ring-1 ${
+                                        isLight
+                                            ? 'bg-white shadow-[0_10px_28px_rgba(73,50,138,0.08)] ring-[#f0ecf9]'
+                                            : 'bg-[#13131b] shadow-[0_10px_28px_rgba(0,0,0,0.45)] ring-white/[0.08]'
+                                    }`}
+                                >
                                     <div className="px-4">
-                                        <div className="flex items-center justify-between text-[11px] text-[#8f88a8]">
+                                        <div
+                                            className={`flex items-center justify-between text-[11px] ${
+                                                isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/70'
+                                            }`}
+                                        >
                                             <span>Verified</span>
                                             <span className="text-[#1ea672]">↗</span>
                                         </div>
-                                        <div className="mt-1 text-xl font-extrabold text-[#251c42]">
+                                        <div
+                                            className={`mt-1 text-xl font-extrabold ${
+                                                isLight ? 'text-[#251c42]' : 'text-white'
+                                            }`}
+                                        >
                                             {stats.verifiedDelegates}
                                         </div>
-                                        <div className="text-[10px] text-[#a7a0be]">Emails</div>
+                                        <div
+                                            className={`text-[10px] ${
+                                                isLight ? 'text-[#a7a0be]' : 'text-[#c4c0d8]/55'
+                                            }`}
+                                        >
+                                            Emails
+                                        </div>
                                     </div>
                                     <svg className="mt-2 h-12 w-full" viewBox="0 0 140 48" preserveAspectRatio="none">
                                         <path
@@ -507,21 +645,41 @@ export default function Dashboard({
                                             stroke="#5cd2e6"
                                             strokeWidth="2.5"
                                         />
-                                        <circle cx="74" cy="22" r="4" fill="#ffffff" stroke="#5cd2e6" strokeWidth="2" />
+                                        <circle cx="74" cy="22" r="4" fill={isLight ? '#ffffff' : '#13131b'} stroke="#5cd2e6" strokeWidth="2" />
                                     </svg>
                                 </div>
 
                                 {/* Card 3: Countries (Bars) */}
-                                <div className="flex flex-col justify-between overflow-hidden rounded-2xl bg-white pb-2 pt-4 shadow-[0_10px_28px_rgba(73,50,138,0.08)] ring-1 ring-[#f0ecf9]">
+                                <div
+                                    className={`flex flex-col justify-between overflow-hidden rounded-2xl pb-2 pt-4 ring-1 ${
+                                        isLight
+                                            ? 'bg-white shadow-[0_10px_28px_rgba(73,50,138,0.08)] ring-[#f0ecf9]'
+                                            : 'bg-[#13131b] shadow-[0_10px_28px_rgba(0,0,0,0.45)] ring-white/[0.08]'
+                                    }`}
+                                >
                                     <div className="px-4">
-                                        <div className="flex items-center justify-between text-[11px] text-[#8f88a8]">
+                                        <div
+                                            className={`flex items-center justify-between text-[11px] ${
+                                                isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/70'
+                                            }`}
+                                        >
                                             <span>Countries</span>
                                             <span className="text-[#1ea672]">↗</span>
                                         </div>
-                                        <div className="mt-1 text-xl font-extrabold text-[#251c42]">
+                                        <div
+                                            className={`mt-1 text-xl font-extrabold ${
+                                                isLight ? 'text-[#251c42]' : 'text-white'
+                                            }`}
+                                        >
                                             {stats.countriesCount}
                                         </div>
-                                        <div className="text-[10px] text-[#a7a0be]">Regions</div>
+                                        <div
+                                            className={`text-[10px] ${
+                                                isLight ? 'text-[#a7a0be]' : 'text-[#c4c0d8]/55'
+                                            }`}
+                                        >
+                                            Regions
+                                        </div>
                                     </div>
                                     <div className="mt-3 flex h-10 items-end justify-between gap-1 px-4">
                                         {[45, 75, 55, 90, 40, 70, 85].map((h, i) => (
@@ -529,7 +687,7 @@ export default function Dashboard({
                                                 key={i}
                                                 style={{ height: `${h}%` }}
                                                 className={`w-1.5 rounded-full ${
-                                                    i % 2 === 0 ? 'bg-[#49328a]' : 'bg-[#69d2e7]'
+                                                    i % 2 === 0 ? 'bg-[#7c3aed]' : 'bg-[#69d2e7]'
                                                 }`}
                                             />
                                         ))}
@@ -537,25 +695,39 @@ export default function Dashboard({
                                 </div>
 
                                 {/* Card 4: Verification Graph (Donut) */}
-                                <div className="flex flex-col justify-between overflow-hidden rounded-2xl bg-white pb-3 pt-4 shadow-[0_10px_28px_rgba(73,50,138,0.08)] ring-1 ring-[#f0ecf9]">
+                                <div
+                                    className={`flex flex-col justify-between overflow-hidden rounded-2xl pb-3 pt-4 ring-1 ${
+                                        isLight
+                                            ? 'bg-white shadow-[0_10px_28px_rgba(73,50,138,0.08)] ring-[#f0ecf9]'
+                                            : 'bg-[#13131b] shadow-[0_10px_28px_rgba(0,0,0,0.45)] ring-white/[0.08]'
+                                    }`}
+                                >
                                     <div className="px-4">
-                                        <div className="flex items-center justify-between text-[11px] text-[#8f88a8]">
+                                        <div
+                                            className={`flex items-center justify-between text-[11px] ${
+                                                isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/70'
+                                            }`}
+                                        >
                                             <span>Rate</span>
                                             <span className="text-[#1ea672]">↗</span>
                                         </div>
-                                        <div className="mt-1 text-xl font-extrabold text-[#251c42]">
+                                        <div
+                                            className={`mt-1 text-xl font-extrabold ${
+                                                isLight ? 'text-[#251c42]' : 'text-white'
+                                            }`}
+                                        >
                                             {verificationRate}%
                                         </div>
                                     </div>
                                     <div className="mt-1 flex items-center justify-center">
                                         <svg className="h-12 w-12 -rotate-90" viewBox="0 0 42 42">
-                                            <circle cx="21" cy="21" r="14" fill="none" stroke="#e9e4f7" strokeWidth="6" />
+                                            <circle cx="21" cy="21" r="14" fill="none" stroke={isLight ? '#e9e4f7' : 'rgba(255,255,255,0.1)'} strokeWidth="6" />
                                             <circle
                                                 cx="21"
                                                 cy="21"
                                                 r="14"
                                                 fill="none"
-                                                stroke="#49328a"
+                                                stroke="#7c3aed"
                                                 strokeWidth="6"
                                                 strokeDasharray={`${Math.max(10, verificationRate * 0.88)} 88`}
                                             />
@@ -580,14 +752,24 @@ export default function Dashboard({
                 </div>
 
                 {/* Right Lavender Sidebar (Delegates / Contacts + Reminder) */}
-                <aside className="flex w-full shrink-0 flex-col justify-between rounded-b-[20px] bg-gradient-to-b from-[#f3efff] via-[#f8eeff] to-[#fdeef6] p-6 lg:w-[300px] lg:rounded-r-[20px] lg:rounded-bl-none">
+                <aside
+                    className={`flex w-full shrink-0 flex-col justify-between rounded-b-[20px] p-6 lg:w-[300px] lg:rounded-r-[20px] lg:rounded-bl-none ${
+                        isLight
+                            ? 'bg-gradient-to-b from-[#f3efff] via-[#f8eeff] to-[#fdeef6]'
+                            : 'border-t border-white/[0.08] bg-[#09090e] lg:border-l lg:border-t-0'
+                    }`}
+                >
                     <div>
                         {/* Top Icon Bar */}
                         <div className="flex items-center justify-end gap-2.5">
                             <button
                                 type="button"
                                 aria-label="Messages"
-                                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#6b628c] shadow-sm transition hover:text-[#49328a]"
+                                className={`flex h-9 w-9 items-center justify-center rounded-xl shadow-sm transition ${
+                                    isLight
+                                        ? 'bg-white text-[#6b628c] hover:text-[#49328a]'
+                                        : 'border border-white/10 bg-white/[0.06] text-[#c4c0d8] hover:bg-white/10 hover:text-white'
+                                }`}
                             >
                                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -596,7 +778,11 @@ export default function Dashboard({
                             <button
                                 type="button"
                                 aria-label="Notifications"
-                                className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#6b628c] shadow-sm transition hover:text-[#49328a]"
+                                className={`relative flex h-9 w-9 items-center justify-center rounded-xl shadow-sm transition ${
+                                    isLight
+                                        ? 'bg-white text-[#6b628c] hover:text-[#49328a]'
+                                        : 'border border-white/10 bg-white/[0.06] text-[#c4c0d8] hover:bg-white/10 hover:text-white'
+                                }`}
                             >
                                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -615,10 +801,18 @@ export default function Dashboard({
                         {/* Contacts / Delegates Header */}
                         <div className="mt-7 flex items-center justify-between">
                             <div>
-                                <h2 className="text-lg font-bold text-[#251c42]">
+                                <h2
+                                    className={`text-lg font-bold ${
+                                        isLight ? 'text-[#251c42]' : 'text-white'
+                                    }`}
+                                >
                                     Delegates
                                 </h2>
-                                <p className="text-[11px] text-[#8f88a8]">
+                                <p
+                                    className={`text-[11px] ${
+                                        isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/65'
+                                    }`}
+                                >
                                     Latest conference registrations
                                 </p>
                             </div>
@@ -626,7 +820,11 @@ export default function Dashboard({
                                 type="button"
                                 onClick={() => setSearchOpen((prev) => !prev)}
                                 aria-label="Search delegates"
-                                className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#6b628c] shadow-sm transition hover:text-[#49328a]"
+                                className={`flex h-8 w-8 items-center justify-center rounded-xl shadow-sm transition ${
+                                    isLight
+                                        ? 'bg-white text-[#6b628c] hover:text-[#49328a]'
+                                        : 'border border-white/10 bg-white/[0.06] text-[#c4c0d8] hover:bg-white/10 hover:text-white'
+                                }`}
                             >
                                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <circle cx="11" cy="11" r="8" />
@@ -641,21 +839,29 @@ export default function Dashboard({
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Filter by name or country..."
-                                className="mt-3 h-9 w-full rounded-xl border border-[#dfd8f3] bg-white px-3 text-xs text-[#251c42] placeholder-[#a7a0be] focus:border-[#49328a] focus:outline-none"
+                                className={`mt-3 h-9 w-full rounded-xl border px-3 text-xs focus:outline-none ${
+                                    isLight
+                                        ? 'border-[#dfd8f3] bg-white text-[#251c42] placeholder-[#a7a0be] focus:border-[#49328a]'
+                                        : 'border-white/15 bg-white/[0.06] text-white placeholder-white/45 focus:border-[#a855f7]'
+                                }`}
                             />
                         )}
 
                         {/* Delegates List */}
                         <div className="mt-5 space-y-2.5">
                             {filteredDelegates.length === 0 ? (
-                                <p className="py-4 text-center text-xs text-[#8f88a8]">
+                                <p
+                                    className={`py-4 text-center text-xs ${
+                                        isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/65'
+                                    }`}
+                                >
                                     No matching delegates.
                                 </p>
                             ) : (
                                 filteredDelegates.map((delegate, idx) => {
                                     const cardContent = (
                                         <>
-                                            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-[#f3e8ff]">
+                                            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-[#f3e8ff]/30">
                                                 {delegate.profile_photo_url ? (
                                                     <img
                                                         src={delegate.profile_photo_url}
@@ -673,10 +879,18 @@ export default function Dashboard({
                                                 )}
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <p className="truncate text-[13px] font-bold text-[#251e45]">
+                                                <p
+                                                    className={`truncate text-[13px] font-bold ${
+                                                        isLight ? 'text-[#251e45]' : 'text-white'
+                                                    }`}
+                                                >
                                                     {delegate.name}
                                                 </p>
-                                                <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-[#8f88a8]">
+                                                <p
+                                                    className={`mt-0.5 flex items-center gap-1 truncate text-[11px] ${
+                                                        isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/65'
+                                                    }`}
+                                                >
                                                     <svg className="h-3 w-3 shrink-0 text-[#a78bfa]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                                                         <circle cx="12" cy="10" r="3" />
@@ -687,8 +901,9 @@ export default function Dashboard({
                                         </>
                                     );
 
-                                    const cardClass =
-                                        'flex items-center gap-3 rounded-2xl border border-white bg-white px-3.5 py-2.5 shadow-[0_8px_24px_rgba(124,58,237,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(124,58,237,0.14)]';
+                                    const cardClass = isLight
+                                        ? 'flex items-center gap-3 rounded-2xl border border-white bg-white px-3.5 py-2.5 shadow-[0_8px_24px_rgba(124,58,237,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(124,58,237,0.14)]'
+                                        : 'flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.05] px-3.5 py-2.5 transition hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.08]';
 
                                     return delegate.registration_id ? (
                                         <Link
