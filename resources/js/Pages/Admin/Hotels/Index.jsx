@@ -28,7 +28,7 @@ export default function AdminHotelsIndex({ hotels = [], status }) {
         >
             {({ isLight }) => (
                 <div
-                    className={`rounded-[20px] border bg-white p-5 text-slate-900 sm:p-7 ${
+                    className={`w-full min-w-0 overflow-hidden rounded-[20px] border bg-white p-4 text-slate-900 sm:p-7 ${
                         isLight
                             ? 'border-slate-200/90 shadow-[0_8px_32px_rgba(15,23,42,0.06)]'
                             : 'border-white/15 shadow-[0_16px_44px_rgba(2,6,23,0.45)]'
@@ -82,8 +82,9 @@ export default function AdminHotelsIndex({ hotels = [], status }) {
                                 </Link>
                             </div>
                         ) : (
-                            <div className="overflow-x-auto rounded-2xl border border-[#ebe6f7]">
-                                <table className="min-w-full divide-y divide-[#ebe6f7] text-left text-xs">
+                            <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[#ebe6f7]">
+                                <div className="w-full overflow-x-auto">
+                                    <table className="w-full min-w-[720px] divide-y divide-[#ebe6f7] text-left text-xs">
                                     <thead className="bg-[#faf8fe] text-[11px] font-bold uppercase tracking-wider text-[#7c7399]">
                                         <tr>
                                             <th className="px-4 py-3.5">Hotel</th>
@@ -185,7 +186,8 @@ export default function AdminHotelsIndex({ hotels = [], status }) {
                                             </tr>
                                         ))}
                                     </tbody>
-                                </table>
+                                    </table>
+                                </div>
                             </div>
                         )}
                     </div>

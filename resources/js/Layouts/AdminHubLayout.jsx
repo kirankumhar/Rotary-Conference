@@ -94,6 +94,7 @@ export default function AdminHubLayout({
     });
 
     const isLight = theme === 'light';
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [profileMenuOpen, setProfileMenuOpen] = useState(false);
     const profileMenuRef = useRef(null);
 
@@ -306,33 +307,46 @@ export default function AdminHubLayout({
                 </aside>
 
                 {/* Main Content */}
-                <main className="grid min-w-0 content-start gap-4">
+                <main className="grid w-full min-w-0 grid-cols-1 content-start gap-4">
                     {/* Top Bar */}
                     <header
-                        className={`relative z-40 flex flex-wrap items-center gap-3 rounded-[20px] border px-5 py-3.5 backdrop-blur-xl transition-colors print:hidden ${
+                        className={`relative z-40 flex flex-wrap items-center gap-3 rounded-[20px] border px-4 py-3 backdrop-blur-xl transition-colors print:hidden sm:px-5 sm:py-3.5 ${
                             isLight
                                 ? 'border-white/90 bg-white/75 shadow-[0_10px_32px_rgba(124,58,237,0.08)]'
                                 : 'border-white/[0.08] bg-[#0c0c12]/90 shadow-[0_8px_32px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]'
                         }`}
                     >
-                        <div>
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen(true)}
+                            aria-label="Open admin navigation menu"
+                            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition md:hidden ${
+                                isLight
+                                    ? 'border-indigo-100 bg-indigo-50/70 text-[#4c1d95] hover:bg-indigo-100/80'
+                                    : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+                            }`}
+                        >
+                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+                            </svg>
+                        </button>
+
+                        <div className="min-w-0 flex-1">
                             <h1
-                                className={`text-xl font-bold tracking-tight sm:text-[22px] ${
+                                className={`truncate text-lg font-bold tracking-tight sm:text-[22px] ${
                                     isLight ? 'text-slate-900' : 'text-white'
                                 }`}
                             >
                                 {title}
                             </h1>
                             <p
-                                className={`mt-0.5 text-xs ${
+                                className={`mt-0.5 hidden truncate text-xs sm:block ${
                                     isLight ? 'text-slate-500' : 'text-[#dee6ff]/65'
                                 }`}
                             >
                                 {subtitle}
                             </p>
                         </div>
-
-                        <div className="flex-1" />
 
                         {headerActions}
 
@@ -474,6 +488,137 @@ export default function AdminHubLayout({
                         <TechnologyPartner variant={isLight ? 'light' : 'dark'} />
                     </footer>
                 </main>
+            </div>
+
+            {/* Mobile Burger Slide-Out Drawer */}
+            <div
+                aria-hidden={!mobileMenuOpen}
+                className={`fixed inset-0 z-50 md:hidden print:hidden ${
+                    mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
+            >
+                <div
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`absolute inset-0 bg-slate-950/55 backdrop-blur-[2px] transition-opacity duration-300 ${
+                        mobileMenuOpen ? 'opacity-100' : 'opacity-0'
+                    }`}
+                />
+
+                <nav
+                    aria-label="Admin mobile menu"
+                    className={`relative z-10 flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r p-4 backdrop-blur-xl transition-transform duration-300 ease-out ${
+                        mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                    } ${
+                        isLight
+                            ? 'border-white/90 bg-gradient-to-b from-[#ebeaff]/95 via-[#f5ecff]/95 to-[#fdeaf3]/95 text-[#251e45]'
+                            : 'border-white/10 bg-[#09090d]/95 text-[#f5f3fa]'
+                    }`}
+                >
+                    <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+                        <div className="flex items-center gap-2.5">
+                            <div className="flex h-10 items-center justify-center rounded-xl bg-white px-2 py-1 shadow-sm">
+                                <img
+                                    src="/images/Cloud%209%20Logo.png"
+                                    alt="Cloud 9 Logo"
+                                    className="h-7 w-auto object-contain"
+                                />
+                            </div>
+                            <div>
+                                <b className="block text-sm font-bold">Admin Hub</b>
+                                <small className="block text-[11px] opacity-65">
+                                    Cloud 9 · 2028
+                                </small>
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen(false)}
+                            aria-label="Close menu"
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                                isLight
+                                    ? 'border-slate-200 bg-white text-slate-600'
+                                    : 'border-white/15 bg-white/10 text-white'
+                            }`}
+                        >
+                            ✕
+                        </button>
+                    </div>
+
+                    <div className="space-y-1">
+                        {ADMIN_NAV_ITEMS.map((item) => {
+                            const isActive = active === item.id;
+                            return (
+                                <Link
+                                    key={item.id}
+                                    href={route(item.routeName)}
+                                    onClick={() => {
+                                        if (onSelect) onSelect(item.id);
+                                        setMobileMenuOpen(false);
+                                    }}
+                                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] transition ${
+                                        isActive
+                                            ? isLight
+                                                ? 'bg-white font-bold text-[#4c1d95] shadow-sm'
+                                                : 'bg-[#f2bd48]/[0.16] font-bold text-white'
+                                            : isLight
+                                              ? 'font-medium text-[#4a4468] hover:bg-white/70'
+                                              : 'font-medium text-[#dee6ff]/75 hover:bg-white/[0.08] hover:text-white'
+                                    }`}
+                                >
+                                    {item.icon}
+                                    <span>{item.label}</span>
+                                </Link>
+                            );
+                        })}
+
+                        <Link
+                            href={route('admin.logout')}
+                            method="post"
+                            as="button"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition ${
+                                isLight
+                                    ? 'text-rose-600 hover:bg-rose-50'
+                                    : 'text-rose-300 hover:bg-rose-500/15'
+                            }`}
+                        >
+                            <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" y1="12" x2="9" y2="12" />
+                            </svg>
+                            <span>Log Out</span>
+                        </Link>
+                    </div>
+
+                    <div className="flex-1" />
+
+                    <div
+                        className={`mt-4 flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 ${
+                            isLight
+                                ? 'border-indigo-100 bg-white/80 text-slate-700'
+                                : 'border-white/10 bg-white/[0.06] text-[#eef2ff]'
+                        }`}
+                    >
+                        <span className="text-[13px] font-medium">
+                            {isLight ? 'Light Mode' : 'Dark Mode'}
+                        </span>
+                        <ThemeToggle isLight={isLight} onToggle={toggleTheme} />
+                    </div>
+
+                    <Link
+                        href={route('home')}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`mt-3 block rounded-2xl border p-3 text-center text-xs font-bold transition ${
+                            isLight
+                                ? 'border-indigo-100 bg-white/80 text-teal-700 hover:bg-white'
+                                : 'border-white/10 bg-white/[0.04] text-[#2dd4bf] hover:bg-white/[0.08]'
+                        }`}
+                    >
+                        View Public Portal →
+                    </Link>
+                </nav>
             </div>
         </div>
     );
