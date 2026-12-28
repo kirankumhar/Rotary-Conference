@@ -1,6 +1,6 @@
 import AdminHubLayout from '@/Layouts/AdminHubLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const AVATAR_COLORS = [
     'from-[#6c4ed9] to-[#49328a]',
@@ -56,6 +56,56 @@ export default function Dashboard({
     );
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [notifOpen, setNotifOpen] = useState(false);
+    const [notifRead, setNotifRead] = useState(false);
+    const notifRef = useRef(null);
+
+    const notifications = useMemo(() => {
+        const regItems = recentDelegates.slice(0, 4).map((d) => ({
+            id: `reg-${d.id}`,
+            type: 'registration',
+            title: `${d.name} registered`,
+            subtitle: `${d.country} • ${d.joined_at}`,
+            badge: d.payment_status === 'paid' ? 'Paid' : d.final_submitted ? 'Final' : 'Pending',
+            href: d.registration_id
+                ? route('admin.registrations.show', d.registration_id)
+                : route('admin.registrations.index'),
+        }));
+
+        const dlItems = recentDownloads.slice(0, 3).map((dl) => ({
+            id: `dl-${dl.id}`,
+            type: 'download',
+            title: `${dl.user_name} downloaded PDF`,
+            subtitle: `${dl.registration_code} • ${dl.downloaded_at}`,
+            badge: 'PDF',
+            href: dl.registration_id
+                ? route('admin.registrations.show', dl.registration_id)
+                : route('admin.registrations.index'),
+        }));
+
+        return [...regItems, ...dlItems].slice(0, 6);
+    }, [recentDelegates, recentDownloads]);
+
+    useEffect(() => {
+        if (!notifOpen) return;
+
+        const handleOutside = (e) => {
+            if (notifRef.current && !notifRef.current.contains(e.target)) {
+                setNotifOpen(false);
+            }
+        };
+        const handleEsc = (e) => {
+            if (e.key === 'Escape') setNotifOpen(false);
+        };
+
+        document.addEventListener('mousedown', handleOutside);
+        document.addEventListener('keydown', handleEsc);
+
+        return () => {
+            document.removeEventListener('mousedown', handleOutside);
+            document.removeEventListener('keydown', handleEsc);
+        };
+    }, [notifOpen]);
 
     const pendingCount = Math.max(
         0,
@@ -762,34 +812,116 @@ export default function Dashboard({
                     <div>
                         {/* Top Icon Bar */}
                         <div className="flex items-center justify-end gap-2.5">
-                            <button
-                                type="button"
-                                aria-label="Messages"
-                                className={`flex h-9 w-9 items-center justify-center rounded-xl shadow-sm transition ${
-                                    isLight
-                                        ? 'bg-white text-[#6b628c] hover:text-[#49328a]'
-                                        : 'border border-white/10 bg-white/[0.06] text-[#c4c0d8] hover:bg-white/10 hover:text-white'
-                                }`}
-                            >
-                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                                </svg>
-                            </button>
-                            <button
-                                type="button"
-                                aria-label="Notifications"
-                                className={`relative flex h-9 w-9 items-center justify-center rounded-xl shadow-sm transition ${
-                                    isLight
-                                        ? 'bg-white text-[#6b628c] hover:text-[#49328a]'
-                                        : 'border border-white/10 bg-white/[0.06] text-[#c4c0d8] hover:bg-white/10 hover:text-white'
-                                }`}
-                            >
-                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                                </svg>
-                                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#e05d73]" />
-                            </button>
+                            <div ref={notifRef} className="relative">
+                                <button
+                                    type="button"
+                                    aria-label="Notifications"
+                                    aria-expanded={notifOpen}
+                                    onClick={() => {
+                                        setNotifOpen((prev) => !prev);
+                                        setNotifRead(true);
+                                    }}
+                                    className={`relative flex h-9 w-9 items-center justify-center rounded-xl shadow-sm transition ${
+                                        isLight
+                                            ? 'bg-white text-[#6b628c] hover:text-[#49328a]'
+                                            : 'border border-white/10 bg-white/[0.06] text-[#c4c0d8] hover:bg-white/10 hover:text-white'
+                                    }`}
+                                >
+                                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                    </svg>
+                                    {!notifRead && notifications.length > 0 && (
+                                        <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#e05d73]" />
+                                    )}
+                                </button>
+
+                                {notifOpen && (
+                                    <div
+                                        role="menu"
+                                        aria-label="Admin notifications"
+                                        className={`absolute right-0 top-11 z-50 w-72 overflow-hidden rounded-2xl border p-2 shadow-2xl sm:w-80 ${
+                                            isLight
+                                                ? 'border-[#e4dcf7] bg-white text-[#251c42]'
+                                                : 'border-white/15 bg-[#13131b] text-white'
+                                        }`}
+                                    >
+                                        <div
+                                            className={`flex items-center justify-between border-b px-2.5 py-2 ${
+                                                isLight ? 'border-slate-100' : 'border-white/10'
+                                            }`}
+                                        >
+                                            <span className="text-xs font-bold">
+                                                Notifications ({notifications.length})
+                                            </span>
+                                            <Link
+                                                href={route('admin.registrations.index')}
+                                                onClick={() => setNotifOpen(false)}
+                                                className={`text-[11px] font-semibold hover:underline ${
+                                                    isLight ? 'text-[#49328a]' : 'text-[#d8b4fe]'
+                                                }`}
+                                            >
+                                                View all
+                                            </Link>
+                                        </div>
+
+                                        <div className="mt-1 max-h-72 space-y-1 overflow-y-auto">
+                                            {notifications.length === 0 ? (
+                                                <p
+                                                    className={`px-3 py-6 text-center text-xs ${
+                                                        isLight ? 'text-slate-500' : 'text-[#c4c0d8]/65'
+                                                    }`}
+                                                >
+                                                    No new notifications.
+                                                </p>
+                                            ) : (
+                                                notifications.map((item) => (
+                                                    <Link
+                                                        key={item.id}
+                                                        href={item.href}
+                                                        onClick={() => setNotifOpen(false)}
+                                                        className={`flex items-start justify-between gap-2.5 rounded-xl px-2.5 py-2 transition ${
+                                                            isLight
+                                                                ? 'hover:bg-[#f6f3fc]'
+                                                                : 'hover:bg-white/[0.06]'
+                                                        }`}
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <p className="truncate text-xs font-semibold">
+                                                                {item.title}
+                                                            </p>
+                                                            <p
+                                                                className={`mt-0.5 truncate text-[11px] ${
+                                                                    isLight ? 'text-[#8f88a8]' : 'text-[#c4c0d8]/65'
+                                                                }`}
+                                                            >
+                                                                {item.subtitle}
+                                                            </p>
+                                                        </div>
+                                                        <span
+                                                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                                                item.badge === 'Paid'
+                                                                    ? isLight
+                                                                        ? 'bg-emerald-50 text-emerald-700'
+                                                                        : 'bg-emerald-500/20 text-emerald-300'
+                                                                    : item.badge === 'PDF'
+                                                                      ? isLight
+                                                                          ? 'bg-indigo-50 text-indigo-700'
+                                                                          : 'bg-indigo-500/20 text-indigo-300'
+                                                                      : isLight
+                                                                        ? 'bg-amber-50 text-amber-700'
+                                                                        : 'bg-amber-500/20 text-amber-300'
+                                                            }`}
+                                                        >
+                                                            {item.badge}
+                                                        </span>
+                                                    </Link>
+                                                ))
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
                             <div
                                 title={auth?.admin?.email}
                                 className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#f09d51] to-[#e05d73] text-xs font-bold text-white shadow-sm"
