@@ -1,7 +1,7 @@
 import TechnologyPartner from '@/Components/TechnologyPartner';
 import ThemeToggle from '@/Components/ThemeToggle';
 import { Link, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 function getInitials(name = 'A') {
     return (
@@ -94,6 +94,35 @@ export default function AdminHubLayout({
     });
 
     const isLight = theme === 'light';
+    const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+    const profileMenuRef = useRef(null);
+
+    useEffect(() => {
+        if (!profileMenuOpen) return;
+
+        const handlePointerDown = (event) => {
+            if (
+                profileMenuRef.current &&
+                !profileMenuRef.current.contains(event.target)
+            ) {
+                setProfileMenuOpen(false);
+            }
+        };
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setProfileMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('mousedown', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [profileMenuOpen]);
 
     const toggleTheme = () => {
         setTheme((prev) => {
@@ -280,7 +309,7 @@ export default function AdminHubLayout({
                 <main className="grid min-w-0 content-start gap-4">
                     {/* Top Bar */}
                     <header
-                        className={`flex flex-wrap items-center gap-3 rounded-[20px] border px-5 py-3.5 backdrop-blur-xl transition-colors print:hidden ${
+                        className={`relative z-40 flex flex-wrap items-center gap-3 rounded-[20px] border px-5 py-3.5 backdrop-blur-xl transition-colors print:hidden ${
                             isLight
                                 ? 'border-white/90 bg-white/75 shadow-[0_10px_32px_rgba(124,58,237,0.08)]'
                                 : 'border-white/[0.08] bg-[#0c0c12]/90 shadow-[0_8px_32px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]'
@@ -310,11 +339,127 @@ export default function AdminHubLayout({
                         {/* Dark / Light Mode Toggle */}
                         <ThemeToggle isLight={isLight} onToggle={toggleTheme} />
 
-                        <div
-                            title={admin?.name || 'Admin'}
-                            className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2dd4bf] to-[#3b82f6] text-sm font-bold text-[#081230] ring-2 ring-white/20"
-                        >
-                            {getInitials(admin?.name)}
+                        <div ref={profileMenuRef} className="relative">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setProfileMenuOpen((open) => !open)
+                                }
+                                aria-expanded={profileMenuOpen}
+                                aria-haspopup="menu"
+                                aria-label="Open admin account menu"
+                                title={admin?.name || 'Admin'}
+                                className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2dd4bf] to-[#3b82f6] text-sm font-bold text-[#081230] ring-2 transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 ${
+                                    isLight
+                                        ? 'ring-indigo-200/80'
+                                        : 'ring-white/25'
+                                }`}
+                            >
+                                {getInitials(admin?.name)}
+                            </button>
+
+                            {profileMenuOpen && (
+                                <div
+                                    role="menu"
+                                    aria-label="Admin account menu"
+                                    className={`absolute right-0 top-12 z-50 w-64 origin-top-right overflow-hidden rounded-2xl border p-1.5 backdrop-blur-2xl transition ${
+                                        isLight
+                                            ? 'border-purple-100/90 bg-white/95 text-[#251e45] shadow-[0_18px_48px_rgba(76,29,149,0.16)]'
+                                            : 'border-white/15 bg-[#101016]/95 text-white shadow-[0_18px_48px_rgba(0,0,0,0.8)]'
+                                    }`}
+                                >
+                                    <div
+                                        className={`mb-1 flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 ${
+                                            isLight
+                                                ? 'bg-[#f6f3ff]'
+                                                : 'bg-white/[0.06]'
+                                        }`}
+                                    >
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2dd4bf] to-[#3b82f6] text-xs font-bold text-[#081230]">
+                                            {getInitials(admin?.name)}
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-xs font-bold">
+                                                {admin?.name || 'Admin'}
+                                            </p>
+                                            <p
+                                                className={`truncate text-[11px] ${
+                                                    isLight
+                                                        ? 'text-[#6c648f]'
+                                                        : 'text-[#c4c0d8]/65'
+                                                }`}
+                                            >
+                                                {admin?.email ||
+                                                    (admin?.role === 'sub_admin'
+                                                        ? 'Sub Admin'
+                                                        : 'Administrator')}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <Link
+                                        href={route('admin.dashboard')}
+                                        role="menuitem"
+                                        onClick={() => setProfileMenuOpen(false)}
+                                        className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
+                                            isLight
+                                                ? 'text-[#3c3558] hover:bg-[#f4f0ff] hover:text-[#4c1d95]'
+                                                : 'text-[#e8e6f0]/85 hover:bg-white/[0.07] hover:text-white'
+                                        }`}
+                                    >
+                                        <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                            <circle cx="12" cy="7" r="4" />
+                                        </svg>
+                                        <span>Profile</span>
+                                    </Link>
+
+                                    <Link
+                                        href={route('admin.pricing.index')}
+                                        role="menuitem"
+                                        onClick={() => setProfileMenuOpen(false)}
+                                        className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
+                                            isLight
+                                                ? 'text-[#3c3558] hover:bg-[#f4f0ff] hover:text-[#4c1d95]'
+                                                : 'text-[#e8e6f0]/85 hover:bg-white/[0.07] hover:text-white'
+                                        }`}
+                                    >
+                                        <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                            <circle cx="12" cy="12" r="3" />
+                                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                                        </svg>
+                                        <span>Settings</span>
+                                    </Link>
+
+                                    <div
+                                        className={`my-1 border-t ${
+                                            isLight
+                                                ? 'border-slate-100'
+                                                : 'border-white/10'
+                                        }`}
+                                    />
+
+                                    <Link
+                                        href={route('admin.logout')}
+                                        method="post"
+                                        as="button"
+                                        role="menuitem"
+                                        onClick={() => setProfileMenuOpen(false)}
+                                        className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition ${
+                                            isLight
+                                                ? 'text-rose-600 hover:bg-rose-50'
+                                                : 'text-rose-300 hover:bg-rose-500/15'
+                                        }`}
+                                    >
+                                        <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                            <polyline points="16 17 21 12 16 7" />
+                                            <line x1="21" y1="12" x2="9" y2="12" />
+                                        </svg>
+                                        <span>Log Out</span>
+                                    </Link>
+                                </div>
+                            )}
                         </div>
                     </header>
 
