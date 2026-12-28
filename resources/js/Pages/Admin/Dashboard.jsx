@@ -943,9 +943,19 @@ export default function Dashboard({
                                 <Link
                                     href={route('admin.registrations.index')}
                                     aria-label="View all registrations"
-                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs text-white transition hover:bg-white/30"
+                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
                                 >
-                                    ↘
+                                    <svg
+                                        className="h-3.5 w-3.5"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M7 7l10 10M17 7v10H7" />
+                                    </svg>
                                 </Link>
                             </div>
                         </div>
