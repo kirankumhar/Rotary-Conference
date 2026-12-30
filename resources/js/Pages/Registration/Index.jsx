@@ -23,7 +23,7 @@ export default function RegistrationIndex({
 }) {
     const { auth } = usePage().props;
     const user = auth.user;
-    const isFinalSubmitted = registration.final_submitted_at !== null;
+    const isFinalSubmitted = Boolean(registration?.final_submitted_at);
 
     const goToStep = (step) => {
         if (step > registration.current_step) return;
