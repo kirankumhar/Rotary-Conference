@@ -29,38 +29,120 @@ class NttAtomService
      */
     public function initiate(Registration $registration, User $user, string $returnUrl, string $ip): array
     {
-        $registration->recalculateTotal();
-        $registration->refresh();
-
-        $amount = round((float) $registration->total_amount, 2);
-        if ($amount <= 0) {
-            throw new RuntimeException('Total payable amount must be greater than zero.');
-        }
-
+        $isProduction = app()->environment('production') || config('services.ntt_atom.mode') === 'production';
         $mid = (string) config('services.ntt_atom.mid');
         $password = (string) config('services.ntt_atom.password');
         $requestKey = (string) config('services.ntt_atom.request_key');
         $responseKey = (string) config('services.ntt_atom.response_key');
         $authUrl = (string) config('services.ntt_atom.auth_url');
         $checkoutJs = (string) config('services.ntt_atom.checkout_js');
-        $useSimulator = $password === '' && (bool) config('services.ntt_atom.simulator', true);
+        $useSimulator = ! $isProduction && $password === '' && (bool) config('services.ntt_atom.simulator', false);
 
-        $merchantTxnId = 'C9-'.$registration->id.'-'.now()->format('YmdHis').'-'.strtoupper(Str::random(4));
-        $txnDate = now()->format('Y-m-d H:i:s');
+        if ($password === '' && ! $useSimulator) {
+            throw new RuntimeException('NTT ATOM payment gateway credentials are not configured.');
+        }
 
-        $payment = Payment::create([
-            'registration_id' => $registration->id,
-            'merchant_txn_id' => $merchantTxnId,
-            'gateway_name' => 'NTT_ATOM',
-            'currency' => 'INR',
-            'amount' => $amount,
-            'method' => 'ntt_atom',
-            'status' => 'initiated',
-            'initiated_at' => now(),
-        ]);
+        $prepared = DB::transaction(function () use ($registration, $useSimulator) {
+            $lockedRegistration = Registration::whereKey($registration->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedRegistration->payment_status === 'paid') {
+                throw new RuntimeException('This registration has already been paid.');
+            }
+
+            $lockedRegistration->recalculateTotal();
+            $lockedRegistration->refresh();
+            $amount = round((float) $lockedRegistration->total_amount, 2);
+
+            if ($amount <= 0) {
+                throw new RuntimeException('Total payable amount must be greater than zero.');
+            }
+
+            $existingPayment = Payment::where('registration_id', $lockedRegistration->id)
+                ->whereIn('status', ['initiated', 'pending'])
+                ->whereNotNull('merchant_txn_id')
+                ->latest('id')
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingPayment) {
+                $existingAmount = round((float) $existingPayment->amount, 2);
+                if (
+                    $existingPayment->status === 'pending'
+                    && $existingPayment->atom_token_id
+                    && abs($existingAmount - $amount) < 0.01
+                ) {
+                    return [
+                        'payment' => $existingPayment,
+                        'amount' => $amount,
+                        'reused' => true,
+                    ];
+                }
+
+                throw new RuntimeException('A payment attempt is already in progress. Please verify its status before starting another payment.');
+            }
+
+            $merchantTxnId = 'C9-'.$lockedRegistration->id.'-'.now()->format('YmdHis').'-'.strtoupper(Str::random(4));
+
+            return [
+                'payment' => Payment::create([
+                    'registration_id' => $lockedRegistration->id,
+                    'merchant_txn_id' => $merchantTxnId,
+                    'gateway_name' => 'NTT_ATOM',
+                    'currency' => 'INR',
+                    'amount' => $amount,
+                    'method' => 'ntt_atom',
+                    'payment_mode' => $useSimulator ? 'simulator' : null,
+                    'status' => 'initiated',
+                    'initiated_at' => now(),
+                ]),
+                'amount' => $amount,
+                'reused' => false,
+            ];
+        });
+
+        $payment = $prepared['payment'];
+        $amount = $prepared['amount'];
+        $registration->refresh();
 
         $custEmail = $user->email ?: 'delegate@rotarycloud9.in';
         $custMobile = $registration->whatsapp ?: ($user->phone ?: '9999999999');
+
+        if ($prepared['reused']) {
+            $isSimulatorPayment = $payment->payment_mode === 'simulator'
+                || Str::startsWith((string) $payment->atom_token_id, 'SIM-ATOM-');
+
+            if ($isSimulatorPayment && ! $useSimulator) {
+                throw new RuntimeException('A simulator payment attempt is still pending. Verify or resolve it before switching payment modes.');
+            }
+
+            $payload = [
+                'paymentId' => $payment->id,
+                'merchantTxnId' => $payment->merchant_txn_id,
+                'atomTokenId' => (string) $payment->atom_token_id,
+                'merchId' => $mid,
+                'custEmail' => $custEmail,
+                'custMobile' => preg_replace('/\D+/', '', (string) $custMobile) ?: '9999999999',
+                'returnUrl' => $returnUrl,
+                'amount' => number_format($amount, 2, '.', ''),
+                'reused' => true,
+            ];
+
+            if ($isSimulatorPayment) {
+                return ['mode' => 'simulator', ...$payload];
+            }
+
+            return [
+                'mode' => 'atom',
+                ...$payload,
+                'checkoutJs' => $checkoutJs,
+                'atomEnv' => config('services.ntt_atom.mode') === 'production' ? 'prod' : 'uat',
+            ];
+        }
+
+        $merchantTxnId = (string) $payment->merchant_txn_id;
+        $txnDate = now()->format('Y-m-d H:i:s');
 
         $sanitizedPayload = [
             'payInstrument' => [
@@ -129,12 +211,30 @@ class NttAtomService
 
         $encData = $this->aes->encrypt((string) json_encode($actualPayload), $requestKey);
 
-        $response = Http::asForm()
-            ->timeout(20)
-            ->post($authUrl, [
-                'encData' => $encData,
-                'merchId' => $mid,
+        try {
+            $response = Http::asForm()
+                ->timeout(20)
+                ->post($authUrl, [
+                    'encData' => $encData,
+                    'merchId' => $mid,
+                ]);
+        } catch (Throwable $e) {
+            $payment->update([
+                'status' => 'failed',
+                'gateway_response_code' => 'AUTH_FAILED',
+                'gateway_response_message' => $e->getMessage(),
             ]);
+
+            PaymentLog::create([
+                'payment_id' => $payment->id,
+                'event_type' => 'token_response',
+                'ip_address' => $ip,
+                'processed' => false,
+                'error_message' => $e->getMessage(),
+            ]);
+
+            throw $e;
+        }
 
         $body = $response->body();
         parse_str($body, $parsedQuery);
@@ -367,19 +467,48 @@ class NttAtomService
         $regCode = $registration->registration_code
             ?? 'RC-2028-'.str_pad((string) $registration->id, 4, '0', STR_PAD_LEFT);
 
+        $paidAmount = round((float) $payment->amount, 2);
+        $expectedAmount = round((float) $registration->total_amount, 2);
+        $hasAmountMismatch = abs($paidAmount - $expectedAmount) > 0.01;
+
+        if ($hasAmountMismatch) {
+            Log::error('NTT ATOM payment amount mismatch detected', [
+                'payment_id' => $payment->id,
+                'registration_id' => $registration->id,
+                'paid_amount' => $paidAmount,
+                'expected_amount' => $expectedAmount,
+            ]);
+
+            PaymentLog::create([
+                'payment_id' => $payment->id,
+                'event_type' => 'amount_mismatch',
+                'response_payload' => json_encode([
+                    'paid_amount' => $paidAmount,
+                    'expected_amount' => $expectedAmount,
+                ]),
+                'http_status' => 200,
+                'processed' => false,
+                'error_message' => "Amount mismatch: paid {$paidAmount}, expected {$expectedAmount}",
+            ]);
+        }
+
         $registration->update([
             'registration_code' => $regCode,
             'currency' => 'INR',
             'payment_option' => 'pay_now',
             'payment_status' => 'paid',
-            'status' => 'confirmed',
+            'status' => $hasAmountMismatch ? 'review_required' : 'confirmed',
             'confirmed_at' => $registration->confirmed_at ?? $now,
             'final_submitted_at' => $registration->final_submitted_at ?? $now,
             'current_step' => max((int) $registration->current_step, 5),
         ]);
 
         $registrationId = $registration->id;
-        DB::afterCommit(function () use ($registrationId) {
+        DB::afterCommit(function () use ($registrationId, $hasAmountMismatch) {
+            if ($hasAmountMismatch) {
+                return;
+            }
+
             try {
                 $reg = Registration::with(['user', 'guests', 'sessions'])->find($registrationId);
                 if (! $reg) {
@@ -520,10 +649,15 @@ class NttAtomService
                 $this->markPaymentSucceeded($locked, $atomTxnId, $mode, $bankRef, $statusCode, $statusMsg ?: 'Verified via status API');
             });
 
+            $requiresReview = Registration::whereKey($payment->registration_id)
+                ->value('status') === 'review_required';
+
             return [
                 'status' => 'success',
                 'code' => $statusCode,
-                'message' => 'Payment verified as PAID! Your registration is confirmed.',
+                'message' => $requiresReview
+                    ? 'Payment was received, but the registration amount needs manual review. Please contact support; do not retry payment.'
+                    : 'Payment verified as PAID! Your registration is confirmed.',
                 'changed' => true,
             ];
         }

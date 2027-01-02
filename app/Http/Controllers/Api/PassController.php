@@ -22,7 +22,11 @@ class PassController extends Controller
     {
         $registration = $request->user()->registration;
 
-        if (! $registration || $registration->payment_status !== 'paid') {
+        if (
+            ! $registration
+            || $registration->payment_status !== 'paid'
+            || $registration->status === 'review_required'
+        ) {
             return response()->json([
                 'success' => true,
                 'eligible' => false,
@@ -56,6 +60,17 @@ class PassController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'You do not have permission to view this pass.',
+            ], 403);
+        }
+
+        if (
+            $pass->registration?->payment_status !== 'paid'
+            || $pass->registration?->status === 'review_required'
+            || $pass->isRevoked()
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This pass is not active.',
             ], 403);
         }
 
