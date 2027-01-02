@@ -95,6 +95,7 @@ Route::middleware(['auth', 'verified'])->prefix('registration')->name('registrat
 
 Route::middleware(['auth', 'verified'])->prefix('payments/ntt-atom')->name('ntt-atom.')->group(function () {
     Route::post('/initiate', [NttAtomPaymentController::class, 'initiate'])->name('initiate');
+    Route::post('/verify', [NttAtomPaymentController::class, 'verifyStatus'])->name('verify');
     Route::post('/simulate', [NttAtomPaymentController::class, 'simulate'])->name('simulate');
 });
 
@@ -185,6 +186,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
         Route::get('/registrations/{registration}', [AdminRegistrationController::class, 'show'])->name('registrations.show');
+        Route::post('/registrations/{registration}/verify-payment', [AdminRegistrationController::class, 'verifyPayment'])->name('registrations.verify-payment');
 
         Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
         Route::post('/pricing/tiers', [AdminPricingController::class, 'storeTier'])->name('pricing.tiers.store');

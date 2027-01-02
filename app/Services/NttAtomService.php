@@ -382,7 +382,19 @@ class NttAtomService
         DB::afterCommit(function () use ($registrationId) {
             try {
                 $reg = Registration::with(['user', 'guests', 'sessions'])->find($registrationId);
-                if ($reg && $reg->user?->email) {
+                if (! $reg) {
+                    return;
+                }
+
+                try {
+                    app(PassService::class)->issueForRegistration($reg);
+                } catch (Throwable $e) {
+                    Log::warning('Failed to auto-issue passes: '.$e->getMessage(), [
+                        'registration_id' => $registrationId,
+                    ]);
+                }
+
+                if ($reg->user?->email) {
                     Mail::to($reg->user->email)->send(new RegistrationFinalSubmittedMail($reg));
                 }
             } catch (Throwable $e) {
@@ -391,5 +403,152 @@ class NttAtomService
                 ]);
             }
         });
+    }
+
+    /**
+     * Query NTT ATOM Transaction Status API for a pending/initiated payment.
+     * Prevents stuck "pending" registrations when a user closes their browser after paying.
+     *
+     * @return array{status: string, code: string, message: string, changed: bool}
+     */
+    public function verifyTransactionStatus(Payment $payment): array
+    {
+        if ($payment->status === 'success') {
+            return [
+                'status' => 'success',
+                'code' => (string) ($payment->gateway_response_code ?: 'OTS0000'),
+                'message' => 'Payment is already verified as paid.',
+                'changed' => false,
+            ];
+        }
+
+        $mid = (string) config('services.ntt_atom.mid');
+        $password = (string) config('services.ntt_atom.password');
+        $requestKey = (string) config('services.ntt_atom.request_key');
+        $responseKey = (string) config('services.ntt_atom.response_key');
+
+        $statusUrl = trim((string) config('services.ntt_atom.status_url'));
+        if ($statusUrl === '') {
+            $authUrl = (string) config('services.ntt_atom.auth_url');
+            $statusUrl = str_contains($authUrl, '/ots/aipay/auth')
+                ? str_replace('/ots/aipay/auth', '/ots/payment/status', $authUrl)
+                : 'https://payment1.atomtech.in/ots/payment/status';
+        }
+
+        if ($password === '' || ! $payment->merchant_txn_id) {
+            return [
+                'status' => (string) $payment->status,
+                'code' => 'SKIPPED',
+                'message' => 'Live credentials or merchant transaction ID missing.',
+                'changed' => false,
+            ];
+        }
+
+        $txnDate = ($payment->created_at ?? now())->timezone('Asia/Kolkata')->format('Y-m-d');
+        $payload = [
+            'payInstrument' => [
+                'headDetails' => [
+                    'api' => 'TXNVERIFICATION',
+                    'source' => 'OTS',
+                ],
+                'merchDetails' => [
+                    'merchId' => $mid,
+                    'password' => $password,
+                    'merchTxnId' => (string) $payment->merchant_txn_id,
+                    'merchTxnDate' => $txnDate,
+                ],
+                'payDetails' => [
+                    'amount' => number_format((float) $payment->amount, 2, '.', ''),
+                    'txnCurrency' => (string) ($payment->currency ?: 'INR'),
+                ],
+            ],
+        ];
+
+        $encData = $this->aes->encrypt((string) json_encode($payload), $requestKey);
+
+        $response = Http::asForm()
+            ->timeout(20)
+            ->post($statusUrl, [
+                'encData' => $encData,
+                'merchId' => $mid,
+            ]);
+
+        $body = $response->body();
+        parse_str($body, $parsedQuery);
+        $rawEncResp = $parsedQuery['encData'] ?? null;
+        $decryptedJson = $rawEncResp ? $this->aes->decrypt((string) $rawEncResp, $responseKey) : $body;
+        $decoded = json_decode($decryptedJson, true);
+
+        $instrument = is_array($decoded)
+            ? ($decoded['payInstrument'][0] ?? $decoded['payInstrument'] ?? $decoded)
+            : [];
+        $statusCode = (string) ($instrument['responseDetails']['statusCode']
+            ?? $instrument['responseDetails']['txnStatusCode']
+            ?? '');
+        $statusMsg = (string) ($instrument['responseDetails']['message']
+            ?? $instrument['responseDetails']['txnDescription']
+            ?? '');
+        $atomTxnId = (string) ($instrument['payDetails']['atomTxnId'] ?? '');
+        $bankRef = (string) ($instrument['payModeSpecificData']['bankDetails']['bankTxnId'] ?? '');
+        $mode = (string) ($instrument['payModeSpecificData']['subChannel'][0] ?? 'ONLINE');
+
+        PaymentLog::create([
+            'payment_id' => $payment->id,
+            'event_type' => 'status_check',
+            'response_payload' => $decryptedJson !== '' ? $decryptedJson : $body,
+            'http_status' => $response->status(),
+            'ip_address' => '127.0.0.1',
+            'processed' => $statusCode !== '',
+            'error_message' => $statusCode === 'OTS0000' ? null : ($statusMsg ?: 'Pending or unknown status'),
+        ]);
+
+        if (! $response->successful() || $statusCode === '') {
+            return [
+                'status' => (string) $payment->status,
+                'code' => 'UNAVAILABLE',
+                'message' => 'Could not verify status with NTT ATOM right now. Please try again shortly.',
+                'changed' => false,
+            ];
+        }
+
+        if ($statusCode === 'OTS0000') {
+            DB::transaction(function () use ($payment, $atomTxnId, $mode, $bankRef, $statusCode, $statusMsg) {
+                $locked = Payment::with('registration')->lockForUpdate()->find($payment->id);
+                if (! $locked || $locked->status === 'success') {
+                    return;
+                }
+                $this->markPaymentSucceeded($locked, $atomTxnId, $mode, $bankRef, $statusCode, $statusMsg ?: 'Verified via status API');
+            });
+
+            return [
+                'status' => 'success',
+                'code' => $statusCode,
+                'message' => 'Payment verified as PAID! Your registration is confirmed.',
+                'changed' => true,
+            ];
+        }
+
+        if (in_array($statusCode, ['OTS0002', 'OTS0551', 'OTS0600'], true)) {
+            $newStatus = $statusCode === 'OTS0002' ? 'cancelled' : 'failed';
+            $payment->update([
+                'gateway_response_code' => $statusCode,
+                'gateway_response_message' => $statusMsg ?: 'Payment '.$newStatus,
+                'status' => $newStatus,
+            ]);
+
+            return [
+                'status' => $newStatus,
+                'code' => $statusCode,
+                'message' => $statusMsg ?: 'Payment was '.$newStatus.'.',
+                'changed' => true,
+            ];
+        }
+
+        return [
+            'status' => (string) $payment->status,
+            'code' => $statusCode,
+            'message' => $statusMsg ?: 'Payment is still pending confirmation.',
+            'changed' => false,
+        ];
     }
 }

@@ -115,4 +115,49 @@ class NttAtomPaymentController extends Controller
                     : 'Test payment marked as failed. You can retry anytime.',
             );
     }
+
+    /**
+     * Allow a delegate to manually re-check their latest pending NTT ATOM payment status.
+     */
+    public function verifyStatus(Request $request): JsonResponse
+    {
+        $registration = $request->user()->registration;
+
+        if (! $registration) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Registration not found.',
+            ], 404);
+        }
+
+        if ($registration->payment_status === 'paid') {
+            return response()->json([
+                'success' => true,
+                'status' => 'success',
+                'message' => 'Your registration is already paid and confirmed.',
+                'changed' => false,
+            ]);
+        }
+
+        $payment = Payment::where('registration_id', $registration->id)
+            ->whereNotNull('merchant_txn_id')
+            ->latest('id')
+            ->first();
+
+        if (! $payment) {
+            return response()->json([
+                'success' => false,
+                'status' => 'none',
+                'message' => 'No payment attempt found to verify.',
+                'changed' => false,
+            ], 404);
+        }
+
+        $result = $this->atomService->verifyTransactionStatus($payment);
+
+        return response()->json([
+            'success' => $result['status'] === 'success',
+            ...$result,
+        ]);
+    }
 }
