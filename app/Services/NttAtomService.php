@@ -78,7 +78,7 @@ class NttAtomService
                 ],
                 'payDetails' => [
                     'amount' => number_format($amount, 2, '.', ''),
-                    'product' => 'NSE',
+                    'product' => (string) config('services.ntt_atom.product', 'NSE'),
                     'custAccNo' => '213232323',
                     'txnCurrency' => 'INR',
                 ],
