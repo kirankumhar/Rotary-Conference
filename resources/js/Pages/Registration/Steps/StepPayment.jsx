@@ -341,48 +341,6 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
                 </>
             )}
 
-            {/* Payment Attempts Audit List */}
-            {payments.length > 0 && (
-                <div className="pt-2">
-                    <h3 className={`mb-2 text-xs font-bold uppercase tracking-wider ${isLight ? 'text-[#6b6f93]' : 'text-[#a4abd0]'}`}>
-                        Payment Attempts
-                    </h3>
-                    <div className="space-y-2">
-                        {payments.map((p) => (
-                            <div
-                                key={p.id}
-                                className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
-                                    isLight
-                                        ? 'border-slate-200 bg-slate-50/80 text-slate-700'
-                                        : 'border-white/15 bg-white/[0.04] text-[#eef2ff]'
-                                }`}
-                            >
-                                <div>
-                                    <b className="block">{p.merchant_txn_id || `TXN #${p.id}`}</b>
-                                    <span className="opacity-75">
-                                        {p.gateway_txn_id ? `Gateway ID: ${p.gateway_txn_id}` : p.gateway_response_message || 'Initiated'}
-                                    </span>
-                                </div>
-                                <div className="text-right">
-                                    <b className="block">{formatInrAmount(p.amount)}</b>
-                                    <span
-                                        className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                                            p.status === 'success' || p.status === 'paid'
-                                                ? 'bg-emerald-100 text-emerald-700'
-                                                : p.status === 'failed' || p.status === 'cancelled'
-                                                  ? 'bg-rose-100 text-rose-700'
-                                                  : 'bg-fuchsia-100 text-fuchsia-800'
-                                        }`}
-                                    >
-                                        {p.status}
-                                    </span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
             {/* UAT Simulator Modal (when NTT_ATOM_PASSWORD is not configured yet) */}
             {simData && (
                 <div
