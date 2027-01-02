@@ -268,4 +268,30 @@ class NttAtomSecurityTest extends TestCase
             'event_type' => 'amount_mismatch',
         ]);
     }
+
+    public function test_registration_code_is_not_generated_for_pay_later_unpaid_registration(): void
+    {
+        $user = User::factory()->create();
+        $registration = Registration::create([
+            'user_id' => $user->id,
+            'registration_type' => 'rotarian',
+            'registration_charge' => 12000,
+            'total_amount' => 12000,
+            'registration_code' => null,
+            'accepted_policies_at' => now(),
+            'payment_status' => 'unpaid',
+            'status' => 'draft',
+            'current_step' => 5,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('registration.payment'), [
+                'payment_option' => 'pay_later',
+                'currency' => 'INR',
+            ])->assertRedirect();
+
+        $registration->refresh();
+        $this->assertSame('pending', $registration->payment_status);
+        $this->assertNull($registration->registration_code);
+    }
 }
