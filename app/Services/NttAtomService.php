@@ -146,18 +146,36 @@ class NttAtomService
         $respCode = $respDetails['statusCode'] ?? $respDetails['txnStatusCode'] ?? null;
         $respMessage = $respDetails['message'] ?? $respDetails['txnDescription'] ?? null;
 
+        $atomTokenId = $decoded['atomTokenId'] ?? null;
+        $isEmptyBody = trim($body) === '';
+
         PaymentLog::create([
             'payment_id' => $payment->id,
             'event_type' => 'token_response',
-            'response_payload' => $decryptedJson,
+            'response_payload' => $decryptedJson !== '' ? $decryptedJson : $body,
             'http_status' => $response->status(),
             'ip_address' => $ip,
             'processed' => is_array($decoded) && isset($decoded['atomTokenId']),
-            'error_message' => is_array($decoded) ? $respMessage : 'Invalid gateway response',
+            'error_message' => is_array($decoded)
+                ? $respMessage
+                : ($isEmptyBody
+                    ? 'Empty response body from gateway (check MID/password/keys/Product ID/activation)'
+                    : 'Invalid gateway response'),
         ]);
 
-        $atomTokenId = $decoded['atomTokenId'] ?? null;
         if (! $response->successful() || ! $atomTokenId) {
+            \Illuminate\Support\Facades\Log::error('NTT ATOM token init failed', [
+                'payment_id' => $payment->id,
+                'http_status' => $response->status(),
+                'body_length' => strlen($body),
+                'has_enc_data' => $rawEncResp !== null,
+                'request_id' => $response->header('x-amzn-RequestId'),
+                'resp_code' => $respCode,
+                'resp_message' => $respMessage,
+                'product' => config('services.ntt_atom.product'),
+                'auth_url' => $authUrl,
+            ]);
+
             $payment->update([
                 'status' => 'failed',
                 'gateway_response_code' => $respCode ?? 'AUTH_FAILED',
