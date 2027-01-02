@@ -124,7 +124,7 @@ export default function DelegateBadgeCard({ user, registration }) {
                                 <div className="flex flex-col items-center pt-3 text-center">
                                     <div className="flex h-14 items-center justify-center rounded-2xl border-[2px] border-[#0b5ed7] bg-white px-2.5 py-1.5 shadow-sm">
                                         <img
-                                            src="/images/Cloud%209%20Logo.png"
+                                            src="/images/logo-new.jpeg"
                                             alt="Cloud 9 Logo"
                                             className="h-full w-auto object-contain"
                                         />

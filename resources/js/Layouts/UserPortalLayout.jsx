@@ -62,7 +62,7 @@ export default function UserPortalLayout({ activeMenu = 'dashboard', children, r
                         >
                             <div className="flex h-11 shrink-0 items-center justify-center rounded-xl bg-white/95 px-2.5 py-1 shadow-sm">
                                 <img
-                                    src="/images/Cloud%209%20Logo.png"
+                                    src="/images/logo-new.jpeg"
                                     alt="Cloud 9 Logo"
                                     className="h-9 w-auto object-contain"
                                 />

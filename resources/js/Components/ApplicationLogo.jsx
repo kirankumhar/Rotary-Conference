@@ -1,7 +1,7 @@
 export default function ApplicationLogo({ className = '', ...props }) {
     return (
         <img
-            src="/images/Cloud%209%20Logo.png"
+            src="/images/logo-new.jpeg"
             alt="Rotary Conference Logo"
             className={`object-contain ${className}`}
             {...props}

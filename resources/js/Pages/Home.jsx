@@ -365,7 +365,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                 <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                     <div className="flex h-12 shrink-0 items-center justify-center rounded-2xl border border-white/90 bg-white px-2.5 py-1.5 shadow-[0_10px_28px_rgba(124,58,237,0.12)] sm:h-14 sm:px-3">
                         <img
-                            src="/images/Cloud%209%20Logo.png"
+                            src="/images/logo-new.jpeg"
                             alt="Cloud 9 Logo"
                             className="h-9 w-auto object-contain sm:h-11"
                         />
