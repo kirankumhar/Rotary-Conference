@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
+use App\Models\Payment;
 use App\Models\Registration;
+use App\Services\NttAtomService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -95,5 +97,25 @@ class RegistrationController extends Controller
             'registration' => $registration,
             'hotel' => $hotel,
         ]);
+    }
+
+    /**
+     * Re-check the latest pending NTT ATOM payment status for a registration.
+     */
+    public function verifyPayment(Registration $registration, NttAtomService $atomService): \Illuminate\Http\RedirectResponse
+    {
+        $payment = Payment::where('registration_id', $registration->id)
+            ->whereNotNull('merchant_txn_id')
+            ->latest('id')
+            ->first();
+
+        if (! $payment) {
+            return back()->with('warning', 'No NTT ATOM payment attempt found for this registration.');
+        }
+
+        $result = $atomService->verifyTransactionStatus($payment);
+        $flashType = $result['status'] === 'success' ? 'success' : 'info';
+
+        return back()->with($flashType, $result['message']);
     }
 }
