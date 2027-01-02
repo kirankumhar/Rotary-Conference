@@ -23,7 +23,9 @@ class PassController extends Controller
     public function index(Request $request): Response
     {
         $registration = $request->user()->registration;
-        $isPaid = $registration && $registration->payment_status === 'paid';
+        $isPaid = $registration
+            && $registration->payment_status === 'paid'
+            && $registration->status !== 'review_required';
         $passes = [];
 
         if ($isPaid) {
@@ -57,7 +59,11 @@ class PassController extends Controller
             abort(403, 'You do not have permission to download this pass.');
         }
 
-        if ($pass->registration?->payment_status !== 'paid' || $pass->isRevoked()) {
+        if (
+            $pass->registration?->payment_status !== 'paid'
+            || $pass->registration?->status === 'review_required'
+            || $pass->isRevoked()
+        ) {
             abort(403, 'This pass is not active for download.');
         }
 

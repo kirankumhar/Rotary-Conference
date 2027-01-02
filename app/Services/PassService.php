@@ -19,7 +19,7 @@ class PassService
      */
     public function issueForRegistration(Registration $registration): Collection
     {
-        if ($registration->payment_status !== 'paid') {
+        if ($registration->payment_status !== 'paid' || $registration->status === 'review_required') {
             return new Collection();
         }
 
@@ -122,8 +122,16 @@ class PassService
             ];
         }
 
-        if ($pass->isRevoked() || $pass->registration?->payment_status !== 'paid') {
-            $reason = $pass->isRevoked() ? 'Pass revoked' : 'Registration not paid';
+        if (
+            $pass->isRevoked()
+            || $pass->registration?->payment_status !== 'paid'
+            || $pass->registration?->status === 'review_required'
+        ) {
+            $reason = $pass->isRevoked()
+                ? 'Pass revoked'
+                : ($pass->registration?->status === 'review_required'
+                    ? 'Registration payment requires review'
+                    : 'Registration not paid');
             $this->logScan($pass, $scanner, null, $checkpoint, PassScanLog::RESULT_REVOKED, $reason);
 
             return [
