@@ -971,8 +971,9 @@ class RegistrationController extends Controller
         $registration->refresh();
 
         $isPayNow = $validated['payment_option'] === 'pay_now';
-        $registrationCode = $registration->registration_code
-            ?? 'RC-2027-'.str_pad((string) $registration->id, 4, '0', STR_PAD_LEFT);
+        $registrationCode = $isPayNow
+            ? ($registration->registration_code ?? 'RC-2028-'.str_pad((string) $registration->id, 4, '0', STR_PAD_LEFT))
+            : $registration->registration_code;
 
         Payment::create([
             'registration_id' => $registration->id,
