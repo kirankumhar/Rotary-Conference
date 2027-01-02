@@ -26,6 +26,7 @@ function loadAtomScript(src) {
 
 export default function StepPayment({ registration, isLight = true, onGoToStep }) {
     const [initiating, setInitiating] = useState(false);
+    const [verifying, setVerifying] = useState(false);
     const [error, setError] = useState(() => {
         if (typeof window === 'undefined') return '';
         const statusParam = new URLSearchParams(window.location.search).get('payment_status');
@@ -36,18 +37,35 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
     });
     const [simData, setSimData] = useState(null);
     const [simSubmitting, setSimSubmitting] = useState(false);
+    const [acceptedPolicies, setAcceptedPolicies] = useState(
+        Boolean(registration?.accepted_policies_at),
+    );
 
     const isPaid = registration?.payment_status === 'paid';
+    const isReviewRequired = registration?.status === 'review_required';
     const regCharge = Number(registration?.registration_charge || 0);
     const hotelAmount = Number(registration?.hotel_amount || 0);
     const totalAmount = Number(registration?.total_amount || 0);
     const payments = registration?.payments || [];
+    const hasPendingGatewayPayment = payments.some(
+        (payment) =>
+            ['initiated', 'pending'].includes(payment.status) &&
+            payment.merchant_txn_id &&
+            payment.payment_mode !== 'simulator',
+    );
 
     const handlePayNow = async () => {
+        if (!acceptedPolicies) {
+            setError('Please accept the Terms & Conditions and Cancellation & Refund Policy before proceeding to payment.');
+            return;
+        }
+
         setError('');
         setInitiating(true);
         try {
-            const { data } = await axios.post(route('ntt-atom.initiate'));
+            const { data } = await axios.post(route('ntt-atom.initiate'), {
+                accepted_policies: acceptedPolicies,
+            });
 
             if (data.mode === 'simulator') {
                 setSimData(data);
@@ -99,6 +117,27 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
         );
     };
 
+    const handleVerifyStatus = async () => {
+        setError('');
+        setVerifying(true);
+        try {
+            const { data } = await axios.post(route('ntt-atom.verify'));
+            if (data.changed || data.status === 'success') {
+                router.reload({ preserveScroll: true });
+                return;
+            }
+            setError(data.message || 'Payment status is still pending. Please try again shortly.');
+        } catch (err) {
+            setError(
+                err?.response?.data?.message ||
+                    err?.message ||
+                    'Unable to verify payment status. Please try again shortly.',
+            );
+        } finally {
+            setVerifying(false);
+        }
+    };
+
     return (
         <div className="space-y-5">
             <div>
@@ -113,7 +152,25 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
                 </p>
             </div>
 
-            {isPaid ? (
+            {isReviewRequired ? (
+                <div
+                    className={`rounded-2xl border p-5 ${
+                        isLight
+                            ? 'border-amber-200 bg-amber-50/90 text-amber-950'
+                            : 'border-amber-300/30 bg-amber-300/10 text-[#eef2ff]'
+                    }`}
+                >
+                    <span className="inline-block rounded-full bg-amber-600 px-3 py-0.5 text-[11px] font-bold text-white">
+                        Payment Received — Review Pending
+                    </span>
+                    <h3 className="mt-2 text-lg font-bold">
+                        Please do not retry this payment.
+                    </h3>
+                    <p className={`mt-1 text-sm ${isLight ? 'text-amber-900' : 'text-[#cbd5f5]'}`}>
+                        The received amount does not match the current registration total. Our team needs to review it before confirming your registration.
+                    </p>
+                </div>
+            ) : isPaid ? (
                 <div
                     className={`rounded-2xl border p-5 ${
                         isLight
@@ -186,6 +243,75 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
                         </div>
                     )}
 
+                    {hasPendingGatewayPayment && (
+                        <button
+                            type="button"
+                            disabled={verifying}
+                            onClick={handleVerifyStatus}
+                            className={`rounded-xl border px-4 py-2.5 text-xs font-bold transition disabled:opacity-50 ${
+                                isLight
+                                    ? 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+                                    : 'border-white/15 bg-white/[0.07] text-[#eef2ff] hover:bg-white/15'
+                            }`}
+                        >
+                            {verifying ? 'Checking payment status...' : 'Check pending payment status'}
+                        </button>
+                    )}
+
+                    <label
+                        className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed transition ${
+                            isLight
+                                ? 'border-indigo-200/80 bg-indigo-50/50 text-slate-700'
+                                : 'border-white/15 bg-white/[0.05] text-[#e5e2f0]'
+                        }`}
+                    >
+                        <input
+                            type="checkbox"
+                            checked={acceptedPolicies}
+                            onChange={(e) => {
+                                setAcceptedPolicies(e.target.checked);
+                                if (e.target.checked) setError('');
+                            }}
+                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#7c3aed] focus:ring-[#7c3aed]"
+                        />
+                        <span>
+                            I have read and agree to the{' '}
+                            <a
+                                href="https://rotarycloud9.in/terms-and-conditions.php"
+                                target="_blank"
+                                rel="noreferrer"
+                                className={`font-semibold underline ${
+                                    isLight ? 'text-[#4c1d95]' : 'text-[#f2bd48]'
+                                }`}
+                            >
+                                Terms &amp; Conditions
+                            </a>
+                            ,{' '}
+                            <a
+                                href="https://rotarycloud9.in/cancellation-policy.php"
+                                target="_blank"
+                                rel="noreferrer"
+                                className={`font-semibold underline ${
+                                    isLight ? 'text-[#4c1d95]' : 'text-[#f2bd48]'
+                                }`}
+                            >
+                                Cancellation &amp; Refund Policy
+                            </a>
+                            , and{' '}
+                            <a
+                                href="https://rotarycloud9.in/privacy-policy.php"
+                                target="_blank"
+                                rel="noreferrer"
+                                className={`font-semibold underline ${
+                                    isLight ? 'text-[#4c1d95]' : 'text-[#f2bd48]'
+                                }`}
+                            >
+                                Privacy Policy
+                            </a>
+                            .
+                        </span>
+                    </label>
+
                     <div
                         className={`flex flex-wrap items-center justify-between gap-3 border-t pt-5 ${
                             isLight ? 'border-[#786ec8]/20' : 'border-white/15'
@@ -205,7 +331,7 @@ export default function StepPayment({ registration, isLight = true, onGoToStep }
 
                         <button
                             type="button"
-                            disabled={initiating || totalAmount <= 0}
+                            disabled={initiating || totalAmount <= 0 || !acceptedPolicies}
                             onClick={handlePayNow}
                             className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#a855f7] via-[#d946ef] to-[#ec4899] px-6 py-3 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(217,70,239,0.38)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
                         >

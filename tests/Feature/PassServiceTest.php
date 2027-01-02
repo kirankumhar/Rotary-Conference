@@ -40,6 +40,24 @@ class PassServiceTest extends TestCase
         $this->assertDatabaseCount('passes', 0);
     }
 
+    public function test_registration_under_payment_review_does_not_receive_passes(): void
+    {
+        $user = User::factory()->create();
+        $registration = Registration::create([
+            'user_id' => $user->id,
+            'registration_code' => 'C9-2028-0002',
+            'call_name' => 'Review Delegate',
+            'payment_status' => 'paid',
+            'status' => 'review_required',
+            'total_amount' => 10000,
+        ]);
+
+        $passes = $this->passService->issueForRegistration($registration);
+
+        $this->assertCount(0, $passes);
+        $this->assertDatabaseCount('passes', 0);
+    }
+
     public function test_paid_registration_issues_delegate_and_guest_passes_idempotently(): void
     {
         $user = User::factory()->create(['name' => 'Rahul Sharma']);

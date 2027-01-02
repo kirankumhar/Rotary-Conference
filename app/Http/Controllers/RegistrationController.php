@@ -393,6 +393,7 @@ class RegistrationController extends Controller
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+        $this->ensureNoActivePayment($registration);
 
         $registration->guests()->delete();
 
@@ -473,6 +474,7 @@ class RegistrationController extends Controller
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+        $this->ensureNoActivePayment($registration);
 
         $phase = $validated['pricing_phase'];
         $typeKey = $validated['registration_type'];
@@ -551,6 +553,7 @@ class RegistrationController extends Controller
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+        $this->ensureNoActivePayment($registration);
 
         $discount = DiscountCode::where('code', $validated['code'])->first();
 
@@ -659,6 +662,7 @@ class RegistrationController extends Controller
     {
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+        $this->ensureNoActivePayment($registration);
 
         if ($registration->discount_code_id) {
             $oldDiscount = DiscountCode::find($registration->discount_code_id);
@@ -713,6 +717,7 @@ class RegistrationController extends Controller
     {
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+        $this->ensureNoActivePayment($registration);
 
         if (! config('conference.hotel_booking_enabled', false)) {
             $validated = $request->validate([
@@ -819,6 +824,7 @@ class RegistrationController extends Controller
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+        $this->ensureNoActivePayment($registration);
         $settings = RegistrationSetting::current();
 
         $registration->guests()->create([
@@ -846,6 +852,7 @@ class RegistrationController extends Controller
     {
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+        $this->ensureNoActivePayment($registration);
 
         if ($guest->registration_id !== $registration->id) {
             abort(403);
@@ -887,6 +894,7 @@ class RegistrationController extends Controller
 
         $registration = $this->getUserRegistration($request);
         $this->ensureNotFinalSubmitted($registration);
+        $this->ensureNoActivePayment($registration);
         $sessionIds = $validated['session_ids'] ?? [];
 
         $sessions = ConferenceSession::whereIn('id', $sessionIds)
@@ -1032,6 +1040,12 @@ class RegistrationController extends Controller
     {
         $registration = $this->getUserRegistration($request);
 
+        if ($registration->status === 'review_required') {
+            return redirect()
+                ->route('registration.index', ['step' => 5])
+                ->with('status', 'Payment was received, but your registration is under review. The confirmation PDF will be available after review.');
+        }
+
         if ($registration->final_submitted_at === null) {
             return redirect()
                 ->route('registration.index', ['step' => $registration->current_step])
@@ -1062,6 +1076,25 @@ class RegistrationController extends Controller
     {
         if ($registration->final_submitted_at !== null) {
             abort(403, 'Registration has already been final submitted and locked.');
+        }
+    }
+
+    /**
+     * Prevent pricing/hotel/discount changes while a payment attempt is actively in progress.
+     *
+     * @throws ValidationException
+     */
+    private function ensureNoActivePayment(Registration $registration): void
+    {
+        $hasActivePayment = Payment::where('registration_id', $registration->id)
+            ->whereIn('status', ['initiated', 'pending'])
+            ->whereNotNull('merchant_txn_id')
+            ->exists();
+
+        if ($hasActivePayment) {
+            throw ValidationException::withMessages([
+                'payment' => 'A payment attempt is still in progress. Verify its status before changing registration details.',
+            ]);
         }
     }
 
