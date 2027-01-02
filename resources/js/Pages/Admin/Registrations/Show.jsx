@@ -1,6 +1,7 @@
 import AdminHubLayout from '@/Layouts/AdminHubLayout';
 import { formatInrAmount } from '@/Utils/cloud9Validation';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 
 function getInitials(name = 'D') {
     return (
@@ -151,6 +152,40 @@ function DetailChip({ label, value }) {
 }
 
 export default function Show({ registration, hotel = null }) {
+    const [showRejectBox, setShowRejectBox] = useState(false);
+    const [rejectionReason, setRejectionReason] = useState('');
+    const [actionLoading, setActionLoading] = useState(false);
+
+    const handleApproveOffline = () => {
+        setActionLoading(true);
+        router.post(
+            route('admin.registrations.approve', registration.id),
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setActionLoading(false),
+            },
+        );
+    };
+
+    const handleRejectOffline = (e) => {
+        e.preventDefault();
+        if (!rejectionReason.trim()) return;
+        setActionLoading(true);
+        router.post(
+            route('admin.registrations.reject', registration.id),
+            { rejection_reason: rejectionReason },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setShowRejectBox(false);
+                    setRejectionReason('');
+                },
+                onFinish: () => setActionLoading(false),
+            },
+        );
+    };
+
     const user = registration.user;
     const guests = registration.guests || [];
     const sessions = registration.sessions || [];
@@ -203,6 +238,72 @@ export default function Show({ registration, hotel = null }) {
                     <Head
                         title={`${user?.name || registration.call_name || 'Delegate'} · Registration`}
                     />
+
+                    {/* Offline Entry Admin Approval Bar */}
+                    {registration.entry_source === 'offline' &&
+                        registration.status !== 'confirmed' && (
+                            <section className="rounded-[24px] border border-indigo-200 bg-indigo-50/90 p-5 text-slate-900 shadow-sm">
+                                <div className="flex flex-wrap items-center justify-between gap-4">
+                                    <div>
+                                        <span className="inline-block rounded-full bg-indigo-600 px-3 py-0.5 text-[10px] font-bold uppercase text-white">
+                                            Offline Entry · {humanize(registration.status)}
+                                        </span>
+                                        <p className="mt-1.5 text-xs font-semibold text-indigo-950">
+                                            Entered by:{' '}
+                                            <strong>
+                                                {registration.created_by?.name || 'Offline Operator'}
+                                            </strong>
+                                            {registration.offline_remarks
+                                                ? ` · Note: ${registration.offline_remarks}`
+                                                : ''}
+                                        </p>
+                                        {registration.rejection_reason && (
+                                            <p className="mt-1 text-xs font-semibold text-rose-700">
+                                                Last rejection reason: {registration.rejection_reason}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            disabled={actionLoading}
+                                            onClick={handleApproveOffline}
+                                            className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
+                                        >
+                                            {actionLoading ? 'Processing...' : 'Approve & Confirm'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={actionLoading}
+                                            onClick={() => setShowRejectBox((v) => !v)}
+                                            className="rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                                        >
+                                            Reject
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {showRejectBox && (
+                                    <form onSubmit={handleRejectOffline} className="mt-4 flex flex-wrap gap-2">
+                                        <input
+                                            type="text"
+                                            required
+                                            value={rejectionReason}
+                                            onChange={(e) => setRejectionReason(e.target.value)}
+                                            placeholder="Enter rejection reason for operator..."
+                                            className="h-10 min-w-[240px] flex-1 rounded-xl border border-rose-200 bg-white px-3 text-xs text-slate-900 focus:border-rose-400 focus:outline-none"
+                                        />
+                                        <button
+                                            type="submit"
+                                            disabled={actionLoading || !rejectionReason.trim()}
+                                            className="h-10 rounded-xl bg-rose-600 px-4 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50"
+                                        >
+                                            Confirm Reject
+                                        </button>
+                                    </form>
+                                )}
+                            </section>
+                        )}
 
                     {/* Top Profile Card (reference style with Cloud 9 purple palette) */}
                     <section

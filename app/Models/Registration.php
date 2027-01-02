@@ -54,6 +54,12 @@ class Registration extends Model
         'payment_option',
         'payment_status',
         'status',
+        'entry_source',
+        'created_by_user_id',
+        'approved_by_admin_id',
+        'approved_at',
+        'rejection_reason',
+        'offline_remarks',
         'confirmed_at',
         'final_submitted_at',
     ];
@@ -66,6 +72,7 @@ class Registration extends Model
             'first_district_conference' => 'boolean',
             'hotel_booking_requested' => 'boolean',
             'accepted_policies_at' => 'datetime',
+            'approved_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'final_submitted_at' => 'datetime',
             'base_fee' => 'decimal:2',
@@ -79,6 +86,16 @@ class Registration extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by_user_id');
+    }
+
+    public function approvedBy(): BelongsTo
+    {
+        return $this->belongsTo(AdminUser::class, 'approved_by_admin_id');
     }
 
     public function guests(): HasMany

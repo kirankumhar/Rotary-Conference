@@ -33,6 +33,15 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $user = $request->user('web');
+        if ($user?->isOfflineEntry()) {
+            return redirect()->route('offline-entry.index');
+        }
+
+        if ($user?->isScanner()) {
+            return redirect()->route('scanner.index');
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

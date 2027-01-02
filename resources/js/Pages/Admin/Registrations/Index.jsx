@@ -6,12 +6,16 @@ function StatusBadge({ status, isLight }) {
     const styles = isLight
         ? {
               confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+              pending_approval: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
               submitted: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+              rejected: 'bg-rose-50 text-rose-700 ring-rose-600/20',
               draft: 'bg-slate-100 text-slate-600 ring-slate-500/20',
           }
         : {
               confirmed: 'bg-emerald-500/20 text-emerald-300 ring-emerald-400/30',
+              pending_approval: 'bg-indigo-500/20 text-indigo-300 ring-indigo-400/30',
               submitted: 'bg-amber-500/20 text-amber-300 ring-amber-400/30',
+              rejected: 'bg-rose-500/20 text-rose-300 ring-rose-400/30',
               draft: 'bg-white/10 text-[#c4c0d8] ring-white/15',
           };
 
@@ -21,7 +25,7 @@ function StatusBadge({ status, isLight }) {
                 styles[status] || styles.draft
             }`}
         >
-            {status}
+            {String(status || '').replace(/_/g, ' ')}
         </span>
     );
 }
@@ -31,11 +35,13 @@ function PaymentBadge({ status, isLight }) {
         ? {
               paid: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
               pending: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+              pending_verification: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
               unpaid: 'bg-rose-50 text-rose-700 ring-rose-600/20',
           }
         : {
               paid: 'bg-emerald-500/20 text-emerald-300 ring-emerald-400/30',
               pending: 'bg-amber-500/20 text-amber-300 ring-amber-400/30',
+              pending_verification: 'bg-indigo-500/20 text-indigo-300 ring-indigo-400/30',
               unpaid: 'bg-rose-500/20 text-rose-300 ring-rose-400/30',
           };
 
@@ -45,7 +51,7 @@ function PaymentBadge({ status, isLight }) {
                 styles[status] || styles.unpaid
             }`}
         >
-            {status}
+            {String(status || '').replace(/_/g, ' ')}
         </span>
     );
 }
@@ -221,7 +227,7 @@ export default function Index({ registrations, summary, filters }) {
                     {/* Search & Filter Bar */}
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-1.5">
-                            {['all', 'confirmed', 'submitted', 'draft'].map(
+                            {['all', 'pending_approval', 'confirmed', 'submitted', 'rejected', 'draft'].map(
                                 (item) => (
                                     <button
                                         key={item}
@@ -237,7 +243,10 @@ export default function Index({ registrations, summary, filters }) {
                                                   : 'bg-white/[0.06] text-[#c4c0d8] hover:bg-white/10 hover:text-white'
                                         }`}
                                     >
-                                        {item}
+                                        {item.replace(/_/g, ' ')}
+                                        {item === 'pending_approval' && summary.pending_approval > 0
+                                            ? ` (${summary.pending_approval})`
+                                            : ''}
                                     </button>
                                 ),
                             )}
@@ -342,14 +351,28 @@ export default function Index({ registrations, summary, filters }) {
                                                 }`}
                                             >
                                                 <td className="px-4 py-3.5">
-                                                    <p
-                                                        className={`font-semibold ${
-                                                            isLight ? 'text-slate-900' : 'text-white'
-                                                        }`}
-                                                    >
-                                                        {reg.user?.name ||
-                                                            reg.call_name}
-                                                    </p>
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <p
+                                                            className={`font-semibold ${
+                                                                isLight ? 'text-slate-900' : 'text-white'
+                                                            }`}
+                                                        >
+                                                            {reg.user?.name ||
+                                                                reg.call_name}
+                                                        </p>
+                                                        {reg.entry_source === 'offline' && (
+                                                            <span
+                                                                title={
+                                                                    reg.created_by?.name
+                                                                        ? `Entered by ${reg.created_by.name}`
+                                                                        : 'Offline Entry'
+                                                                }
+                                                                className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800"
+                                                            >
+                                                                Offline
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <p
                                                         className={`text-[11px] ${
                                                             isLight ? 'text-slate-500' : 'text-[#c4c0d8]/65'

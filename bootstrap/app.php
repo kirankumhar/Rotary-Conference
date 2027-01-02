@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'scanner' => \App\Http\Middleware\EnsureScannerRole::class,
+            'offline_entry' => \App\Http\Middleware\EnsureOfflineEntryRole::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

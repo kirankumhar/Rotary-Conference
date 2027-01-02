@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\PricingController as AdminPricingController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NttAtomPaymentController;
+use App\Http\Controllers\OfflineEntryController;
 use App\Http\Controllers\PassController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
@@ -19,7 +20,15 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function (\Illuminate\Http\Request $request) {
-    if ($request->user('web')) {
+    $webUser = $request->user('web');
+    if ($webUser) {
+        if ($webUser->isOfflineEntry()) {
+            return redirect()->route('offline-entry.index');
+        }
+        if ($webUser->isScanner()) {
+            return redirect()->route('scanner.index');
+        }
+
         return redirect()->route('dashboard');
     }
 
@@ -39,6 +48,13 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
+    if ($request->user()->isOfflineEntry()) {
+        return redirect()->route('offline-entry.index');
+    }
+    if ($request->user()->isScanner()) {
+        return redirect()->route('scanner.index');
+    }
+
     $registration = $request->user()->registration()
         ->with(['guests', 'sessions'])
         ->withCount(['guests', 'sessions'])
@@ -73,6 +89,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'scanner'])->prefix('scanner')->name('scanner.')->group(function () {
     Route::get('/', [ScannerController::class, 'index'])->name('index');
     Route::post('/scan', [ScannerController::class, 'scan'])->name('scan');
+});
+
+Route::middleware(['auth', 'offline_entry'])->prefix('offline-entry')->name('offline-entry.')->group(function () {
+    Route::get('/', [OfflineEntryController::class, 'index'])->name('index');
+    Route::get('/create', [OfflineEntryController::class, 'create'])->name('create');
+    Route::post('/', [OfflineEntryController::class, 'store'])->name('store');
+    Route::get('/{registration}', [OfflineEntryController::class, 'show'])->name('show');
 });
 
 Route::middleware(['auth', 'verified'])->prefix('registration')->name('registration.')->group(function () {
@@ -187,6 +210,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
         Route::get('/registrations/{registration}', [AdminRegistrationController::class, 'show'])->name('registrations.show');
         Route::post('/registrations/{registration}/verify-payment', [AdminRegistrationController::class, 'verifyPayment'])->name('registrations.verify-payment');
+        Route::post('/registrations/{registration}/approve', [AdminRegistrationController::class, 'approve'])->name('registrations.approve');
+        Route::post('/registrations/{registration}/reject', [AdminRegistrationController::class, 'reject'])->name('registrations.reject');
 
         Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
         Route::post('/pricing/tiers', [AdminPricingController::class, 'storeTier'])->name('pricing.tiers.store');
