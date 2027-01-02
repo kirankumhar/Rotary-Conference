@@ -56,6 +56,7 @@ return [
         'status_url' => env('NTT_ATOM_STATUS_URL', ''),
         'checkout_js' => env('NTT_ATOM_CHECKOUT_JS', 'https://pgtest.atomtech.in/staticdata/ots/js/atomcheckout.js'),
         'simulator' => (bool) env('NTT_ATOM_TEST_SIMULATOR', false),
+        'test_amount' => env('NTT_ATOM_TEST_AMOUNT'),
     ],
 
 ];
