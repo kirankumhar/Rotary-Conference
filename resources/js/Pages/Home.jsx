@@ -283,6 +283,72 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
         });
     };
 
+    const otpInputBlock = otpSent && !otpVerified && (
+        <div>
+            <label
+                htmlFor="otp"
+                className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
+            >
+                OTP Verification Code
+            </label>
+            <div className="flex gap-2">
+                <div className="relative flex-1">
+                    <svg
+                        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                    >
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    <input
+                        id="otp"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        name="otp"
+                        value={data.otp}
+                        placeholder="Enter 6-digit OTP"
+                        autoComplete="one-time-code"
+                        autoFocus
+                        onChange={(e) => {
+                            const digits = e.target.value
+                                .replace(/\D/g, '')
+                                .slice(0, 6);
+                            setData('otp', digits);
+                            setOtpError('');
+                            if (
+                                digits.length === 6 &&
+                                !otpVerifying &&
+                                !otpVerified
+                            ) {
+                                handleVerifyOtp(digits);
+                            }
+                        }}
+                        className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm tracking-[0.2em] text-[#251e45] placeholder-[#9b93b8] placeholder:tracking-normal transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
+                            otpError ? 'border-rose-400' : 'border-[#e4dcf7]'
+                        }`}
+                    />
+                </div>
+                <button
+                    type="button"
+                    onClick={handleVerifyOtp}
+                    disabled={otpVerifying}
+                    className="h-11 shrink-0 rounded-xl border border-[#dfd6f5] bg-[#f5f1ff] px-4 text-xs font-semibold text-[#5b21b6] transition hover:bg-[#ebe3ff] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    {otpVerifying ? 'Checking...' : 'Verify OTP'}
+                </button>
+            </div>
+            {otpError && (
+                <p className="mt-1 text-xs font-medium text-rose-600">
+                    {otpError}
+                </p>
+            )}
+        </div>
+    );
+
     return (
         <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-[#e2e8ff] via-[#f4e8ff] to-[#fde4ee] px-4 py-6 text-[#251e45] sm:px-6 lg:px-8">
             <Head title="Conference Registration" />
@@ -691,6 +757,8 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                         )}
                                 </div>
 
+                                {data.verification_channel === 'email' && otpInputBlock}
+
                                 {/* 3b. Mobile Number */}
                                 <div>
                                     <label
@@ -791,76 +859,7 @@ export default function Home({ canLogin, captchaQuestion: initialCaptcha, cloud9
                                         )}
                                 </div>
 
-                                {/* 4. OTP Verification Code (shown only after OTP is sent) */}
-                                {otpSent && !otpVerified && (
-                                <div>
-                                    <label
-                                        htmlFor="otp"
-                                        className="mb-1.5 block text-xs font-semibold text-[#4c4270]"
-                                    >
-                                        OTP Verification Code
-                                    </label>
-                                    <div className="flex gap-2">
-                                        <div className="relative flex-1">
-                                            <svg
-                                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e84b3]"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.8"
-                                            >
-                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                                <path d="m9 12 2 2 4-4" />
-                                            </svg>
-                                            <input
-                                                id="otp"
-                                                type="text"
-                                                inputMode="numeric"
-                                                maxLength={6}
-                                                name="otp"
-                                                value={data.otp}
-                                                placeholder="Enter 6-digit OTP"
-                                                autoComplete="one-time-code"
-                                                autoFocus
-                                                onChange={(e) => {
-                                                    const digits = e.target.value
-                                                        .replace(/\D/g, '')
-                                                        .slice(0, 6);
-                                                    setData('otp', digits);
-                                                    setOtpError('');
-                                                    if (
-                                                        digits.length === 6 &&
-                                                        !otpVerifying &&
-                                                        !otpVerified
-                                                    ) {
-                                                        handleVerifyOtp(digits);
-                                                    }
-                                                }}
-                                                className={`h-11 w-full rounded-xl border bg-[#faf8ff] pl-10 pr-3.5 text-sm tracking-[0.2em] text-[#251e45] placeholder-[#9b93b8] placeholder:tracking-normal transition focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7c3aed]/15 ${
-                                                    otpError
-                                                        ? 'border-rose-400'
-                                                        : 'border-[#e4dcf7]'
-                                                }`}
-                                            />
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={handleVerifyOtp}
-                                            disabled={otpVerifying}
-                                            className="h-11 shrink-0 rounded-xl border border-[#dfd6f5] bg-[#f5f1ff] px-4 text-xs font-semibold text-[#5b21b6] transition hover:bg-[#ebe3ff] disabled:cursor-not-allowed disabled:opacity-50"
-                                        >
-                                            {otpVerifying
-                                                ? 'Checking...'
-                                                : 'Verify OTP'}
-                                        </button>
-                                    </div>
-                                    {otpError && (
-                                        <p className="mt-1 text-xs font-medium text-rose-600">
-                                            {otpError}
-                                        </p>
-                                    )}
-                                </div>
-                                )}
+                                {data.verification_channel === 'phone' && otpInputBlock}
 
                                 {/* 5 & 6. Password & Confirm Password */}
                                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
