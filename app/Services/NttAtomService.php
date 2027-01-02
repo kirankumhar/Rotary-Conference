@@ -53,7 +53,7 @@ class NttAtomService
 
             $lockedRegistration->recalculateTotal();
             $lockedRegistration->refresh();
-            $amount = round((float) $lockedRegistration->total_amount, 2);
+            $amount = $this->resolveChargeAmount($lockedRegistration);
 
             if ($amount <= 0) {
                 throw new RuntimeException('Total payable amount must be greater than zero.');
@@ -468,7 +468,7 @@ class NttAtomService
             ?? 'RC-2028-'.str_pad((string) $registration->id, 4, '0', STR_PAD_LEFT);
 
         $paidAmount = round((float) $payment->amount, 2);
-        $expectedAmount = round((float) $registration->total_amount, 2);
+        $expectedAmount = $this->resolveChargeAmount($registration);
         $hasAmountMismatch = abs($paidAmount - $expectedAmount) > 0.01;
 
         if ($hasAmountMismatch) {
@@ -684,5 +684,19 @@ class NttAtomService
             'message' => $statusMsg ?: 'Payment is still pending confirmation.',
             'changed' => false,
         ];
+    }
+
+    /**
+     * Resolve the payable amount for NTT ATOM.
+     * Supports temporary testing override via NTT_ATOM_TEST_AMOUNT in .env.
+     */
+    private function resolveChargeAmount(Registration $registration): float
+    {
+        $testAmount = config('services.ntt_atom.test_amount');
+        if ($testAmount !== null && $testAmount !== '' && is_numeric($testAmount) && (float) $testAmount > 0) {
+            return round((float) $testAmount, 2);
+        }
+
+        return round((float) $registration->total_amount, 2);
     }
 }
