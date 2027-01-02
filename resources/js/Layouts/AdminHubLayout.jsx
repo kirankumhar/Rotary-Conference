@@ -215,7 +215,7 @@ export default function AdminHubLayout({
                     >
                         <div className="flex h-12 shrink-0 items-center justify-center rounded-xl bg-white px-2.5 py-1 shadow-[0_4px_14px_rgba(242,189,72,0.28)] ring-1 ring-slate-200/70">
                             <img
-                                src="/images/Cloud%209%20Logo.png"
+                                src="/images/logo-new.jpeg"
                                 alt="Cloud 9 Logo"
                                 className="h-10 w-auto object-contain"
                             />
@@ -518,7 +518,7 @@ export default function AdminHubLayout({
                         <div className="flex items-center gap-2.5">
                             <div className="flex h-10 items-center justify-center rounded-xl bg-white px-2 py-1 shadow-sm">
                                 <img
-                                    src="/images/Cloud%209%20Logo.png"
+                                    src="/images/logo-new.jpeg"
                                     alt="Cloud 9 Logo"
                                     className="h-7 w-auto object-contain"
                                 />

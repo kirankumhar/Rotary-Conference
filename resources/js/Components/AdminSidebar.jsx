@@ -168,7 +168,7 @@ export default function AdminSidebar({
                         }`}
                     >
                         <img
-                            src="/images/Cloud%209%20Logo.png"
+                            src="/images/logo-new.jpeg"
                             alt="Cloud 9 Logo"
                             className="h-full w-auto object-contain"
                         />
