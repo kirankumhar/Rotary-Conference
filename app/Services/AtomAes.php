@@ -6,7 +6,8 @@ class AtomAes
 {
     private const CIPHER = 'aes-256-cbc';
 
-    private const IV = '0123456789ABCDEF';
+    // Official NTT Atom OTS v1.1 IV: bytes 0x00..0x0F
+    private const IV = "\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f";
 
     public function encrypt(string $plainText, string $key): string
     {
