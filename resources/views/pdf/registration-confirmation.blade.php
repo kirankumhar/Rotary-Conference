@@ -166,11 +166,11 @@
         $isPaid = $registration->payment_status === 'paid';
         $currency = $registration->currency ?? 'USD';
         $logoDataUri = null;
-        $pngLogoPath = public_path('images/Cloud 9 Logo.png');
+        $pngLogoPath = public_path('images/logo-new.jpeg');
         if (file_exists($pngLogoPath)) {
             $pngData = @file_get_contents($pngLogoPath);
             if ($pngData !== false) {
-                $logoDataUri = 'data:image/png;base64,' . base64_encode($pngData);
+                $logoDataUri = 'data:image/jpeg;base64,' . base64_encode($pngData);
             }
         }
     @endphp

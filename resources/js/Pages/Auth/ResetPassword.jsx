@@ -42,7 +42,7 @@ export default function ResetPassword({ token, email }) {
                 <Link href={route('home')} className="flex items-center gap-3">
                     <div className="flex h-12 items-center justify-center rounded-2xl border border-white/90 bg-white px-2.5 py-1.5 shadow-[0_10px_28px_rgba(124,58,237,0.12)] sm:h-14 sm:px-3">
                         <img
-                            src="/images/Cloud%209%20Logo.png"
+                            src="/images/logo-new.jpeg"
                             alt="Cloud 9 Logo"
                             className="h-9 w-auto object-contain sm:h-11"
                         />

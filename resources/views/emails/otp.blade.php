@@ -14,10 +14,10 @@
                     <tr>
                         <td align="center" style="background: linear-gradient(135deg, #2d1b69 0%, #6d28d9 55%, #c026d3 100%); padding: 28px 24px 24px;">
                             @php
-                                $logoPath = public_path('images/Cloud 9 Logo.png');
+                                $logoPath = public_path('images/logo-new.jpeg');
                                 $logoSrc = (isset($message) && file_exists($logoPath))
                                     ? $message->embed($logoPath)
-                                    : asset('images/Cloud%209%20Logo.png');
+                                    : asset('images/logo-new.jpeg');
                             @endphp
                             <div style="display: inline-block; background-color: #ffffff; border-radius: 16px; padding: 10px 18px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);">
                                 <img src="{{ $logoSrc }}" alt="Cloud 9 Logo" style="height: 52px; width: auto; display: block;">

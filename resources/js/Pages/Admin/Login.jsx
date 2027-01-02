@@ -75,7 +75,7 @@ export default function Login({ status }) {
                 <div className="flex items-center gap-3">
                     <div className="flex h-14 items-center justify-center rounded-2xl border border-white/90 bg-white px-3 py-1.5 shadow-[0_10px_28px_rgba(124,58,237,0.12)]">
                         <img
-                            src="/images/Cloud%209%20Logo.png"
+                            src="/images/logo-new.jpeg"
                             alt="Cloud 9 Logo"
                             className="h-11 w-auto object-contain"
                         />
@@ -194,7 +194,7 @@ export default function Login({ status }) {
                                 <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-gradient-to-r from-[#2d1b69]/85 via-[#5b21b6]/80 to-[#9333ea]/75 px-4 py-3.5 text-white backdrop-blur-md">
                                     <div className="flex h-12 shrink-0 items-center justify-center rounded-xl bg-white/95 px-2.5 py-1 shadow-sm">
                                         <img
-                                            src="/images/Cloud%209%20Logo.png"
+                                            src="/images/logo-new.jpeg"
                                             alt="Cloud 9 Logo"
                                             className="h-9 w-auto object-contain"
                                         />
