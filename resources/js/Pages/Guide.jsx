@@ -606,7 +606,7 @@ export default function Guide() {
             </main>
 
             <footer className="relative z-10 mx-auto flex w-full max-w-[1060px] flex-col items-center justify-between gap-2.5 pt-2 text-center text-[11px] text-[#6c648f] sm:flex-row">
-                <span>Rotary Conference Delegate Portal · Registration guide</span>
+                <span>Rotary Cloud9 Delegate Portal · Registration guide</span>
                 <TechnologyPartner variant="light" />
             </footer>
         </div>

@@ -439,7 +439,7 @@ export default function ResetPassword({ token, email }) {
             </main>
 
             <footer className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col items-center justify-between gap-2.5 pt-5 text-center text-[11px] text-[#6c648f] sm:flex-row">
-                <span>Rotary Conference Delegate Portal</span>
+                <span>Rotary Cloud9 Delegate Portal</span>
                 <TechnologyPartner variant="light" />
             </footer>
         </div>
